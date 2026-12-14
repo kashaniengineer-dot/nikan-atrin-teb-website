@@ -15,6 +15,12 @@
 - Added locally hosted Persian and English fonts.
 - Documented security audit findings.
 
+## 0.3.1 - Phase 4 CI stabilization
+- Updated GitHub Actions workflow to Node.js 24 (Astro requires Node.js >=22.23.4).
+- Added `engines` field to `package.json` and `.nvmrc` pinning Node.js 24.
+- Updated README and deployment docs with Node.js requirements.
+- Verified CI pipeline and dependency audits (0 vulnerabilities).
+
 ## 0.3.0 - Phase 3 platform core
 - Upgraded Astro to 7.5.1 and Vitest to 5.1.2; resolved all audit vulnerabilities.
 - Added bilingual core website pages and reusable templates.

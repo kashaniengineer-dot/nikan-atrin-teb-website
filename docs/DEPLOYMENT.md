@@ -4,6 +4,9 @@
 Ordinary static shared hosting, such as Netafraz.
 
 ## Build
+
+Requirements: Node.js >=22.23.4 (Node.js 24 LTS recommended), npm >=9.6.5.
+
 ```bash
 npm ci
 npm run build

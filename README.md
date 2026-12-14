@@ -10,8 +10,13 @@ International scientific knowledge platform and professional B2B medical product
 - Astro Content Collections with Zod validation
 
 ## Development
+
+Requirements:
+- Node.js >=22.23.4 (Node.js 24 LTS recommended).
+- npm >=9.6.5.
+
 ```bash
-npm install
+npm ci
 npm run dev
 npm run check
 npm test

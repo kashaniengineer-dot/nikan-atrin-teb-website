@@ -8,6 +8,10 @@
 - Content approval is enforced at build time.
 - Secrets belong in environment configuration or the hosting provider, never in the repository.
 
+## Node.js version requirement (PROMPT-006)
+
+Astro 7.5.1 requires Node.js >=22.23.4. CI and local development use Node.js 24 LTS.
+
 ## Dependency audit (PROMPT-005)
 
 Commands run: `npm ci`, `npm audit`, `npm audit --omit=dev`.

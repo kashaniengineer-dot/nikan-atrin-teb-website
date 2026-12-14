@@ -21,6 +21,14 @@
 - Ran security audit and documented findings.
 - Updated AGENTS.md, TASKS.md and CHANGELOG.md.
 
+## Phase 4 completed (CI stabilization)
+- Created `dev/ci-stabilization` branch from `dev/platform-core`.
+- Updated CI workflow to Node.js 24 (Astro requires Node.js >=22.23.4).
+- Added `engines` field to `package.json` (Node.js >=22.23.4, npm >=9.6.5).
+- Added `.nvmrc` pinning Node.js 24.
+- Updated README and deployment docs with Node.js requirements.
+- Verified `npm ci`, `npm run check`, `npm test`, `npm run build`, `npm run scan:dist`, `npm audit` and `npm audit --omit=dev`.
+
 ## Phase 3 completed (platform core)
 - Created `dev/platform-core` branch from `dev/visual-design`.
 - Upgraded Astro to 7.5.1 and Vitest to 5.1.2; zero audit vulnerabilities.
