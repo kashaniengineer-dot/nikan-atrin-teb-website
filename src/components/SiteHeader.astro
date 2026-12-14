@@ -1,0 +1,89 @@
+---
+import { brand } from "../lib/brand";
+
+interface Props {
+  locale: "fa" | "en";
+}
+const { locale } = Astro.props;
+const otherLocale = locale === "fa" ? "en" : "fa";
+const otherHref = otherLocale === "fa" ? "/" : "/en/";
+const isFa = locale === "fa";
+
+const nav = isFa
+  ? [
+      { href: "#products", label: "محصولات" },
+      { href: "#brands", label: "برندها" },
+      { href: "#knowledge", label: "مرکز دانش" },
+      { href: "#standards", label: "استانداردها" },
+      { href: "#tools", label: "ابزارهای علمی" },
+      { href: "#about", label: "درباره ما" },
+      { href: "#contact", label: "تماس" },
+    ]
+  : [
+      { href: "#products", label: "Products" },
+      { href: "#brands", label: "Brands" },
+      { href: "#knowledge", label: "Knowledge Center" },
+      { href: "#standards", label: "Standards" },
+      { href: "#tools", label: "Scientific Tools" },
+      { href: "#about", label: "About" },
+      { href: "#contact", label: "Contact" },
+    ];
+
+const wordmark = isFa ? brand.displayFa : brand.display;
+const searchLabel = isFa ? "جستجو" : "Search";
+const menuLabel = isFa ? "منو" : "Menu";
+---
+
+<header class="site-header">
+  <div class="container">
+    <a class="wordmark" href={isFa ? "/" : "/en/"} aria-label={brand.legal}>
+      {wordmark}<span>.</span>
+    </a>
+
+    <nav class="site-nav" aria-label={isFa ? "ناوبری اصلی" : "Primary navigation"}>
+      <ul>
+        {nav.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a class="icon-btn" href="#" aria-label={searchLabel} title={searchLabel}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </a>
+      <a class="lang-switch" href={otherHref} hreflang={otherLocale} lang={otherLocale}>
+        {otherLocale === "fa" ? "فارسی" : "English"}
+      </a>
+      <button class="nav-toggle" type="button" aria-label={menuLabel} aria-expanded="false" data-nav-toggle>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" aria-label={isFa ? "ناوبری موبایل" : "Mobile navigation"} data-mobile-nav>
+    <ul>
+      {nav.map((item) => (
+        <li><a href={item.href}>{item.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const toggle = document.querySelector("[data-nav-toggle]");
+  const nav = document.querySelector("[data-mobile-nav]");
+  if (toggle && nav) {
+    toggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  }
+</script>

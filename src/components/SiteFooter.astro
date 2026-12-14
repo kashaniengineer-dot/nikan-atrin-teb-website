@@ -1,0 +1,108 @@
+---
+import { brand } from "../lib/brand";
+
+interface Props {
+  locale: "fa" | "en";
+}
+const { locale } = Astro.props;
+const isFa = locale === "fa";
+
+const companyLines = isFa
+  ? [
+      "نیکان آترین طب",
+      "تأسیس: ۱۳۹۵ (خورشیدی)",
+      "مرکز: تهران، ایران",
+      "حوزه: تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت",
+    ]
+  : [
+      "Nikan Atrin Teb",
+      "Established: 1395 Solar Hijri (2016–2017)",
+      "Headquarters: Tehran, Iran",
+      "Industry: medical equipment, sterilization and infection prevention",
+    ];
+
+const colTitles = isFa
+  ? { platform: "پلتفرم", knowledge: "دانش", company: "شرکت" }
+  : { platform: "Platform", knowledge: "Knowledge", company: "Company" };
+
+const platformLinks = isFa
+  ? [
+      { href: "#products", label: "محصولات" },
+      { href: "#brands", label: "برندها" },
+      { href: "#knowledge", label: "مرکز دانش" },
+    ]
+  : [
+      { href: "#products", label: "Products" },
+      { href: "#brands", label: "Brands" },
+      { href: "#knowledge", label: "Knowledge Center" },
+    ];
+
+const knowledgeLinks = isFa
+  ? [
+      { href: "#standards", label: "استانداردهای بین‌المللی" },
+      { href: "#tools", label: "ابزارهای علمی" },
+      { href: "#glossary", label: "واژه‌نامه فنی" },
+    ]
+  : [
+      { href: "#standards", label: "International standards" },
+      { href: "#tools", label: "Scientific tools" },
+      { href: "#glossary", label: "Technical glossary" },
+    ];
+
+const companyLinks = isFa
+  ? [
+      { href: "#about", label: "درباره ما" },
+      { href: "#contact", label: "تماس" },
+    ]
+  : [
+      { href: "#about", label: "About" },
+      { href: "#contact", label: "Contact" },
+    ];
+
+const copyright = isFa
+  ? `© ${new Date().getFullYear()} نیکان آترین طب. تمامی حقوق محفوظ است.`
+  : `© ${new Date().getFullYear()} Nikan Atrin Teb. All rights reserved.`;
+
+const placeholderNote = isFa
+  ? "جزئیات تماس (تلفن، ایمیل، نشانی) پس از تأیید در این بخش قرار می‌گیرند."
+  : "Contact details (phone, email, address) will be added here once verified.";
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="wordmark" href={isFa ? "/" : "/en/"}>{isFa ? brand.displayFa : brand.display}<span>.</span></a>
+        <p>{isFa ? "پلتفرم بین‌المللی دانش و کاتالوگ حرفه‌ای B2B برای تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت." : "An international scientific knowledge platform and professional B2B medical product catalogue for medical equipment, sterilization and infection prevention."}</p>
+        <ul style="list-style:none;padding:0;margin:var(--space-4) 0 0;display:flex;flex-direction:column;gap:var(--space-1);">
+          {companyLines.map((line) => <li style="font-size:var(--text-sm);color:rgba(255,255,255,0.7);">{line}</li>)}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>{colTitles.platform}</h4>
+        <ul>
+          {platformLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>{colTitles.knowledge}</h4>
+        <ul>
+          {knowledgeLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>{colTitles.company}</h4>
+        <ul>
+          {companyLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+    <p class="notice" style="margin-top:var(--space-8);border-inline-start-color:var(--color-bronze);background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7);">
+      <strong style="color:#fff;">{isFa ? "یادداشت:" : "Note:"}</strong> {placeholderNote}
+    </p>
+    <div class="footer-bottom">
+      <span>{copyright}</span>
+      <span>{isFa ? "طراحی برای میزبانی استاتیک" : "Designed for static hosting"}</span>
+    </div>
+  </div>
+</footer>

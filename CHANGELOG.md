@@ -8,3 +8,9 @@
 - Added build-time publication safeguards and tests.
 - Added GitHub Actions verification workflow.
 - Added project documentation.
+
+## 0.2.0 - Phase 2 visual identity and security review
+- Added premium design system and bilingual homepage.
+- Added reusable header, footer and configurable wordmark.
+- Added locally hosted Persian and English fonts.
+- Documented security audit findings.

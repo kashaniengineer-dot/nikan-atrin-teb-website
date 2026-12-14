@@ -1,5 +1,8 @@
 ---
-import { localeDir, localeLabel } from "../lib/i18n";
+import { localeDir } from "../lib/i18n";
+import { brand } from "../lib/brand";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import "../styles/global.css";
 
 interface Props {
@@ -7,54 +10,46 @@ interface Props {
   title: string;
   description?: string;
 }
-
 const { locale, title, description } = Astro.props;
 const dir = localeDir[locale];
 const otherLocale = locale === "fa" ? "en" : "fa";
 const otherHref = otherLocale === "fa" ? "/" : "/en/";
+const isFa = locale === "fa";
+
+// Locally hosted fonts
+if (isFa) {
+  await import("@fontsource/vazirmatn/arabic-400.css");
+  await import("@fontsource/vazirmatn/arabic-500.css");
+  await import("@fontsource/vazirmatn/arabic-600.css");
+  await import("@fontsource/vazirmatn/arabic-700.css");
+} else {
+  await import("@fontsource/inter/400.css");
+  await import("@fontsource/inter/500.css");
+  await import("@fontsource/inter/600.css");
+  await import("@fontsource/inter/700.css");
+}
+
+const siteName = isFa ? brand.legalFa : brand.legal;
 ---
+
 <!doctype html>
 <html lang={locale} dir={dir}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{title} — {siteName}</title>
     {description && <meta name="description" content={description} />}
+    <meta name="theme-color" content="#102c43" />
     <link rel="alternate" hreflang={locale} href={Astro.url.pathname} />
     <link rel="alternate" hreflang={otherLocale} href={otherHref} />
+    <link rel="alternate" hreflang="x-default" href="/" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="container">
-        <p class="brand">Nikan Atrin Teb</p>
-        <nav aria-label="Primary navigation">
-          <ul>
-            <li><a href="#">Home</a></li>
-            <li><a href="#">Products</a></li>
-            <li><a href="#">Brands</a></li>
-            <li><a href="#">Knowledge</a></li>
-            <li><a href="#">Standards</a></li>
-            <li><a href="#">Glossary</a></li>
-            <li><a href="#">Tools</a></li>
-            <li><a href="#">Documents</a></li>
-            <li><a href="#">About</a></li>
-            <li><a href="#">Export</a></li>
-            <li><a href="#">Contact</a></li>
-          </ul>
-        </nav>
-        <a class="lang-switch" href={otherHref} hreflang={otherLocale} lang={otherLocale}>
-          {localeLabel[otherLocale]}
-        </a>
-      </div>
-    </header>
-    <main id="main" class="container">
+    <a class="skip-link" href="#main">{isFa ? "پرش به محتوا" : "Skip to content"}</a>
+    <SiteHeader locale={locale} />
+    <main id="main">
       <slot />
     </main>
-    <footer class="site-footer">
-      <div class="container">
-        <p>Nikan Atrin Teb — medical equipment, sterilization and infection prevention.</p>
-      </div>
-    </footer>
+    <SiteFooter locale={locale} />
   </body>
 </html>

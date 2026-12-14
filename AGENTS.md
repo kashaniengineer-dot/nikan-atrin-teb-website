@@ -13,3 +13,7 @@ Nikan Atrin Teb international medical equipment and sterilization knowledge plat
 - Keep categories and brands data-driven through content collections.
 - Run `npm run check`, `npm test` and `npm run build` before committing.
 - Do not merge into `main` without approval.
+- Keep the visual identity consistent with `docs/DESIGN_SYSTEM.md`.
+- Do not invent product specifications, certifications, testimonials, statistics or contact details.
+- Mark development placeholders clearly in the UI and documentation.
+- Keep content collections empty until real approved content exists.

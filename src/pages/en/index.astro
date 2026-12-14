@@ -1,21 +1,277 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const categories = [
+  "Sterilization packaging",
+  "Chemical indicators",
+  "Sterilization process monitoring",
+  "Cleaning verification",
+  "Cleaning brushes and accessories",
+  "Surgical instrument maintenance",
+  "Documentation and traceability",
+  "Sterilization container accessories",
+  "Inspection equipment and protective equipment",
+  "Instrument baskets, holders and protection accessories",
+  "Instrument identification and marking",
+];
+
+const knowledgeCards = [
+  { title: "Scientific articles", desc: "Independent, evidence-based articles on sterilization and infection prevention." },
+  { title: "International standards", desc: "Reference library of ISO, EN and AAMI standards with summaries and source links." },
+  { title: "Scientific tools", desc: "Educational and computational tools for CSSD professionals." },
+  { title: "Technical glossary", desc: "Definitions of technical terms with references and cross-links." },
+];
 ---
-<BaseLayout locale="en" title="Nikan Atrin Teb" description="International medical equipment, sterilization and infection prevention knowledge platform">
-  <h1>Nikan Atrin Teb</h1>
-  <p>An international scientific knowledge platform and professional B2B medical product catalogue for medical equipment, sterilization and infection prevention.</p>
-  <h2>Main sections</h2>
-  <ul>
-    <li>Product catalogue</li>
-    <li>Brands</li>
-    <li>Knowledge center</li>
-    <li>International standards library</li>
-    <li>Scientific and educational tools</li>
-    <li>Technical glossary</li>
-    <li>Document downloads</li>
-    <li>About us</li>
-    <li>International cooperation and export</li>
-    <li>Contact and quotation requests</li>
-  </ul>
-  <p>This is a development preview. No products or scientific articles are published yet.</p>
+
+<BaseLayout locale="en" title="Advancing the Science of Sterilization" description="International scientific knowledge platform and professional B2B medical product catalogue for medical equipment, sterilization and infection prevention.">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="hero-eyebrow">Nikan Atrin Teb · Scientific and industrial platform</span>
+          <h1>Advancing the Science of Sterilization</h1>
+          <p class="hero-lead">
+            An independent, evidence-based platform for sterilization knowledge and a professional B2B medical product catalogue.
+            We bring together scientific knowledge and industrial experience for CSSD professionals, hospitals and international distributors.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#products">Explore products</a>
+            <a class="btn btn--secondary" href="#knowledge">Enter the Knowledge Center</a>
+          </div>
+          <div class="hero-meta">
+            <span><strong>Current market:</strong> Iran</span>
+            <span><strong>Objective:</strong> international cooperation and export</span>
+            <span><strong>Status:</strong> development preview</span>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-visual-grid"></div>
+          <div class="hero-visual-accent"></div>
+          <p class="placeholder-label">Licensed industrial imagery<br />to be added in later releases</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="section" id="products">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Product catalogue</span>
+        <h2>Product categories</h2>
+        <p class="section-lead">
+          Product groups are defined in a data-driven way and can be extended without code changes.
+          Verified technical specifications will be added in later releases.
+        </p>
+      </div>
+      <div class="grid grid-3">
+        {categories.map((cat, i) => (
+          <a class="cat-tile" href="#">
+            <span class="cat-num">{String(i + 1).padStart(2, "0")}</span>
+            <h3>{cat}</h3>
+            <p>Product group — specifications in progress</p>
+          </a>
+        ))}
+      </div>
+      <p class="notice">
+        <strong>Development note:</strong> the cards above are placeholders.
+        No unverified technical specifications or certificates have been published.
+      </p>
+    </div>
+  </section>
+
+  <!-- Knowledge Center -->
+  <section class="section section--surface" id="knowledge">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">NIKAN Knowledge Center</span>
+        <h2>Knowledge Center</h2>
+        <p class="section-lead">
+          An independent, evidence-based knowledge center that operates separately from the commercial catalogue.
+          Educational topics are covered even when the company does not sell the corresponding products.
+        </p>
+      </div>
+      <div class="grid grid-4">
+        {knowledgeCards.map((k) => (
+          <div class="card card--flat">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+            </div>
+            <h3>{k.title}</h3>
+            <p>{k.desc}</p>
+            <a class="card-link" href="#">View</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Brands -->
+  <section class="section" id="brands">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Brands and representations</span>
+        <h2>Current commercial relationships</h2>
+        <p class="section-lead">
+          Brand relationships are shown by their confirmed type.
+          No inaccurate claims are made about representation or certification.
+        </p>
+      </div>
+      <div class="grid" style="gap:var(--space-6);">
+        <div class="brand-row">
+          <div>
+            <h3 class="brand-name">4A Medical</h3>
+            <span class="brand-rel rel-current">Current non-exclusive representation</span>
+            <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin:0;">Turkey · CSSD range</p>
+          </div>
+          <div class="brand-body">
+            <p>Current non-exclusive representation for the CSSD product range.</p>
+            <ul>
+              <li>Product group: sterilization and CSSD</li>
+              <li>Relationship type: non-exclusive</li>
+            </ul>
+          </div>
+        </div>
+        <div class="brand-row">
+          <div>
+            <h3 class="brand-name">MARGAL</h3>
+            <span class="brand-rel rel-exclusive">Current exclusive representation</span>
+            <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin:0;">—</p>
+          </div>
+          <div class="brand-body">
+            <p>Current exclusive representation.</p>
+            <ul>
+              <li>Relationship type: exclusive</li>
+            </ul>
+          </div>
+        </div>
+        <div class="brand-row">
+          <div>
+            <h3 class="brand-name">Interlock</h3>
+            <span class="brand-rel rel-former">Former representation</span>
+            <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin:0;">Germany</p>
+          </div>
+          <div class="brand-body">
+            <p>Former representation. Selected products remain available.</p>
+            <ul>
+              <li>Status: former representation, not current</li>
+              <li>Availability: selected products</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Standards -->
+  <section class="section section--surface" id="standards">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">International standards</span>
+        <h2>Standards library</h2>
+        <p class="section-lead">
+          Reference library for ISO, EN and AAMI standards.
+          Full text of copyrighted standards is not reproduced.
+        </p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>ISO 17665</h3>
+          <p>Sterilization of health care products — moist heat — requirements for development, validation and routine control.</p>
+          <a class="card-link" href="#">Details</a>
+        </div>
+        <div class="card">
+          <h3>EN 556-1</h3>
+          <p>Sterilization of medical devices — requirements for medical devices to be designated "STERILE".</p>
+          <a class="card-link" href="#">Details</a>
+        </div>
+        <div class="card">
+          <h3>ISO 11135</h3>
+          <p>Sterilization of health care products — ethylene oxide — requirements for development, validation and routine control.</p>
+          <a class="card-link" href="#">Details</a>
+        </div>
+      </div>
+      <p class="notice">
+        <strong>Note:</strong> the items above are reference examples. Full standard text is available only through official sources.
+      </p>
+    </div>
+  </section>
+
+  <!-- Tools -->
+  <section class="section" id="tools">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Scientific tools</span>
+        <h2>Educational and computational tools</h2>
+        <p class="section-lead">
+          Scientific and educational tools for CSSD professionals and validation engineers.
+        </p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Sterilization parameter calculator</h3>
+          <p>Computational tool for sterilization process parameters (development sample).</p>
+          <a class="card-link" href="#">Open</a>
+        </div>
+        <div class="card">
+          <h3>CSSD validation guide</h3>
+          <p>Educational checklist for process validation (development sample).</p>
+          <a class="card-link" href="#">Open</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section section--surface" id="about">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">About</span>
+        <h2>Nikan Atrin Teb</h2>
+        <p class="section-lead">
+          A company in medical equipment, sterilization and infection prevention,
+          focused on the Iranian market with a perspective of international cooperation.
+        </p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card card--flat">
+          <h3>Company information</h3>
+          <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
+            <li>Legal name: Nikan Atrin Teb</li>
+            <li>Established: 1395 Solar Hijri (2016–2017)</li>
+            <li>Headquarters: Tehran, Iran</li>
+            <li>Industry: medical equipment, sterilization, infection prevention</li>
+          </ul>
+        </div>
+        <div class="card card--flat">
+          <h3>International cooperation</h3>
+          <p style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);">
+            The current market is Iran. Objective: export and international cooperation.
+            No claims are made about current international presence or international certifications.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section" id="contact">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Contact</span>
+        <h2>Request information and quotation</h2>
+        <p class="section-lead">
+          Contact us for product information or cooperation inquiries.
+        </p>
+      </div>
+      <p class="notice">
+        <strong>Note:</strong> contact details (phone, email, address) will be added once verified.
+        No fabricated contact information has been published.
+      </p>
+    </div>
+  </section>
 </BaseLayout>

@@ -14,6 +14,13 @@
 - Stable content IDs connect equivalent translations.
 - No placeholder translations as public indexable pages.
 
+## Final URL strategy (PROMPT-004)
+- Root `/`: Persian (default locale), canonical.
+- `/en/`: English.
+- `/fa/`: not generated as a separate page. Persian content is canonical at `/`. Hosting-level redirect from `/fa/` to `/` is recommended to avoid duplicate indexable pages.
+- `prefixDefaultLocale: false` is retained.
+- `hreflang` reciprocal links connect `/` and `/en/`.
+
 ## Content management
 - Astro Content Collections with Zod validation.
 - Collections: products, categories, brands, standards, authors, articles, glossary, tools.

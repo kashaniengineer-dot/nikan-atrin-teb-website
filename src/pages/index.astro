@@ -1,21 +1,277 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const categories = [
+  "بسته‌بندی استریلیزاسیون",
+  "شاخص‌های شیمیایی",
+  "پایش فرآیند استریلیزاسیون",
+  "تأیید تمیزی",
+  "برس‌ها و لوازم جانبی تمیزسازی",
+  "نگهداری ابزار جراحی",
+  "مستندسازی و ردیابی",
+  "لوازم جانبی ظروف استریل",
+  "تجهیزات بازرسی و حفاظت فردی",
+  "سبدها، نگهدارنده‌ها و محافظ ابزار",
+  "شناسایی و علامت‌گذاری ابزار",
+];
+
+const knowledgeCards = [
+  { title: "مقالات علمی", desc: "مقالات مستقل و مبتنی بر شواهد درباره استریلیزاسیون و پیشگیری از عفونت." },
+  { title: "استانداردهای بین‌المللی", desc: "کتابخانه مرجع استانداردهای ISO، EN و AAMI با خلاصه و پیوند به منبع." },
+  { title: "ابزارهای علمی", desc: "ابزارهای آموزشی و محاسباتی برای متخصصان CSSD." },
+  { title: "واژه‌نامه فنی", desc: "تعریف اصطلاحات فنی با منابع و ارجاعات." },
+];
 ---
-<BaseLayout locale="fa" title="نیکان آترین طب" description="پلتفرم بین‌المللی دانش و کاتالوگ تجهیزات پزشکی و استریلیزاسیون">
-  <h1>نیکان آترین طب</h1>
-  <p>پلتفرم دانش علمی و کاتالوگ حرفه‌ای B2B برای تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت.</p>
-  <h2>بخش‌های اصلی</h2>
-  <ul>
-    <li>کاتالوگ محصولات</li>
-    <li>برندها</li>
-    <li>مرکز دانش</li>
-    <li>کتابخانه استانداردهای بین‌المللی</li>
-    <li>ابزارهای علمی و آموزشی</li>
-    <li>واژه‌نامه فنی</li>
-    <li>اسناد و بارگیری</li>
-    <li>درباره ما</li>
-    <li>همکاری بین‌المللی و صادرات</li>
-    <li>تماس و درخواست قیمت</li>
-  </ul>
-  <p>این نسخه یک پیش‌نمایش توسعه است و هنوز محصول و مقاله علمی منتشر نشده است.</p>
+
+<BaseLayout locale="fa" title="در مسیر پیشرفت علم استریلیزاسیون" description="پلتفرم بین‌المللی دانش و کاتالوگ حرفه‌ای B2B برای تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت.">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="hero-eyebrow">Nikan Atrin Teb · پلتفرم علمی و صنعتی</span>
+          <h1>در مسیر پیشرفت علم استریلیزاسیون</h1>
+          <p class="hero-lead">
+            پلتفرمی مستقل و مبتنی بر شواهد برای دانش استریلیزاسیون و کاتالوگ حرفه‌ای B2B تجهیزات پزشکی.
+            ما دانش علمی و تجربه صنعتی را برای متخصصان CSSD، بیمارستان‌ها و توزیع‌کنندگان بین‌المللی گرد هم می‌آوریم.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#products">مشاهده محصولات</a>
+            <a class="btn btn--secondary" href="#knowledge">ورود به مرکز دانش</a>
+          </div>
+          <div class="hero-meta">
+            <span><strong>بازار فعلی:</strong> ایران</span>
+            <span><strong>هدف:</strong> همکاری و صادرات بین‌المللی</span>
+            <span><strong>وضعیت:</strong> پیش‌نمایش توسعه</span>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-visual-grid"></div>
+          <div class="hero-visual-accent"></div>
+          <p class="placeholder-label">تصویر صنعتی مجاز<br />در نسخه‌های بعدی افزوده می‌شود</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="section" id="products">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">کاتالوگ محصولات</span>
+        <h2>گروه‌های محصول</h2>
+        <p class="section-lead">
+          گروه‌های محصول به‌صورت داده‌محور تعریف می‌شوند و بدون تغییر کد قابل گسترش هستند.
+          مشخصات فنی تأییدشده در نسخه‌های بعدی افزوده خواهند شد.
+        </p>
+      </div>
+      <div class="grid grid-3">
+        {categories.map((cat, i) => (
+          <a class="cat-tile" href="#">
+            <span class="cat-num">{String(i + 1).padStart(2, "0")}</span>
+            <h3>{cat}</h3>
+            <p>گروه محصول — مشخصات در حال تکمیل</p>
+          </a>
+        ))}
+      </div>
+      <p class="notice">
+        <strong>یادداشت توسعه:</strong> کارت‌های بالا نگهدارنده مکان (placeholder) هستند.
+        هیچ مشخصات فنی یا گواهی تأییدنشده‌ای منتشر نشده است.
+      </p>
+    </div>
+  </section>
+
+  <!-- Knowledge Center -->
+  <section class="section section--surface" id="knowledge">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">NIKAN Knowledge Center</span>
+        <h2>مرکز دانش نیکان</h2>
+        <p class="section-lead">
+          مرکز دانشی مستقل و مبتنی بر شواهد که جدا از کاتالوگ تجاری فعالیت می‌کند.
+          موضوعات آموزشی حتی زمانی که شرکت محصول مرتبط نمی‌فروشد نیز پوشش داده می‌شوند.
+        </p>
+      </div>
+      <div class="grid grid-4">
+        {knowledgeCards.map((k) => (
+          <div class="card card--flat">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+            </div>
+            <h3>{k.title}</h3>
+            <p>{k.desc}</p>
+            <a class="card-link" href="#">مشاهده</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Brands -->
+  <section class="section" id="brands">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">برندها و نمایندگی‌ها</span>
+        <h2>روابط تجاری فعلی</h2>
+        <p class="section-lead">
+          روابط برند بر اساس نوع تأییدشده نمایش داده می‌شوند.
+          هیچ ادعای نادرستی دربارهٔ نمایندگی یا گواهی‌ها بیان نمی‌شود.
+        </p>
+      </div>
+      <div class="grid" style="gap:var(--space-6);">
+        <div class="brand-row">
+          <div>
+            <h3 class="brand-name">4A Medical</h3>
+            <span class="brand-rel rel-current">نمایندگی غیرانحصاری فعلی</span>
+            <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin:0;">ترکیه · گروه CSSD</p>
+          </div>
+          <div class="brand-body">
+            <p>نمایندگی فعلی غیرانحصاری برای گروه محصولات CSSD.</p>
+            <ul>
+              <li>گروه محصولات: استریلیزاسیون و CSSD</li>
+              <li>نوع رابطه: غیرانحصاری</li>
+            </ul>
+          </div>
+        </div>
+        <div class="brand-row">
+          <div>
+            <h3 class="brand-name">MARGAL</h3>
+            <span class="brand-rel rel-exclusive">نمایندگی انحصاری فعلی</span>
+            <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin:0;">—</p>
+          </div>
+          <div class="brand-body">
+            <p>نمایندگی انحصاری فعلی.</p>
+            <ul>
+              <li>نوع رابطه: انحصاری</li>
+            </ul>
+          </div>
+        </div>
+        <div class="brand-row">
+          <div>
+            <h3 class="brand-name">Interlock</h3>
+            <span class="brand-rel rel-former">نمایندگی پیشین</span>
+            <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin:0;">آلمان</p>
+          </div>
+          <div class="brand-body">
+            <p>نمایندگی پیشین. برخی محصولات همچنان موجود هستند.</p>
+            <ul>
+              <li>وضعیت: نمایندگی پیشین، نه فعلی</li>
+              <li>موجودی: برخی محصولات منتخب</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Standards -->
+  <section class="section section--surface" id="standards">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">استانداردهای بین‌المللی</span>
+        <h2>کتابخانه استانداردها</h2>
+        <p class="section-lead">
+          کتابخانه مرجع برای استانداردهای ISO، EN و AAMI.
+          متن کامل استانداردهای دارای حق تکثیر بازتولید نمی‌شود.
+        </p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>ISO 17665</h3>
+          <p>استریلیزاسیون تجهیزات پزشکی — گرما — الزامات برای توسعه، اعتبارسنجی و کنترل روتین.</p>
+          <a class="card-link" href="#">جزئیات</a>
+        </div>
+        <div class="card">
+          <h3>EN 556-1</h3>
+          <p>استریلیزاسیون تجهیزات پزشکی — الزامات برای تجهیزات پزشکی به‌عنوان محصول نهایی استریل.</p>
+          <a class="card-link" href="#">جزئیات</a>
+        </div>
+        <div class="card">
+          <h3>ISO 11135</h3>
+          <p>استریلیزاسیون تجهیزات پزشکی — اکسید اتیلن — الزامات برای توسعه، اعتبارسنجی و کنترل روتین.</p>
+          <a class="card-link" href="#">جزئیات</a>
+        </div>
+      </div>
+      <p class="notice">
+        <strong>یادداشت:</strong> موارد بالا نمونه‌های مرجع هستند. متن کامل استانداردها فقط از طریق منابع رسمی قابل دسترسی است.
+      </p>
+    </div>
+  </section>
+
+  <!-- Tools -->
+  <section class="section" id="tools">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">ابزارهای علمی</span>
+        <h2>ابزارهای آموزشی و محاسباتی</h2>
+        <p class="section-lead">
+          ابزارهای علمی و آموزشی برای متخصصان CSSD و مهندسان اعتبارسنجی.
+        </p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>ماشین‌حساب پارامترهای استریلیزاسیون</h3>
+          <p>ابزار محاسباتی برای پارامترهای فرآیند استریلیزاسیون (نمونهٔ توسعه).</p>
+          <a class="card-link" href="#">ورود</a>
+        </div>
+        <div class="card">
+          <h3>راهنمای اعتبارسنجی CSSD</h3>
+          <p>چک‌لیست آموزشی برای اعتبارسنجی فرآیندها (نمونهٔ توسعه).</p>
+          <a class="card-link" href="#">ورود</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section section--surface" id="about">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">درباره ما</span>
+        <h2>نیکان آترین طب</h2>
+        <p class="section-lead">
+          شرکتی در حوزهٔ تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت،
+          با تمرکز بر بازار ایران و چشم‌انداز همکاری بین‌المللی.
+        </p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card card--flat">
+          <h3>اطلاعات شرکت</h3>
+          <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
+            <li>نام حقوقی: نیکان آترین طب</li>
+            <li>تأسیس: ۱۳۹۵ (خورشیدی)</li>
+            <li>مرکز: تهران، ایران</li>
+            <li>حوزه: تجهیزات پزشکی، استریلیزاسیون، پیشگیری از عفونت</li>
+          </ul>
+        </div>
+        <div class="card card--flat">
+          <h3>همکاری بین‌المللی</h3>
+          <p style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);">
+            بازار فعلی ایران است. چشم‌انداز: صادرات و همکاری بین‌المللی.
+            هیچ ادعایی دربارهٔ حضور بین‌المللی فعلی یا گواهی‌های بین‌المللی بیان نمی‌شود.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section" id="contact">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">تماس</span>
+        <h2>درخواست اطلاعات و قیمت</h2>
+        <p class="section-lead">
+          برای درخواست اطلاعات محصولات یا همکاری، با ما در تماس باشید.
+        </p>
+      </div>
+      <p class="notice">
+        <strong>یادداشت:</strong> جزئیات تماس (تلفن، ایمیل، نشانی) پس از تأیید افزوده می‌شوند.
+        هیچ اطلاعات تماس ساختگی منتشر نشده است.
+      </p>
+    </div>
+  </section>
 </BaseLayout>

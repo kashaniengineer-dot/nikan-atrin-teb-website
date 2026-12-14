@@ -13,6 +13,8 @@
     "scan:dist": "node scripts/scan-dist.mjs"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/vazirmatn": "^5.3.1",
     "astro": "^5.0.0"
   },
   "devDependencies": {

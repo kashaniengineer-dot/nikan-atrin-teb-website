@@ -12,6 +12,15 @@
 - GitHub Actions workflow.
 - Build verification and output scan.
 
+## Phase 2 completed (visual identity)
+- Created `dev/visual-design` branch from `dev/foundation`.
+- Added `docs/DESIGN_SYSTEM.md`.
+- Implemented premium bilingual homepage with all required sections.
+- Added reusable header, footer and brand configuration.
+- Added locally hosted Vazirmatn (Persian) and Inter (English) fonts.
+- Ran security audit and documented findings.
+- Updated AGENTS.md, TASKS.md and CHANGELOG.md.
+
 ## Next proposed tasks
 - Finalize domain and update `site` configuration.
 - Implement product catalogue pages and filters.
