@@ -14,3 +14,8 @@
 - Added reusable header, footer and configurable wordmark.
 - Added locally hosted Persian and English fonts.
 - Documented security audit findings.
+
+## 0.3.0 - Phase 3 platform core
+- Upgraded Astro to 7.5.1 and Vitest to 5.1.2; resolved all audit vulnerabilities.
+- Added bilingual core website pages and reusable templates.
+- Added breadcrumbs, SEO metadata, structured data, sitemap and robots.

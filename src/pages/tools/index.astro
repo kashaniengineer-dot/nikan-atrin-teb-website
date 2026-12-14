@@ -1,0 +1,42 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { getCollection } from "astro:content";
+import { publicByLocale } from "../../lib/content";
+import { breadcrumbList } from "../../lib/structured-data";
+
+const locale = "fa" as const;
+const tools = publicByLocale(await getCollection("tools"), locale);
+
+const title = "ابزارهای علمی";
+const description = "ابزارهای آموزشی و محاسباتی.";
+const crumbs = [{ label: "خانه", href: "/" }, { label: "مرکز دانش", href: "/knowledge" }, { label: title }];
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/tools" })));
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <div class="section-header">
+        <span class="section-eyebrow">ابزارها</span>
+        <h1>{title}</h1>
+        <p class="section-lead">{description}</p>
+      </div>
+
+      {tools.length === 0 ? (
+        <EmptyState locale={locale} />
+      ) : (
+        <div class="grid grid-2">
+          {tools.map((t) => (
+            <div class="card">
+              <h3>{t.data.title}</h3>
+              <p>{t.data.description}</p>
+              <p style="font-size:var(--text-xs);color:var(--color-text-subtle);margin-top:var(--space-3);">نوع: {t.data.toolType}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

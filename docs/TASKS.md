@@ -21,11 +21,15 @@
 - Ran security audit and documented findings.
 - Updated AGENTS.md, TASKS.md and CHANGELOG.md.
 
+## Phase 3 completed (platform core)
+- Created `dev/platform-core` branch from `dev/visual-design`.
+- Upgraded Astro to 7.5.1 and Vitest to 5.1.2; zero audit vulnerabilities.
+- Implemented bilingual page templates: products, categories, product detail, brands, brand detail, knowledge center, articles, standards, tools, glossary, downloads, about, international cooperation, contact.
+- Added breadcrumbs, SEO metadata, structured data (Organization, Product, Article, BreadcrumbList), sitemap integration, robots.txt.
+- Added content filtering helpers and tests.
+
 ## Next proposed tasks
 - Finalize domain and update `site` configuration.
-- Implement product catalogue pages and filters.
-- Implement knowledge center and article pages.
-- Implement standards library and glossary pages.
-- Add sitemap and robots configuration.
 - Evaluate and configure a CMS.
-- Add structured data and breadcrumbs.
+- Add real approved content.
+- Add end-to-end tests.

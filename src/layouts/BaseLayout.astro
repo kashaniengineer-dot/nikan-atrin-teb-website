@@ -9,8 +9,12 @@ interface Props {
   locale: "fa" | "en";
   title: string;
   description?: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  jsonLd?: any | any[];
+  ogType?: string;
 }
-const { locale, title, description } = Astro.props;
+const { locale, title, description, canonicalPath, noindex, jsonLd, ogType } = Astro.props;
 const dir = localeDir[locale];
 const otherLocale = locale === "fa" ? "en" : "fa";
 const otherHref = otherLocale === "fa" ? "/" : "/en/";
@@ -30,6 +34,20 @@ if (isFa) {
 }
 
 const siteName = isFa ? brand.legalFa : brand.legal;
+
+const site = Astro.site;
+const isPlaceholderSite =
+  !site ||
+  site.hostname === "example.invalid" ||
+  site.hostname === "localhost" ||
+  site.hostname === "127.0.0.1";
+
+const canonicalHref =
+  !isPlaceholderSite && canonicalPath
+    ? new URL(canonicalPath, site).href
+    : undefined;
+
+const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
 ---
 
 <!doctype html>
@@ -39,10 +57,21 @@ const siteName = isFa ? brand.legalFa : brand.legal;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} — {siteName}</title>
     {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {!noindex && <meta name="robots" content="index, follow" />}
     <meta name="theme-color" content="#102c43" />
+    {canonicalHref && <link rel="canonical" href={canonicalHref} />}
     <link rel="alternate" hreflang={locale} href={Astro.url.pathname} />
     <link rel="alternate" hreflang={otherLocale} href={otherHref} />
     <link rel="alternate" hreflang="x-default" href="/" />
+    <meta property="og:title" content={`${title} — ${siteName}`} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:type" content={ogType ?? "website"} />
+    <meta property="og:locale" content={locale === "fa" ? "fa_IR" : "en_US"} />
+    {canonicalHref && <meta property="og:url" content={canonicalHref} />}
+    {jsonLdList.map((item) => (
+      <script type="application/ld+json" set:html={JSON.stringify(item)} />
+    ))}
   </head>
   <body>
     <a class="skip-link" href="#main">{isFa ? "پرش به محتوا" : "Skip to content"}</a>

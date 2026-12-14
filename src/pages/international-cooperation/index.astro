@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { breadcrumbList } from "../../lib/structured-data";
+
+const locale = "fa" as const;
+const title = "همکاری بین‌المللی";
+const description = "بازار فعلی ایران؛ چشم‌انداز صادرات و همکاری بین‌المللی.";
+const crumbs = [{ label: "خانه", href: "/" }, { label: "درباره ما", href: "/about" }, { label: title }];
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/international-cooperation" })));
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <div class="section-header">
+        <span class="section-eyebrow">همکاری</span>
+        <h1>{title}</h1>
+        <p class="section-lead">{description}</p>
+      </div>
+      <div class="card card--flat">
+        <p style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);">
+          بازار فعلی ایران است. چشم‌انداز: صادرات و همکاری بین‌المللی.
+          هیچ ادعایی دربارهٔ حضور بین‌المللی فعلی یا گواهی‌های بین‌المللی بیان نمی‌شود.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

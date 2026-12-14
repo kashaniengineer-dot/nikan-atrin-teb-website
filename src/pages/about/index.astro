@@ -1,0 +1,37 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { breadcrumbList, organizationSchema } from "../../lib/structured-data";
+
+const locale = "fa" as const;
+const title = "درباره ما";
+const description = "نیکان آترین طب: تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت.";
+const crumbs = [{ label: "خانه", href: "/" }, { label: title }];
+const jsonLd = [
+  organizationSchema("Nikan Atrin Teb", "/"),
+  breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/about" }))),
+];
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <div class="section-header">
+        <span class="section-eyebrow">شرکت</span>
+        <h1>{title}</h1>
+        <p class="section-lead">{description}</p>
+      </div>
+      <div class="card card--flat">
+        <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
+          <li>نام حقوقی: نیکان آترین طب</li>
+          <li>تأسیس: ۱۳۹۵ (خورشیدی)</li>
+          <li>مرکز: تهران، ایران</li>
+          <li>حوزه: تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت</li>
+        </ul>
+      </div>
+      <p class="notice" style="margin-top:var(--space-8);">
+        جزئیات تماس پس از تأیید افزوده می‌شوند. هیچ اطلاعات ساختگی منتشر نشده است.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,4 +1,5 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
 const locale = z.enum(["fa", "en"]);
@@ -103,7 +104,7 @@ const brands = defineCollection({
 
 const references = z.object({
   title: z.string(),
-  url: z.string().url(),
+  url: z.url(),
   type: z.enum(["standard", "guideline", "study", "manufacturer_ifu", "other"]),
   verifiedAt: z.string().optional(),
 });
@@ -117,7 +118,7 @@ const standards = defineCollection({
     title: z.string(),
     edition: z.string().optional(),
     organization: z.string(),
-    url: z.string().url().optional(),
+    url: z.url().optional(),
     summary: z.string().optional(),
     seo,
     ...publication,

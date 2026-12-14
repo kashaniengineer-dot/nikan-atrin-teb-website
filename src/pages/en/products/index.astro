@@ -1,0 +1,58 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import EmptyState from "../../../components/EmptyState.astro";
+import { getCollection } from "astro:content";
+import { publicByLocale } from "../../../lib/content";
+import { breadcrumbList, organizationSchema } from "../../../lib/structured-data";
+
+const locale = "en" as const;
+const products = publicByLocale(await getCollection("products"), locale);
+const categories = publicByLocale(await getCollection("categories"), locale);
+
+const title = "Product catalogue";
+const description = "Approved product catalogue of Nikan Atrin Teb.";
+
+const crumbs = [{ label: "Home", href: "/en/" }, { label: title }];
+const jsonLd = [
+  organizationSchema("Nikan Atrin Teb", "/en/"),
+  breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/products" }))),
+];
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <div class="section-header">
+        <span class="section-eyebrow">Catalogue</span>
+        <h1>{title}</h1>
+        <p class="section-lead">{description}</p>
+      </div>
+
+      {categories.length > 0 && (
+        <div class="grid grid-3" style="margin-bottom:var(--space-12);">
+          {categories.map((cat) => (
+            <a class="cat-tile" href={`/en/categories/${cat.id}`}>
+              <h3>{cat.data.name}</h3>
+              {cat.data.description && <p>{cat.data.description}</p>}
+            </a>
+          ))}
+        </div>
+      )}
+
+      {products.length === 0 ? (
+        <EmptyState locale={locale} />
+      ) : (
+        <div class="grid grid-3">
+          {products.map((p) => (
+            <a class="card" href={`/en/products/${p.id}`}>
+              <h3>{p.data.title}</h3>
+              <p>{p.data.description}</p>
+              <span class="card-link">{p.data.brand}</span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

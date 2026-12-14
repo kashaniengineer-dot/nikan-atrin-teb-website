@@ -9,24 +9,25 @@ const otherLocale = locale === "fa" ? "en" : "fa";
 const otherHref = otherLocale === "fa" ? "/" : "/en/";
 const isFa = locale === "fa";
 
+const base = isFa ? "" : "/en";
 const nav = isFa
   ? [
-      { href: "#products", label: "محصولات" },
-      { href: "#brands", label: "برندها" },
-      { href: "#knowledge", label: "مرکز دانش" },
-      { href: "#standards", label: "استانداردها" },
-      { href: "#tools", label: "ابزارهای علمی" },
-      { href: "#about", label: "درباره ما" },
-      { href: "#contact", label: "تماس" },
+      { href: `${base}/products`, label: "محصولات" },
+      { href: `${base}/brands`, label: "برندها" },
+      { href: `${base}/knowledge`, label: "مرکز دانش" },
+      { href: `${base}/standards`, label: "استانداردها" },
+      { href: `${base}/tools`, label: "ابزارهای علمی" },
+      { href: `${base}/about`, label: "درباره ما" },
+      { href: `${base}/contact`, label: "تماس" },
     ]
   : [
-      { href: "#products", label: "Products" },
-      { href: "#brands", label: "Brands" },
-      { href: "#knowledge", label: "Knowledge Center" },
-      { href: "#standards", label: "Standards" },
-      { href: "#tools", label: "Scientific Tools" },
-      { href: "#about", label: "About" },
-      { href: "#contact", label: "Contact" },
+      { href: `${base}/products`, label: "Products" },
+      { href: `${base}/brands`, label: "Brands" },
+      { href: `${base}/knowledge`, label: "Knowledge Center" },
+      { href: `${base}/standards`, label: "Standards" },
+      { href: `${base}/tools`, label: "Scientific Tools" },
+      { href: `${base}/about`, label: "About" },
+      { href: `${base}/contact`, label: "Contact" },
     ];
 
 const wordmark = isFa ? brand.displayFa : brand.display;

@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { getCollection } from "astro:content";
+import { publicByLocale } from "../../../lib/content";
+import { breadcrumbList } from "../../../lib/structured-data";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("standards");
+  const visible = publicByLocale(entries, "en");
+  return visible.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const locale = "en" as const;
+const title = `${entry.data.code} — ${entry.data.title}`;
+const description = entry.data.summary ?? entry.data.title;
+const crumbs = [
+  { label: "Home", href: "/en/" },
+  { label: "Knowledge Center", href: "/en/knowledge" },
+  { label: "Standards", href: "/en/standards" },
+  { label: entry.data.code },
+];
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? `/en/standards/${entry.id}` })));
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <h1>{entry.data.code}</h1>
+      <p class="section-lead">{entry.data.title}</p>
+
+      <div class="card" style="margin-top:var(--space-8);">
+        <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
+          <li>Organization: {entry.data.organization}</li>
+          {entry.data.edition && <li>Edition: {entry.data.edition}</li>}
+          {entry.data.url && <li>Source: <a href={entry.data.url}>{entry.data.url}</a></li>}
+        </ul>
+        {entry.data.summary && <p style="margin-top:var(--space-4);">{entry.data.summary}</p>}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

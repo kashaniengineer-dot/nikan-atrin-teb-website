@@ -25,38 +25,39 @@ const colTitles = isFa
   ? { platform: "پلتفرم", knowledge: "دانش", company: "شرکت" }
   : { platform: "Platform", knowledge: "Knowledge", company: "Company" };
 
+const base = isFa ? "" : "/en";
 const platformLinks = isFa
   ? [
-      { href: "#products", label: "محصولات" },
-      { href: "#brands", label: "برندها" },
-      { href: "#knowledge", label: "مرکز دانش" },
+      { href: `${base}/products`, label: "محصولات" },
+      { href: `${base}/brands`, label: "برندها" },
+      { href: `${base}/knowledge`, label: "مرکز دانش" },
     ]
   : [
-      { href: "#products", label: "Products" },
-      { href: "#brands", label: "Brands" },
-      { href: "#knowledge", label: "Knowledge Center" },
+      { href: `${base}/products`, label: "Products" },
+      { href: `${base}/brands`, label: "Brands" },
+      { href: `${base}/knowledge`, label: "Knowledge Center" },
     ];
 
 const knowledgeLinks = isFa
   ? [
-      { href: "#standards", label: "استانداردهای بین‌المللی" },
-      { href: "#tools", label: "ابزارهای علمی" },
-      { href: "#glossary", label: "واژه‌نامه فنی" },
+      { href: `${base}/standards`, label: "استانداردهای بین‌المللی" },
+      { href: `${base}/tools`, label: "ابزارهای علمی" },
+      { href: `${base}/glossary`, label: "واژه‌نامه فنی" },
     ]
   : [
-      { href: "#standards", label: "International standards" },
-      { href: "#tools", label: "Scientific tools" },
-      { href: "#glossary", label: "Technical glossary" },
+      { href: `${base}/standards`, label: "International standards" },
+      { href: `${base}/tools`, label: "Scientific tools" },
+      { href: `${base}/glossary`, label: "Technical glossary" },
     ];
 
 const companyLinks = isFa
   ? [
-      { href: "#about", label: "درباره ما" },
-      { href: "#contact", label: "تماس" },
+      { href: `${base}/about`, label: "درباره ما" },
+      { href: `${base}/contact`, label: "تماس" },
     ]
   : [
-      { href: "#about", label: "About" },
-      { href: "#contact", label: "Contact" },
+      { href: `${base}/about`, label: "About" },
+      { href: `${base}/contact`, label: "Contact" },
     ];
 
 const copyright = isFa

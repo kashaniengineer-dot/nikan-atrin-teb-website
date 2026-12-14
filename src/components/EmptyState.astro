@@ -1,0 +1,13 @@
+---
+interface Props {
+  locale: "fa" | "en";
+  title?: string;
+  message?: string;
+}
+const { locale, title, message } = Astro.props;
+const isFa = locale === "fa";
+---
+<div class="notice" role="status">
+  <strong>{title ?? (isFa ? "محتوایی موجود نیست" : "No content available")}</strong>
+  <p style="margin: var(--space-2) 0 0;">{message ?? (isFa ? "این بخش پس از افزودن محتوای تأییدشده فعال می‌شود." : "This section becomes active once approved content is added.")}</p>
+</div>

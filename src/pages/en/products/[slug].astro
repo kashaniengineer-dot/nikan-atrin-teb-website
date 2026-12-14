@@ -1,0 +1,101 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { getCollection } from "astro:content";
+import { publicByLocale } from "../../../lib/content";
+import { breadcrumbList, productSchema } from "../../../lib/structured-data";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("products");
+  const visible = publicByLocale(entries, "en");
+  return visible.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const locale = "en" as const;
+
+const title = entry.data.title;
+const description = entry.data.description;
+const crumbs = [
+  { label: "Home", href: "/en/" },
+  { label: "Product catalogue", href: "/en/products" },
+  { label: title },
+];
+const jsonLd = [
+  productSchema({
+    name: title,
+    description,
+    url: `/en/products/${entry.id}`,
+    brand: entry.data.brand,
+    locale,
+  }),
+  breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? `/en/products/${entry.id}` }))),
+];
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <h1>{title}</h1>
+      <p class="section-lead">{description}</p>
+
+      <div class="card" style="margin-top:var(--space-8);">
+        <h3>Product information</h3>
+        <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
+          <li>Brand: {entry.data.brand}</li>
+          {entry.data.manufacturer && <li>Manufacturer: {entry.data.manufacturer}</li>}
+          <li>Category: {entry.data.category}</li>
+          {entry.data.subcategory && <li>Subcategory: {entry.data.subcategory}</li>}
+        </ul>
+      </div>
+
+      {entry.data.variants.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Variants</h2>
+          <div class="grid grid-2">
+            {entry.data.variants.map((v) => (
+              <div class="card card--flat">
+                <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
+                  {v.ref && <li>REF: {v.ref}</li>}
+                  {v.gtin && <li>GTIN: {v.gtin}</li>}
+                  {v.irc && <li>IRC: {v.irc}</li>}
+                  {v.imd && <li>IMD: {v.imd}</li>}
+                  {v.countryOfManufacture && <li>Country of manufacture: {v.countryOfManufacture}</li>}
+                  {v.commercialAvailability && <li>Commercial availability: {v.commercialAvailability}</li>}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {entry.data.documents.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Documents</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {entry.data.documents.map((d) => (
+              <li><a href={d.url}>{d.title}</a> ({d.type})</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {entry.data.images.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Images</h2>
+          <div class="grid grid-2">
+            {entry.data.images.map((img) => (
+              <figure>
+                <img src={img.url} alt={img.alt} loading="lazy" />
+                <figcaption style="font-size:var(--text-xs);color:var(--color-text-subtle);">{img.provenance}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { breadcrumbList } from "../../../lib/structured-data";
+
+const locale = "en" as const;
+const title = "International cooperation";
+const description = "Current market: Iran. Objective: export and international cooperation.";
+const crumbs = [{ label: "Home", href: "/en/" }, { label: "About", href: "/en/about" }, { label: title }];
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/international-cooperation" })));
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <div class="section-header">
+        <span class="section-eyebrow">Cooperation</span>
+        <h1>{title}</h1>
+        <p class="section-lead">{description}</p>
+      </div>
+      <div class="card card--flat">
+        <p style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);">
+          The current market is Iran. Objective: export and international cooperation.
+          No claims are made about current international presence or international certifications.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

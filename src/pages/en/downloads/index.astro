@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import EmptyState from "../../../components/EmptyState.astro";
+import { breadcrumbList } from "../../../lib/structured-data";
+
+const locale = "en" as const;
+const title = "Download center";
+const description = "Documents and downloadable files.";
+const crumbs = [{ label: "Home", href: "/en/" }, { label: title }];
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/downloads" })));
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <div class="section-header">
+        <span class="section-eyebrow">Downloads</span>
+        <h1>{title}</h1>
+        <p class="section-lead">{description}</p>
+      </div>
+      <EmptyState locale={locale} message="Downloadable files will be added here once approved." />
+    </div>
+  </section>
+</BaseLayout>

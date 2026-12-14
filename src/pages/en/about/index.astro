@@ -1,0 +1,37 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { breadcrumbList, organizationSchema } from "../../../lib/structured-data";
+
+const locale = "en" as const;
+const title = "About us";
+const description = "Nikan Atrin Teb: medical equipment, sterilization and infection prevention.";
+const crumbs = [{ label: "Home", href: "/en/" }, { label: title }];
+const jsonLd = [
+  organizationSchema("Nikan Atrin Teb", "/en/"),
+  breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/about" }))),
+];
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <div class="section-header">
+        <span class="section-eyebrow">Company</span>
+        <h1>{title}</h1>
+        <p class="section-lead">{description}</p>
+      </div>
+      <div class="card card--flat">
+        <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
+          <li>Legal name: Nikan Atrin Teb</li>
+          <li>Established: 1395 Solar Hijri (2016–2017)</li>
+          <li>Headquarters: Tehran, Iran</li>
+          <li>Industry: medical equipment, sterilization and infection prevention</li>
+        </ul>
+      </div>
+      <p class="notice" style="margin-top:var(--space-8);">
+        Contact details will be added once verified. No fabricated information has been published.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

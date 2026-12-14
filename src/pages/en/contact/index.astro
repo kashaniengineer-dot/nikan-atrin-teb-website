@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { breadcrumbList } from "../../../lib/structured-data";
+
+const locale = "en" as const;
+const title = "Contact and quotation requests";
+const description = "Request product information or cooperation.";
+const crumbs = [{ label: "Home", href: "/en/" }, { label: title }];
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/contact" })));
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <div class="section-header">
+        <span class="section-eyebrow">Contact</span>
+        <h1>{title}</h1>
+        <p class="section-lead">{description}</p>
+      </div>
+      <p class="notice">
+        <strong>Note:</strong> contact details (phone, email, address) will be added once verified.
+        No fabricated contact information has been published.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,64 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { getCollection } from "astro:content";
+import { publicByLocale } from "../../../lib/content";
+import { breadcrumbList } from "../../../lib/structured-data";
+
+const locale = "en" as const;
+const articles = publicByLocale(await getCollection("articles"), locale);
+
+const title = "Knowledge Center";
+const description = "Nikan Knowledge Center: scientific articles, standards, tools and technical glossary.";
+const crumbs = [{ label: "Home", href: "/en/" }, { label: title }];
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/knowledge" })));
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <div class="section-header">
+        <span class="section-eyebrow">Knowledge</span>
+        <h1>{title}</h1>
+        <p class="section-lead">{description}</p>
+      </div>
+
+      <div class="grid grid-4">
+        <a class="card card--flat" href="/en/articles">
+          <h3>Scientific articles</h3>
+          <p>Independent, evidence-based articles.</p>
+          <span class="card-link">View</span>
+        </a>
+        <a class="card card--flat" href="/en/standards">
+          <h3>Standards library</h3>
+          <p>ISO, EN and AAMI standards.</p>
+          <span class="card-link">View</span>
+        </a>
+        <a class="card card--flat" href="/en/tools">
+          <h3>Scientific tools</h3>
+          <p>Educational and computational tools.</p>
+          <span class="card-link">View</span>
+        </a>
+        <a class="card card--flat" href="/en/glossary">
+          <h3>Technical glossary</h3>
+          <p>Definitions of technical terms.</p>
+          <span class="card-link">View</span>
+        </a>
+      </div>
+
+      {articles.length > 0 && (
+        <div style="margin-top:var(--space-12);">
+          <h2>Latest articles</h2>
+          <div class="grid grid-3">
+            {articles.map((a) => (
+              <a class="card" href={`/en/articles/${a.id}`}>
+                <h3>{a.data.title}</h3>
+                <p>{a.data.description}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

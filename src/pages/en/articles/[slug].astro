@@ -1,0 +1,92 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { getCollection } from "astro:content";
+import { publicByLocale } from "../../../lib/content";
+import { breadcrumbList, articleSchema } from "../../../lib/structured-data";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("articles");
+  const visible = publicByLocale(entries, "en");
+  return visible.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const locale = "en" as const;
+
+const title = entry.data.title;
+const description = entry.data.description;
+const crumbs = [
+  { label: "Home", href: "/en/" },
+  { label: "Knowledge Center", href: "/en/knowledge" },
+  { label: "Scientific articles", href: "/en/articles" },
+  { label: title },
+];
+const jsonLd = [
+  articleSchema({
+    headline: title,
+    description,
+    url: `/en/articles/${entry.id}`,
+    datePublished: entry.data.publishedAt,
+    dateModified: entry.data.updatedAt,
+    author: entry.data.author,
+    locale,
+  }),
+  breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? `/en/articles/${entry.id}` }))),
+];
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} ogType="article">
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <h1>{title}</h1>
+      <p class="section-lead">{description}</p>
+
+      <div class="card" style="margin-top:var(--space-8);">
+        <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
+          <li>Author: {entry.data.author}</li>
+          {entry.data.reviewers.length > 0 && <li>Reviewers: {entry.data.reviewers.join(", ")}</li>}
+          {entry.data.publishedAt && <li>Published: {entry.data.publishedAt}</li>}
+          {entry.data.updatedAt && <li>Updated: {entry.data.updatedAt}</li>}
+        </ul>
+      </div>
+
+      {entry.data.safetyNotice && (
+        <div class="notice" style="margin-top:var(--space-8);">
+          <strong>Safety notice:</strong> {entry.data.safetyNotice}
+        </div>
+      )}
+
+      {entry.data.educationalLimitations && (
+        <div class="notice" style="margin-top:var(--space-4);border-inline-start-color:var(--color-text-subtle);">
+          <strong>Educational limitations:</strong> {entry.data.educationalLimitations}
+        </div>
+      )}
+
+      {entry.data.references.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>References</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {entry.data.references.map((r) => (
+              <li><a href={r.url}>{r.title}</a> ({r.type})</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {entry.data.standards.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Related standards</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {entry.data.standards.map((s) => (
+              <li>{s.id}{s.edition ? ` (${s.edition})` : ""}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

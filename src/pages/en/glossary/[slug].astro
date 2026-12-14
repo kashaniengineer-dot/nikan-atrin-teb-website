@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { getCollection } from "astro:content";
+import { publicByLocale } from "../../../lib/content";
+import { breadcrumbList } from "../../../lib/structured-data";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("glossary");
+  const visible = publicByLocale(entries, "en");
+  return visible.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const locale = "en" as const;
+const title = entry.data.term;
+const description = entry.data.definition;
+const crumbs = [
+  { label: "Home", href: "/en/" },
+  { label: "Knowledge Center", href: "/en/knowledge" },
+  { label: "Technical glossary", href: "/en/glossary" },
+  { label: title },
+];
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? `/en/glossary/${entry.id}` })));
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <h1>{entry.data.term}</h1>
+      <p class="section-lead">{entry.data.definition}</p>
+
+      {entry.data.references.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>References</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {entry.data.references.map((r) => (
+              <li><a href={r.url}>{r.title}</a> ({r.type})</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {entry.data.relatedTerms.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Related terms</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {entry.data.relatedTerms.map((t) => <li>{t}</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
