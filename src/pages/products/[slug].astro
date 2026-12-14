@@ -17,6 +17,13 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const locale = "fa" as const;
 
+const allEntries = await getCollection("products");
+const counterpart = publicByLocale(allEntries, "en").find((item) => item.data.contentId === entry.data.contentId);
+const productUrl = `/products/${entry.id}`;
+const otherLocaleUrl = counterpart ? `/en/products/${counterpart.id}` : "/en/";
+const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "fa" as const, href: productUrl }];
+if (counterpart) alternates.push({ locale: "en" as const, href: `/en/products/${counterpart.id}` });
+
 const title = entry.data.title;
 const description = entry.data.description;
 const crumbs = [
@@ -35,7 +42,7 @@ const jsonLd = [
   breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? `/products/${entry.id}` }))),
 ];
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} canonicalPath={productUrl} alternates={alternates} languageSwitchHref={otherLocaleUrl}>
   <section class="section">
     <div class="container container--narrow">
       <Breadcrumbs items={crumbs} locale={locale} />

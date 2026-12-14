@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isPlaceholderSite, canonicalUrl } from "../src/lib/seo";
+import { isPlaceholderSite, canonicalUrl, serializeJsonLd } from "../src/lib/seo";
 
 describe("SEO canonical configuration", () => {
   it("treats example.invalid as placeholder", () => {
@@ -20,5 +20,9 @@ describe("SEO canonical configuration", () => {
 
   it("returns absolute canonical for configured site", () => {
     expect(canonicalUrl(new URL("https://example.com"), "/products")).toBe("https://example.com/products");
+  });
+
+  it("escapes HTML in JSON-LD serialization", () => {
+    expect(serializeJsonLd({ text: "</script><script>alert(1)</script>" })).not.toContain("<script>");
   });
 });

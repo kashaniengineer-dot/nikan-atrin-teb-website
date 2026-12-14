@@ -67,7 +67,7 @@ const knowledgeCards = [
       </div>
       <div class="grid grid-3">
         {categories.map((cat, i) => (
-          <a class="cat-tile" href="#">
+          <a class="cat-tile" href="/products">
             <span class="cat-num">{String(i + 1).padStart(2, "0")}</span>
             <h3>{cat}</h3>
             <p>گروه محصول — مشخصات در حال تکمیل</p>
@@ -103,7 +103,7 @@ const knowledgeCards = [
             </div>
             <h3>{k.title}</h3>
             <p>{k.desc}</p>
-            <a class="card-link" href="#">مشاهده</a>
+            <a class="card-link" href="/knowledge">مشاهده</a>
           </div>
         ))}
       </div>
@@ -182,17 +182,17 @@ const knowledgeCards = [
         <div class="card">
           <h3>ISO 17665</h3>
           <p>استریلیزاسیون تجهیزات پزشکی — گرما — الزامات برای توسعه، اعتبارسنجی و کنترل روتین.</p>
-          <a class="card-link" href="#">جزئیات</a>
+          <a class="card-link" href="/standards">جزئیات</a>
         </div>
         <div class="card">
           <h3>EN 556-1</h3>
           <p>استریلیزاسیون تجهیزات پزشکی — الزامات برای تجهیزات پزشکی به‌عنوان محصول نهایی استریل.</p>
-          <a class="card-link" href="#">جزئیات</a>
+          <a class="card-link" href="/standards">جزئیات</a>
         </div>
         <div class="card">
           <h3>ISO 11135</h3>
           <p>استریلیزاسیون تجهیزات پزشکی — اکسید اتیلن — الزامات برای توسعه، اعتبارسنجی و کنترل روتین.</p>
-          <a class="card-link" href="#">جزئیات</a>
+          <a class="card-link" href="/standards">جزئیات</a>
         </div>
       </div>
       <p class="notice">
@@ -215,12 +215,12 @@ const knowledgeCards = [
         <div class="card">
           <h3>ماشین‌حساب پارامترهای استریلیزاسیون</h3>
           <p>ابزار محاسباتی برای پارامترهای فرآیند استریلیزاسیون (نمونهٔ توسعه).</p>
-          <a class="card-link" href="#">ورود</a>
+          <a class="card-link" href="/tools">ورود</a>
         </div>
         <div class="card">
           <h3>راهنمای اعتبارسنجی CSSD</h3>
           <p>چک‌لیست آموزشی برای اعتبارسنجی فرآیندها (نمونهٔ توسعه).</p>
-          <a class="card-link" href="#">ورود</a>
+          <a class="card-link" href="/tools">ورود</a>
         </div>
       </div>
     </div>

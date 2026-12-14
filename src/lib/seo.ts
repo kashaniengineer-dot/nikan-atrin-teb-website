@@ -17,3 +17,15 @@ export function canonicalUrl(site: URL | undefined, path: string): string | unde
     return undefined;
   }
 }
+
+export function isPreviewBuild(): boolean {
+  return process.env.BUILD_MODE !== "production";
+}
+
+export function configuredSiteUrl(): string | undefined {
+  return process.env.SITE_URL || process.env.PUBLIC_SITE_URL;
+}
+
+export function serializeJsonLd(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}

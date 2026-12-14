@@ -14,7 +14,7 @@ const description = "ابزارهای آموزشی و محاسباتی.";
 const crumbs = [{ label: "خانه", href: "/" }, { label: "مرکز دانش", href: "/knowledge" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/tools" })));
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex={tools.length === 0}>
   <section class="section">
     <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />

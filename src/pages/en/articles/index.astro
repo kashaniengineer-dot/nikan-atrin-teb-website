@@ -14,7 +14,7 @@ const description = "Independent, evidence-based articles.";
 const crumbs = [{ label: "Home", href: "/en/" }, { label: "Knowledge Center", href: "/en/knowledge" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/articles" })));
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex={articles.length === 0}>
   <section class="section">
     <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />

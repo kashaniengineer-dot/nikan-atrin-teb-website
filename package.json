@@ -14,6 +14,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:preview": "BUILD_MODE=preview astro build",
+    "build:production": "BUILD_MODE=production astro build",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",

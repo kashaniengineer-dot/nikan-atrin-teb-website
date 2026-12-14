@@ -37,4 +37,124 @@ describe("publication safeguard", () => {
       }),
     ).toBe(false);
   });
+
+  it("hides unapproved editorial articles", () => {
+    expect(
+      isPubliclyVisible({
+        data: {
+          status: "published",
+          publicationApproved: true,
+          editorialStatus: "draft",
+        },
+      }),
+    ).toBe(false);
+  });
+
+  it("publishes approved original-language articles with unfinished translation status", () => {
+    expect(
+      isPubliclyVisible({
+        data: {
+          status: "published",
+          publicationApproved: true,
+          locale: "fa",
+          editorialStatus: "approved",
+          translationReviewStatus: "not_started",
+        },
+      }),
+    ).toBe(true);
+  });
+
+  it("hides translated articles without approved translation review", () => {
+    expect(
+      isPubliclyVisible({
+        data: {
+          status: "published",
+          publicationApproved: true,
+          locale: "en",
+          editorialStatus: "approved",
+          translationReviewStatus: "not_started",
+        },
+      }),
+    ).toBe(false);
+  });
+
+  it("publishes translated articles with approved translation review", () => {
+    expect(
+      isPubliclyVisible({
+        data: {
+          status: "published",
+          publicationApproved: true,
+          locale: "en",
+          editorialStatus: "approved",
+          translationReviewStatus: "approved",
+        },
+      }),
+    ).toBe(true);
+  });
+
+  it("hides articles with missing reviewers", () => {
+    const authors = [{ id: "author-1", data: { contentId: "author-1", status: "published", publicationApproved: true } }];
+    expect(
+      isPubliclyVisible(
+        {
+          data: {
+            status: "published",
+            publicationApproved: true,
+            locale: "fa",
+            editorialStatus: "approved",
+            author: "author-1",
+            reviewers: [],
+            references: [{ url: "https://example.com" }],
+          },
+        },
+        authors as any,
+      ),
+    ).toBe(false);
+  });
+
+  it("hides articles with unapproved reviewers", () => {
+    const authors = [
+      { id: "author-1", data: { contentId: "author-1", status: "published", publicationApproved: true } },
+      { id: "reviewer-1", data: { contentId: "reviewer-1", status: "draft", publicationApproved: false } },
+    ];
+    expect(
+      isPubliclyVisible(
+        {
+          data: {
+            status: "published",
+            publicationApproved: true,
+            locale: "fa",
+            editorialStatus: "approved",
+            author: "author-1",
+            reviewers: ["reviewer-1"],
+            references: [{ url: "https://example.com" }],
+          },
+        },
+        authors as any,
+      ),
+    ).toBe(false);
+  });
+
+  it("publishes articles with approved author, reviewer and references", () => {
+    const authors = [
+      { id: "author-1", data: { contentId: "author-1", status: "published", publicationApproved: true } },
+      { id: "reviewer-1", data: { contentId: "reviewer-1", status: "published", publicationApproved: true } },
+    ];
+    expect(
+      isPubliclyVisible(
+        {
+          data: {
+            status: "published",
+            publicationApproved: true,
+            locale: "fa",
+            editorialStatus: "approved",
+            author: "author-1",
+            reviewers: ["reviewer-1"],
+            references: [{ url: "https://example.com" }],
+          },
+        },
+        authors as any,
+      ),
+    ).toBe(true);
+  });
 });

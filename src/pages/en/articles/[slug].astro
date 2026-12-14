@@ -2,12 +2,14 @@
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import { getCollection } from "astro:content";
-import { publicByLocale } from "../../../lib/content";
+import { publicByLocale, publicScientificByLocale } from "../../../lib/content";
 import { breadcrumbList, articleSchema } from "../../../lib/structured-data";
+import { canonicalUrl } from "../../../lib/seo";
 
 export async function getStaticPaths() {
   const entries = await getCollection("articles");
-  const visible = publicByLocale(entries, "en");
+  const authors = await getCollection("authors");
+  const visible = publicScientificByLocale(entries, authors, "en");
   return visible.map((entry) => ({
     params: { slug: entry.id },
     props: { entry },
@@ -17,6 +19,15 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const locale = "en" as const;
 
+const allEntries = await getCollection("articles");
+const authors = await getCollection("authors");
+const visibleEntries = publicScientificByLocale(allEntries, authors, locale);
+const counterpart = visibleEntries.find(
+  (item) => item.data.contentId === entry.data.contentId && item.data.locale === "fa",
+) ?? publicByLocale(allEntries, "fa").find(
+  (item) => item.data.contentId === entry.data.contentId,
+);
+
 const title = entry.data.title;
 const description = entry.data.description;
 const crumbs = [
@@ -25,20 +36,37 @@ const crumbs = [
   { label: "Scientific articles", href: "/en/articles" },
   { label: title },
 ];
+const articleUrl = `/en/articles/${entry.id}`;
+const otherLocaleUrl = counterpart ? `/articles/${counterpart.id}` : "/";
+const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "en" as const, href: articleUrl }];
+if (counterpart) alternates.push({ locale: "fa" as const, href: `/articles/${counterpart.id}` });
+
+const { Content } = await (entry as any).render();
+
 const jsonLd = [
   articleSchema({
     headline: title,
     description,
-    url: `/en/articles/${entry.id}`,
+    url: canonicalUrl(Astro.site, articleUrl) ?? articleUrl,
     datePublished: entry.data.publishedAt,
     dateModified: entry.data.updatedAt,
     author: entry.data.author,
     locale,
   }),
-  breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? `/en/articles/${entry.id}` }))),
+  breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? articleUrl }))),
 ];
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} ogType="article">
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  canonicalPath={articleUrl}
+  jsonLd={jsonLd}
+  ogType="article"
+  alternates={alternates}
+  languageSwitchHref={otherLocaleUrl}
+>
   <section class="section">
     <div class="container container--narrow">
       <Breadcrumbs items={crumbs} locale={locale} />
@@ -65,6 +93,10 @@ const jsonLd = [
           <strong>Educational limitations:</strong> {entry.data.educationalLimitations}
         </div>
       )}
+
+      <div class="article-body" style="margin-top:var(--space-8);">
+        <Content />
+      </div>
 
       {entry.data.references.length > 0 && (
         <div style="margin-top:var(--space-8);">

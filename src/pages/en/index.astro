@@ -67,7 +67,7 @@ const knowledgeCards = [
       </div>
       <div class="grid grid-3">
         {categories.map((cat, i) => (
-          <a class="cat-tile" href="#">
+          <a class="cat-tile" href="/en/products">
             <span class="cat-num">{String(i + 1).padStart(2, "0")}</span>
             <h3>{cat}</h3>
             <p>Product group — specifications in progress</p>
@@ -103,7 +103,7 @@ const knowledgeCards = [
             </div>
             <h3>{k.title}</h3>
             <p>{k.desc}</p>
-            <a class="card-link" href="#">View</a>
+            <a class="card-link" href="/en/knowledge">View</a>
           </div>
         ))}
       </div>
@@ -182,17 +182,17 @@ const knowledgeCards = [
         <div class="card">
           <h3>ISO 17665</h3>
           <p>Sterilization of health care products — moist heat — requirements for development, validation and routine control.</p>
-          <a class="card-link" href="#">Details</a>
+          <a class="card-link" href="/en/standards">Details</a>
         </div>
         <div class="card">
           <h3>EN 556-1</h3>
           <p>Sterilization of medical devices — requirements for medical devices to be designated "STERILE".</p>
-          <a class="card-link" href="#">Details</a>
+          <a class="card-link" href="/en/standards">Details</a>
         </div>
         <div class="card">
           <h3>ISO 11135</h3>
           <p>Sterilization of health care products — ethylene oxide — requirements for development, validation and routine control.</p>
-          <a class="card-link" href="#">Details</a>
+          <a class="card-link" href="/en/standards">Details</a>
         </div>
       </div>
       <p class="notice">
@@ -215,12 +215,12 @@ const knowledgeCards = [
         <div class="card">
           <h3>Sterilization parameter calculator</h3>
           <p>Computational tool for sterilization process parameters (development sample).</p>
-          <a class="card-link" href="#">Open</a>
+          <a class="card-link" href="/en/tools">Open</a>
         </div>
         <div class="card">
           <h3>CSSD validation guide</h3>
           <p>Educational checklist for process validation (development sample).</p>
-          <a class="card-link" href="#">Open</a>
+          <a class="card-link" href="/en/tools">Open</a>
         </div>
       </div>
     </div>

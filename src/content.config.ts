@@ -120,6 +120,10 @@ const standards = defineCollection({
     organization: z.string(),
     url: z.url().optional(),
     summary: z.string().optional(),
+    editorialStatus: z.enum(["draft", "in_review", "approved"]).default("draft"),
+    translationReviewStatus: z
+      .enum(["not_started", "in_review", "approved"])
+      .default("not_started"),
     seo,
     ...publication,
   }),
@@ -176,6 +180,10 @@ const glossary = defineCollection({
     definition: z.string(),
     references: z.array(references).default([]),
     relatedTerms: z.array(z.string()).default([]),
+    editorialStatus: z.enum(["draft", "in_review", "approved"]).default("draft"),
+    translationReviewStatus: z
+      .enum(["not_started", "in_review", "approved"])
+      .default("not_started"),
     seo,
     ...publication,
   }),
@@ -189,6 +197,10 @@ const tools = defineCollection({
     title: z.string(),
     description: z.string(),
     toolType: z.string(),
+    editorialStatus: z.enum(["draft", "in_review", "approved"]).default("draft"),
+    translationReviewStatus: z
+      .enum(["not_started", "in_review", "approved"])
+      .default("not_started"),
     seo,
     ...publication,
   }),

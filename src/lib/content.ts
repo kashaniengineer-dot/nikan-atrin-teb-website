@@ -1,4 +1,4 @@
-import { publicEntries } from "./publication";
+import { publicEntries, publicScientificByLocale as publicScientificByLocaleHelper, isScientificallyPublishable } from "./publication";
 import type { CollectionEntry } from "astro:content";
 
 export type Locale = "fa" | "en";
@@ -16,6 +16,16 @@ export function publicByLocale<T extends CollectionEntry<any>>(
 ): T[] {
   return byLocale(publicEntries(entries as any), locale) as T[];
 }
+
+export function publicScientificByLocale<T extends CollectionEntry<any>>(
+  entries: T[],
+  authors: any[],
+  locale: Locale,
+): T[] {
+  return publicScientificByLocaleHelper(entries as any, authors, locale) as T[];
+}
+
+export { isScientificallyPublishable };
 
 export function entrySlug(entry: any): string {
   return entry.id;

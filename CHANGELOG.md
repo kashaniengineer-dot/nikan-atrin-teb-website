@@ -15,6 +15,15 @@
 - Added locally hosted Persian and English fonts.
 - Documented security audit findings.
 
+## 0.3.2 - Phase 5 editorial and SEO hardening
+- Hardened scientific publication safeguards and reviewer validation.
+- Rendered Markdown article bodies in Persian and English.
+- Added preview and production build modes.
+- Added absolute canonical, hreflang and localized language switching.
+- Generated sitemap and robots.txt from configured production domain.
+- Extended output scan and accessibility support.
+- Added publication and SEO tests.
+
 ## 0.3.1 - Phase 4 CI stabilization
 - Updated GitHub Actions workflow to Node.js 24 (Astro requires Node.js >=22.23.4).
 - Added `engines` field to `package.json` and `.nvmrc` pinning Node.js 24.

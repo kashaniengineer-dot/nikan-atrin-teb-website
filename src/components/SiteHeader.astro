@@ -3,10 +3,11 @@ import { brand } from "../lib/brand";
 
 interface Props {
   locale: "fa" | "en";
+  otherLocaleHref?: string;
 }
-const { locale } = Astro.props;
+const { locale, otherLocaleHref } = Astro.props;
 const otherLocale = locale === "fa" ? "en" : "fa";
-const otherHref = otherLocale === "fa" ? "/" : "/en/";
+const otherHref = otherLocaleHref ?? (otherLocale === "fa" ? "/" : "/en/");
 const isFa = locale === "fa";
 
 const base = isFa ? "" : "/en";
@@ -31,7 +32,6 @@ const nav = isFa
     ];
 
 const wordmark = isFa ? brand.displayFa : brand.display;
-const searchLabel = isFa ? "جستجو" : "Search";
 const menuLabel = isFa ? "منو" : "Menu";
 ---
 
@@ -50,12 +50,6 @@ const menuLabel = isFa ? "منو" : "Menu";
     </nav>
 
     <div class="header-actions">
-      <a class="icon-btn" href="#" aria-label={searchLabel} title={searchLabel}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-      </a>
       <a class="lang-switch" href={otherHref} hreflang={otherLocale} lang={otherLocale}>
         {otherLocale === "fa" ? "فارسی" : "English"}
       </a>

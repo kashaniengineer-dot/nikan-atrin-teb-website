@@ -36,6 +36,15 @@
 - Added breadcrumbs, SEO metadata, structured data (Organization, Product, Article, BreadcrumbList), sitemap integration, robots.txt.
 - Added content filtering helpers and tests.
 
+## Phase 5 completed (editorial and SEO hardening)
+- Created `dev/editorial-seo-hardening` branch from `dev/ci-stabilization`.
+- Hardened scientific publication safeguards: approved editorial status, real authors/reviewers, translation review for translated content, original-language exemption.
+- Rendered Markdown article bodies in Persian and English with sanitization.
+- Added preview and production build modes, absolute canonical/hreflang URLs, localized language switching, sitemap/robots generation.
+- Extended scan-dist checks for fixtures, links, JSON-LD, sitemap and canonical URLs.
+- Improved accessibility contrast and reduced-motion support.
+- Added tests for publication and SEO requirements.
+
 ## Next proposed tasks
 - Finalize domain and update `site` configuration.
 - Evaluate and configure a CMS.

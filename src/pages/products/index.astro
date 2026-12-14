@@ -19,7 +19,7 @@ const jsonLd = [
   breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/products" }))),
 ];
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex={products.length === 0 && categories.length === 0}>
   <section class="section">
     <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
