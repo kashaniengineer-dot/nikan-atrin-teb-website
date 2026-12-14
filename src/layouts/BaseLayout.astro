@@ -1,0 +1,60 @@
+---
+import { localeDir, localeLabel } from "../lib/i18n";
+import "../styles/global.css";
+
+interface Props {
+  locale: "fa" | "en";
+  title: string;
+  description?: string;
+}
+
+const { locale, title, description } = Astro.props;
+const dir = localeDir[locale];
+const otherLocale = locale === "fa" ? "en" : "fa";
+const otherHref = otherLocale === "fa" ? "/" : "/en/";
+---
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="alternate" hreflang={locale} href={Astro.url.pathname} />
+    <link rel="alternate" hreflang={otherLocale} href={otherHref} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container">
+        <p class="brand">Nikan Atrin Teb</p>
+        <nav aria-label="Primary navigation">
+          <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="#">Products</a></li>
+            <li><a href="#">Brands</a></li>
+            <li><a href="#">Knowledge</a></li>
+            <li><a href="#">Standards</a></li>
+            <li><a href="#">Glossary</a></li>
+            <li><a href="#">Tools</a></li>
+            <li><a href="#">Documents</a></li>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Export</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </nav>
+        <a class="lang-switch" href={otherHref} hreflang={otherLocale} lang={otherLocale}>
+          {localeLabel[otherLocale]}
+        </a>
+      </div>
+    </header>
+    <main id="main" class="container">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <p>Nikan Atrin Teb — medical equipment, sterilization and infection prevention.</p>
+      </div>
+    </footer>
+  </body>
+</html>
