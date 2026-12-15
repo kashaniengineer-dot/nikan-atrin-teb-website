@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="#087f8c"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Temporary test fixture image</title>
+  <desc id="desc">Clearly labelled placeholder for automated and visual catalogue tests. Not a product photograph.</desc>
+  <rect width="1200" height="900" fill="#f3f6f7"/>
+  <g stroke="#d6e0e2" stroke-width="1">
+    <path d="M0 150H1200M0 300H1200M0 450H1200M0 600H1200M0 750H1200"/>
+    <path d="M150 0V900M300 0V900M450 0V900M600 0V900M750 0V900M900 0V900M1050 0V900"/>
+  </g>
+  <rect x="36" y="36" width="1128" height="828" fill="none" stroke="#b8c7ca" stroke-width="2"/>
+  <g fill="none" stroke="#102c43" stroke-width="6" stroke-linejoin="round">
+    <rect x="330" y="270" width="540" height="360" rx="12"/>
+    <rect x="405" y="345" width="390" height="210" rx="8"/>
+    <circle cx="600" cy="450" r="72"/>
+    <path d="M600 378V522M528 450H672"/>
+  </g>
+  <g fill="#087f8c">
+    <rect x="330" y="232" width="132" height="8"/>
+    <rect x="738" y="660" width="132" height="8"/>
+  </g>
+  <text x="600" y="104" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" letter-spacing="3" fill="#102c43">TEMPORARY TEST FIXTURE</text>
+  <text x="600" y="796" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" letter-spacing="2" fill="#374151">NOT A PRODUCT PHOTO · PROMPT-009 VISUAL TEST</text>
+</svg>

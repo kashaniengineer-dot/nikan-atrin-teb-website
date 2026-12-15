@@ -1,0 +1,87 @@
+---
+import type { CatalogueLocale, CatalogueProduct } from "../lib/catalogue";
+
+interface Props {
+  product: CatalogueProduct;
+  locale: CatalogueLocale;
+  showCompare?: boolean;
+  showQuote?: boolean;
+  compact?: boolean;
+}
+const { product, locale, showCompare = false, showQuote = true, compact = false } = Astro.props;
+const isFa = locale === "fa";
+const firstImage = product.images[0];
+const showRegulatory = product.regulatory.state !== "unspecified";
+---
+
+<article
+  class:list={["product-row", compact && "product-row--compact"]}
+  data-product-row
+  data-product-id={product.contentId}
+  data-brand={product.brand.id}
+  data-category={product.category.id}
+  data-sterilization={JSON.stringify(product.sterilization.map((method) => method.value))}
+  data-search={product.searchText}
+>
+  <a class="product-row-media" href={product.url} tabindex="-1" aria-hidden="true">
+    {firstImage ? (
+      <img src={firstImage.url} alt={firstImage.alt} loading="lazy" decoding="async" />
+    ) : (
+      <span class="product-row-placeholder">
+        <span class="placeholder-grid" aria-hidden="true"></span>
+        <span>{isFa ? "تصویر تأییدشده ثبت نشده است" : "No approved image"}</span>
+      </span>
+    )}
+  </a>
+
+  <div class="product-row-content">
+    <div class="product-row-kicker">
+      <span>{product.brand.label}</span>
+      <span class="kicker-sep" aria-hidden="true">/</span>
+      <span>{product.category.label}</span>
+    </div>
+
+    <h3 class="product-row-title"><a href={product.url}>{product.title}</a></h3>
+    <p class="product-row-desc">{product.description}</p>
+
+    <div class="product-row-facts">
+      {product.refs.length > 0 && (
+        <span class="fact">
+          <span class="fact-label">REF</span>
+          <span class="mono">{product.refs.join(" · ")}</span>
+        </span>
+      )}
+      <span class="status-chip" data-state={product.availability.state}>{product.availability.label}</span>
+      {showRegulatory && (
+        <span class="status-chip" data-tone={product.regulatory.tone} data-state={product.regulatory.state}>
+          {isFa ? "تأیید مقرراتی" : "Regulatory"}: {product.regulatory.label}
+        </span>
+      )}
+    </div>
+
+    {!compact && (
+      <div class="product-row-actions">
+        <a class="card-link" href={product.url}>{isFa ? "مشاهده محصول" : "View product"}</a>
+        {showQuote && (
+          <button
+            class="btn btn--small btn--secondary"
+            type="button"
+            data-quote-add
+            data-product-id={product.contentId}
+            data-slug={product.slug}
+            data-title={product.title}
+            data-locale={product.locale}
+          >
+            {isFa ? "افزودن به استعلام" : "Add to request"}
+          </button>
+        )}
+        {showCompare && (
+          <label class="compare-check">
+            <input type="checkbox" value={product.contentId} data-compare-toggle />
+            <span>{isFa ? "مقایسه" : "Compare"}</span>
+          </label>
+        )}
+      </div>
+    )}
+  </div>
+</article>

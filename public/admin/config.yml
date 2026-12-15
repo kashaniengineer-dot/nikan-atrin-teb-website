@@ -6,7 +6,7 @@
 backend:
   name: github
   repo: kashaniengineer-dot/nikan-atrin-teb-website
-  branch: dev/content-management
+  branch: dev/catalogue-experience
   # Production OAuth is intentionally not finalized.
   # base_url: "https://YOUR-AUTH-WORKER.example"
 
@@ -134,8 +134,8 @@ collections:
         required: false
         fields:
           - { name: status, label: "وضعیت تأیید", widget: select, options: ["pending", "verified", "expired", "not_verified"], default: pending }
-          - { name: verifiedAt, label: "تاریخ تأیید", widget: string, required: false }
-          - { name: expiresAt, label: "تاریخ انقضا", widget: string, required: false }
+          - { name: verifiedAt, label: "تاریخ تأیید", widget: string, required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+          - { name: expiresAt, label: "تاریخ انقضا", widget: string, required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
           - { name: sourceUrl, label: "نشانی منبع تأیید", widget: string, required: false }
           - { name: verifiedBy, label: "تأییدکننده", widget: string, required: false }
           - { name: notes, label: "یادداشت", widget: text, required: false }

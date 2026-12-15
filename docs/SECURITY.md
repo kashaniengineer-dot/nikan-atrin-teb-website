@@ -11,6 +11,8 @@
 - Preview builds are `noindex`, have no canonical or sitemap, and robots disallow crawling. CI runs a mode-aware scan for preview and production outputs.
 - No real patient data. No unapproved products or business development information.
 - No public search index is generated. A future index must use the publication helpers.
+- Catalogue search/filter/compare run only on already-public data. Expired regulatory verification is never rendered as current; unapproved documents/images are absent from public models and `dist/media`.
+- The catalogue quotation basket and comparison store product-only data in browser localStorage (`nikan.catalogue.quotation.v1`, `nikan.catalogue.compare.v1`): no personal information, no server submission and no order/payment flow. Stored basket data is sanitized and capped (30 items, quantity 1–999).
 
 ## CMS and authentication security
 
@@ -18,13 +20,14 @@
 - The prototype config contains no `base_url` auth endpoint or client secret. Production OAuth is intentionally not finalized.
 - The local Sveltia workflow uses Chromium's File System Access API to edit local files without a proxy server or credentials. It is not an authentication bypass; it requires local repository access and only edits local files.
 - Sveltia requests a token/OAuth only on remote sign-in. Once production auth is approved: use a GitHub App / Sveltia Authenticator or OAuth flow, restrict write access, protect the production branch, require review, and never put secrets in `config.yml`.
-- `/admin/index.html` is `noindex, nofollow`. The CMS script loads from UNPKG; if a strict CSP or offline requirement applies, self-host a pinned bundle in a future task.
-- The CMS cannot prove reviewer independence; Git branch protection and separated roles are required for production publication.
+- `/admin/index.html` is `noindex, nofollow`. The main CMS script is now pinned and self-hosted at `/admin/vendor/sveltia-cms-5.8.0.js` (MIT license and provenance/SHA-256 in `public/admin/vendor/`); `tests/cms-config.test.ts` verifies the hash, license, absence of CDN script tags in the shell, and absence of credentials/secrets.
+- The self-hosted admin shell is not fully offline: Sveltia 5.8.0 still makes ancillary runtime requests to third-party endpoints (fonts via jsDelivr, package version metadata via unpkg, GitHub status). A strict CSP/offline deployment needs an allowlist or blocking review at the host/reverse proxy; the public site itself does not load these resources.
+- The CMS cannot prove reviewer independence; Git branch protection and separated roles are required for production publication. Content collections use `publish: false`, editorial workflow `direct_publish: false`, and `allow_incomplete_drafts: false`; final publication is a reviewed Git merge.
 - Secrets belong in environment configuration or the hosting provider, never in the repository.
 
 ## Scans and tests
 
-`npm test` includes policy unit tests and a full fixture integration build that asserts rejected cases are absent from output and only approved media is copied. `npm run scan:dist:preview` and `scan:dist:production` check forbidden paths/tokens, internal links, JSON-LD, canonical URLs, reciprocal hreflang, x-default, sitemap child files and robots rules.
+`npm test` includes policy unit tests, catalogue model tests, CMS schema/bundle/payload tests and a full fixture integration build that asserts rejected cases are absent from output and only approved media is copied. `npm run scan:dist:preview` and `scan:dist:production` check forbidden paths/tokens, internal links, JSON-LD, canonical URLs, reciprocal hreflang, x-default, sitemap child files and robots rules. Fixture preview builds (`tests/.tmp/catalogue-preview`) are local test output only and must not be deployed.
 
 ## Node.js version requirement
 
@@ -32,9 +35,9 @@ Astro 7.5.1 requires Node.js >=22.23.4. CI and local development use Node.js 24 
 
 ## Dependency audit
 
-Prompt-008 verification commands: `npm ci`, `npm audit`, `npm audit --omit=dev`.
+Prompt-009 verification commands: `npm ci`, `npm audit`, `npm audit --omit=dev`.
 
-Result at PROMPT-008 completion: 0 vulnerabilities in full audit and 0 vulnerabilities in production-only audit. No new runtime dependency was added beyond the Sätteri markdown integration already installed for Astro 7 rendering; `@astrojs/markdown-satteri@0.5.0` is a direct dependency.
+Result at PROMPT-009 completion: 0 vulnerabilities in full audit and 0 vulnerabilities in production-only audit. `yaml@2.9.1` and `ajv@8.20.0` were added as devDependencies for CMS schema/payload tests; no new runtime dependency was added. Prompt-008 result was also 0/0.
 
 Previous baseline (PROMPT-004): 13 vulnerabilities full / 8 production-only. PROMPT-005 remediation upgraded Astro to 7.5.1, Vitest to 5.1.2, `@astrojs/check` to 0.9.12, added sitemap, removed unused zod and added the `css-what` override, reaching 0/0.
 

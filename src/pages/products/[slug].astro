@@ -1,9 +1,19 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Breadcrumbs from "../../components/Breadcrumbs.astro";
-import { entrySlug, filterRelated, getCollectionContext, getPublicCollection, publicAssets } from "../../lib/public-content";
+import ProductDetailView from "../../components/ProductDetailView.astro";
+import {
+  entrySlug,
+  filterRelated,
+  getCollectionContext,
+  getPublicCollection,
+} from "../../lib/public-content";
 import { breadcrumbList, productSchema } from "../../lib/structured-data";
 import { canonicalUrl } from "../../lib/seo";
+import {
+  findCatalogueProduct,
+  getCatalogue,
+} from "../../lib/catalogue-content";
+import type { CatalogueProduct } from "../../lib/catalogue";
 
 export async function getStaticPaths() {
   const { publicEntries } = await getCollectionContext("products", "fa");
@@ -23,17 +33,60 @@ const otherLocaleUrl = counterpart ? `/en/products/${entrySlug(counterpart)}` : 
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "fa" as const, href: productUrl }];
 if (counterpart) alternates.push({ locale: "en" as const, href: `/en/products/${entrySlug(counterpart)}` });
 
-const images = publicAssets<{ url: string; alt: string; provenance: string }>(entry.data.images);
-const documents = publicAssets<{ url: string; title: string; type: string }>(entry.data.documents);
-const relatedProducts = filterRelated(await getPublicCollection("products", locale), entry.data.relatedProducts).filter(
-  (item) => item.id !== entry.id,
-);
-const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles);
-const relatedStandards = filterRelated(await getPublicCollection("standards", locale), entry.data.relatedStandards);
-const relatedGlossary = filterRelated(await getPublicCollection("glossary", locale), entry.data.relatedGlossary);
+const catalogue = await getCatalogue(locale);
+const product = findCatalogueProduct(catalogue.products, entry);
+if (!product) {
+  throw new Error(`Approved product model is missing for ${entry.id ?? "unknown"}.`);
+}
 
-const title = entry.data.title;
-const description = entry.data.description;
+const relatedEntries = filterRelated(
+  await getPublicCollection("products", locale),
+  entry.data.relatedProducts,
+).filter((item) => item.id !== entry.id);
+const relatedProducts = relatedEntries
+  .map((item) => findCatalogueProduct(catalogue.products, item))
+  .filter((item): item is CatalogueProduct => Boolean(item))
+  .slice(0, 3);
+
+const relatedArticles = filterRelated(
+  await getPublicCollection("articles", locale),
+  entry.data.relatedArticles,
+);
+const relatedStandards = filterRelated(
+  await getPublicCollection("standards", locale),
+  entry.data.relatedStandards,
+);
+const relatedGlossary = filterRelated(
+  await getPublicCollection("glossary", locale),
+  entry.data.relatedGlossary,
+);
+
+const relatedResources = [
+  ...relatedArticles.map((article) => ({
+    kind: "article" as const,
+    kindLabel: "مقاله علمی",
+    title: article.data.title,
+    description: article.data.description,
+    href: `/articles/${entrySlug(article)}`,
+  })),
+  ...relatedStandards.map((standard) => ({
+    kind: "standard" as const,
+    kindLabel: "استاندارد",
+    title: `${standard.data.code} — ${standard.data.title}`,
+    description: standard.data.edition ? `نسخه ${standard.data.edition}` : undefined,
+    href: `/standards/${entrySlug(standard)}`,
+  })),
+  ...relatedGlossary.map((glossary) => ({
+    kind: "glossary" as const,
+    kindLabel: "واژه‌نامه",
+    title: glossary.data.term,
+    description: glossary.data.definition,
+    href: `/glossary/${entrySlug(glossary)}`,
+  })),
+];
+
+const title = product.title;
+const description = product.description;
 const crumbs = [
   { label: "خانه", href: "/" },
   { label: "کاتالوگ محصولات", href: "/products" },
@@ -44,124 +97,29 @@ const jsonLd = [
     name: title,
     description,
     url: canonicalUrl(Astro.site, productUrl) ?? productUrl,
-    brand: entry.data.brand,
+    brand: product.brand.label,
     locale,
   }),
   breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? productUrl }))),
 ];
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} canonicalPath={productUrl} alternates={alternates} languageSwitchHref={otherLocaleUrl}>
-  <section class="section">
-    <div class="container container--narrow">
-      <Breadcrumbs items={crumbs} locale={locale} />
-      <h1>{title}</h1>
-      <p class="section-lead">{description}</p>
 
-      <div class="card" style="margin-top:var(--space-8);">
-        <h3>اطلاعات محصول</h3>
-        <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
-          <li>برند: {entry.data.brand}</li>
-          {entry.data.manufacturer && <li>سازنده: {entry.data.manufacturer}</li>}
-          <li>دسته: {entry.data.category}</li>
-          {entry.data.subcategory && <li>زیردسته: {entry.data.subcategory}</li>}
-        </ul>
-      </div>
-
-      {entry.data.variants.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>متغیرها</h2>
-          <div class="grid grid-2">
-            {entry.data.variants.map((v) => (
-              <div class="card card--flat">
-                <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
-                  {v.ref && <li>REF: {v.ref}</li>}
-                  {v.gtin && <li>GTIN: {v.gtin}</li>}
-                  {v.irc && <li>IRC: {v.irc}</li>}
-                  {v.imd && <li>IMD: {v.imd}</li>}
-                  {v.countryOfManufacture && <li>کشور ساخت: {v.countryOfManufacture}</li>}
-                  {v.commercialAvailability && <li>دسترسی تجاری: {v.commercialAvailability}</li>}
-                  {v.sterilizationMethods.length > 0 && <li>روش‌های استریلیزاسیون: {v.sterilizationMethods.join("، ")}</li>}
-                  {v.dimensions && Object.entries(v.dimensions).map(([key, value]) => (
-                    <li>{key}: {String(value)}</li>
-                  ))}
-                  {v.technicalAttributes.map((attr) => (
-                    <li>{attr.name}: {attr.value}{attr.unit ? ` ${attr.unit}` : ""}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {entry.data.regulatoryVerification?.status === "verified" && (
-        <div class="notice" style="margin-top:var(--space-8);">
-          <strong>تأیید مقرراتی:</strong> وضعیت تأییدشده
-          {entry.data.regulatoryVerification.verifiedAt ? ` — تاریخ تأیید: ${entry.data.regulatoryVerification.verifiedAt}` : ""}
-          {entry.data.regulatoryVerification.expiresAt ? ` — اعتبار تا: ${entry.data.regulatoryVerification.expiresAt}` : ""}
-        </div>
-      )}
-
-      {documents.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>اسناد</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {documents.map((d) => (
-              <li><a href={d.url}>{d.title}</a> ({d.type})</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {images.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>تصاویر</h2>
-          <div class="grid grid-2">
-            {images.map((img) => (
-              <figure>
-                <img src={img.url} alt={img.alt} loading="lazy" />
-                <figcaption style="font-size:var(--text-xs);color:var(--color-text-subtle);">{img.provenance}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {relatedProducts.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>محصولات مرتبط</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedProducts.map((p) => <li><a href={`/products/${entrySlug(p)}`}>{p.data.title}</a></li>)}
-          </ul>
-        </div>
-      )}
-
-      {relatedArticles.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>مقالات مرتبط</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedArticles.map((a) => <li><a href={`/articles/${entrySlug(a)}`}>{a.data.title}</a></li>)}
-          </ul>
-        </div>
-      )}
-
-      {relatedStandards.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>استانداردهای مرتبط</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedStandards.map((s) => <li><a href={`/standards/${entrySlug(s)}`}>{s.data.code}</a></li>)}
-          </ul>
-        </div>
-      )}
-
-      {relatedGlossary.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>اصطلاحات مرتبط</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedGlossary.map((g) => <li><a href={`/glossary/${entrySlug(g)}`}>{g.data.term}</a></li>)}
-          </ul>
-        </div>
-      )}
-    </div>
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  canonicalPath={productUrl}
+  alternates={alternates}
+  languageSwitchHref={otherLocaleUrl}
+>
+  <section class="section product-page">
+    <ProductDetailView
+      product={product}
+      locale={locale}
+      crumbs={crumbs}
+      relatedProducts={relatedProducts}
+      relatedResources={relatedResources}
+    />
   </section>
 </BaseLayout>

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 - PROMPT-009 catalogue experience and CMS hardening
+- Added a bilingual, RTL/LTR product catalogue experience with reusable components for listing, product details, galleries, technical specification tables, comparison, approved documents, related products/resources and category pages.
+- Added pure catalogue helpers for Persian/Arabic spelling normalization, name/REF/identifier search, brand/category/sterilization filters, facets, localized availability and regulatory states, comparison selection and quotation basket sanitization.
+- Added variant selection that updates identifiers, specs, availability, regulatory state and quotation actions without inheriting another variant's data; approved galleries and documents only.
+- Added local product-only quotation basket (browser storage, max 30 items, quantity 1–999, copyable summary, no personal information or server submission) and comparison of up to 3 products.
+- Ensured expired regulatory verification is never displayed as current and kept commercial availability separate from publication/regulatory status.
+- Split shared Zod schemas into `src/content-schemas.ts`; added CMS payload fixtures and catalogue/CMS tests covering schema compatibility, official Sveltia schema validation, bundle integrity, publication gates and draft asset exclusion.
+- Pinned and self-hosted Sveltia CMS 5.8.0 bundle with MIT license, provenance SHA-256 and matching schema copy; added fixture-only catalogue cases and updated docs.
+- Verified checks, 60 tests across 8 files, preview/production builds and scans, both audits (0 vulnerabilities), and browser checks at desktop/mobile sizes for Persian RTL and English LTR. No production OAuth, credentials, public deploy, merge to `main` or real scientific/product content was added.
+
 ## 0.4.0 - PROMPT-008 content management and publication integrity
 - Centralized fail-closed, collection-aware publication policy used by every listing, detail page, counterpart/hreflang, related link, download and media manifest.
 - Added scientific governance for articles, standards, glossary and tools: identity-verified authors, independent approved reviewers, approval records, classified/verified references, COI, review dates and standards edition/organization/official URL requirements.

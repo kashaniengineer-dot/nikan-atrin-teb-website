@@ -1,6 +1,6 @@
-# CMS Evaluation (PROMPT-008)
+# CMS Evaluation (PROMPT-008, updated PROMPT-009)
 
-Date: 2026-12-15. Scope: Decap CMS vs Sveltia CMS for Nikan Atrin Teb. Evaluation uses current official documentation and does not assume paid services or external accounts. No production OAuth was finalized in this branch.
+Date: 2026-12-15. Scope: Decap CMS vs Sveltia CMS for Nikan Atrin Teb. Evaluation uses current official documentation and does not assume paid services or external accounts. No production OAuth was finalized in this branch. PROMPT-009 pinned and self-hosted the selected Sveltia 5.8.0 bundle and added schema/payload validation tests.
 
 ## Requirement context
 
@@ -46,17 +46,20 @@ Date: 2026-12-15. Scope: Decap CMS vs Sveltia CMS for Nikan Atrin Teb. Evaluatio
 
 **Sveltia CMS is recommended for this project, subject to company approval.**
 
-Reasons: first-class Persian UI and automatic RTL, first-class i18n matching the `fa/` + `en/` folder structure, safer editor controls (`allow_incomplete_drafts: false`, `publish: false`), no custom JS bundle needed for Persian UI, and no mandatory paid service. The main trade-offs are a smaller maintainer base and a CDN script dependency.
+Reasons: first-class Persian UI and automatic RTL, first-class i18n matching the `fa/` + `en/` folder structure, safer editor controls (`allow_incomplete_drafts: false`, `publish: false`), no custom JS bundle needed for Persian UI, and no mandatory paid service. The main trade-offs are a smaller maintainer base and the need to track/pin the self-hosted bundle (plus Sveltia's ancillary runtime font/version requests).
 
 Decap remains a reasonable fallback if the company later needs its wider Git-host support, but it needs extra work for Persian UI registration, RTL testing and i18n list/relation caveats.
 
 ## Prototype implemented
 
-- `public/admin/index.html` — Sveltia admin shell (sanitized, `noindex`).
-- `public/admin/config.yml` — validated against the official Sveltia JSON schema.
+- `public/admin/index.html` — Sveltia admin shell (sanitized, `noindex`) loading the self-hosted bundle.
+- `public/admin/vendor/sveltia-cms-5.8.0.js` — pinned `@sveltia/cms@5.8.0` bundle with MIT license, SHA-256 provenance in `public/admin/vendor/README.md`, and hash/license assertions in `tests/cms-config.test.ts`.
+- `tests/schemas/sveltia-cms.schema.json` — matching official schema copy used by CI to validate the config.
+- `public/admin/config.yml` — validated against the official Sveltia JSON schema; prototype branch `dev/catalogue-experience`.
 - Collections: products, categories, brands, articles, standards, references, authors, downloads, glossary, tools; singleton: general website settings.
 - Persian labels and help text on fields; media uploaded to `media/` and served from `/media/`.
 - Editorial workflow: `draft → pending_review → pending_publish`, `direct_publish: false`, `allow_incomplete_drafts: false`, `publish: false` on content collections.
+- Realistic approved Persian/English and draft product payload fixtures under `tests/fixtures/cms/` are checked against the shared content schemas and publication gate; CMS fields are checked against every collection schema.
 - No credentials, tokens or OAuth secrets in the browser or repository. `base_url` is intentionally commented out; production auth is a remaining blocker.
 
 ## Known limitations
@@ -64,5 +67,7 @@ Decap remains a reasonable fallback if the company later needs its wider Git-hos
 - Sveltia Editorial Workflow only has three generic Git stages; the scientific/translation/approval sequence is enforced by required fields plus the build-time publication policy, not by custom CMS column names.
 - Sveltia's CMS permissions follow GitHub repository write access. It cannot prove reviewer independence or enforce four-eyes approval by itself. Branch protection / required PR review is needed for production.
 - Local workflow works only in Chromium-based browsers (Chrome, Edge, Brave) and saves changes to the working tree without pushing.
-- The admin script is loaded from UNPKG. If the network blocks it, the admin UI will not load. Pinning/self-hosting the bundle is a future hardening option.
-- No production domain/OAuth app exists yet; the configured `branch` is `dev/content-management` for the prototype and must be changed to the production branch after approval.
+- The main admin script is self-hosted, so its availability no longer depends on UNPKG. Sveltia 5.8.0 still makes ancillary runtime requests to third-party endpoints (fonts via jsDelivr, version metadata via unpkg, GitHub status); a strictly offline/CSP deployment needs a review/allowlist at the host or reverse proxy.
+- Browser UI language follows the browser locale (e.g. `fa-IR` gives Persian RTL; an `en-US` browser shows English shell controls with Persian labels). The product form itself was validated in a disposable `test-repo` browser context; no test config or record was committed.
+- The local `Work with Local Repository` picker was not exercised in the cloud preview browser; it remains a manual Chromium check.
+- No production domain/OAuth app exists yet; the configured `branch` is `dev/catalogue-experience` for the prototype and must be changed to the production branch after approval.

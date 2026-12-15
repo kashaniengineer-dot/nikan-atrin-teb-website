@@ -16,11 +16,17 @@ Nikan Atrin Teb international medical equipment and sterilization knowledge plat
 - Use only the centralized publication helpers in `src/lib/publication.ts` and `src/lib/public-content.ts` for every public surface (listings, details, hreflang/counterparts, related links, downloads, media).
 - Do not weaken the fail-closed policy, translation rules or scientific governance checks to make content appear.
 - Never put fixtures in `src/content`; test fixtures live only under `tests/fixtures` and load only with `CONTENT_TEST_FIXTURES=1`. They must never enter normal or production builds.
+- Use the pure catalogue model in `src/lib/catalogue.ts` and public loaders in `src/lib/catalogue-content.ts`; do not bypass publication helpers or invent product specs, pricing, stock, certifications or compatibility claims.
+- Keep commercial availability separate from regulatory verification. Treat past `expiresAt` as expired and never present it as current verification.
+- Keep the quotation basket free of personal information and limited to the documented product-only browser storage fields; comparison is limited to 3 unique products.
+- Keep Persian RTL and English LTR catalogue behavior in parity, with reusable components and minimal client JavaScript.
 - Keep source media in `media/`, not `public/`; only approved referenced assets may be published.
 - Do not add raw HTML rendering back into Markdown without sanitization.
 - Preserve existing content IDs and fields; add fields compatibly.
 - The Sveltia prototype must stay credential-free. Production auth is a documented blocker; do not insert `base_url`, tokens or OAuth secrets.
 - Keep CMS Persian labels/help and required publication fields intact when editing `public/admin/config.yml`. Validate config against the Sveltia schema after edits.
+- Keep the Sveltia CMS bundle pinned and self-hosted under `public/admin/vendor/` with its license/provenance README and hash assertion in `tests/cms-config.test.ts`; keep the matching official schema copy under `tests/schemas/`. Update all three together when upgrading.
+- Do not commit temporary CMS backend configs or test-repo edits; they are for disposable browser validation only.
 - Run `npm run check`, `npm test`, preview build + scan and production-mode test build + scan with an explicit test domain before committing core changes. Run `npm audit` and `npm audit --omit=dev`.
 - Update documentation (`docs/`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`) for workflow or content-model changes.
 - Keep content collections empty until real approved content exists; do not leave local CMS test edits behind.

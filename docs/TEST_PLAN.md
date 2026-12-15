@@ -8,6 +8,8 @@ Run in CI and before committing:
 - `npm run check`: Astro/TypeScript type checking.
 - `npm test`: Vitest unit tests + fixture integration build test.
   - `tests/publication.test.ts`: fail-closed policy unit cases (drafts, unapproved/archived, unknown collections, translation origin/review, reviewers, references, approvals, COI/review dates, standards fields, assets, counterpart fallback).
+  - `tests/catalogue.test.ts`: Persian/Arabic search normalization, name/REF/identifier search, brand/category/sterilization filters, facets, localized availability and regulatory states (including past expiry), comparison selection, basket sanitization/caps/summary.
+  - `tests/cms-config.test.ts`: official Sveltia 5.8.0 schema validation, self-hosted bundle hash/license/no CDN script/no credentials, editorial workflow settings, CMS-field-to-content-schema compatibility, realistic approved/draft payloads, publication gate and draft-asset exclusion, invalid payload rejection.
   - `tests/publication-integration.test.ts`: builds a fixture content tree with `CONTENT_TEST_FIXTURES=1` into an isolated `BUILD_OUT_DIR` and asserts:
     - approved original and approved translation are generated with reciprocal absolute hreflang and page-local x-default;
     - raw HTML/script in Markdown is dropped and Astro 7 `render(entry)` renders Markdown;
@@ -15,7 +17,8 @@ Run in CI and before committing:
     - missing reviewer, invalid reference, private draft, unapproved standard/tool/product are absent everywhere in the output;
     - downloads listing and product pages include only approved assets;
     - `dist/media` contains only approved media, no unpublished files, and `public-media.json` is removed;
-    - related links contain only public entries.
+    - related links contain only public entries;
+    - bilingual catalogue listing/category/product pages include search/filter/compare/basket controls, galleries, variants, technical specs, approved documents, related links, localized expired/verified states and no draft product or unapproved media.
   - Fixture build output is cleaned after the suite.
 - Preview build + scan: `npm run build:preview && npm run scan:dist:preview`.
 - Production-mode test build + scan with explicit test domain:
@@ -39,16 +42,38 @@ Run in CI and before committing:
 - Production robots allows crawling and declares the expected sitemap URL.
 - Admin page is noindex and exempt from public-page preview hreflang checks.
 
+## Catalogue fixture preview and browser checks
+
+Fixture preview build (test-only; never production):
+
+```bash
+CONTENT_TEST_FIXTURES=1 BUILD_MODE=preview BUILD_OUT_DIR=tests/.tmp/catalogue-preview node node_modules/astro/bin/astro.mjs build
+python3 -m http.server 3000 --directory tests/.tmp/catalogue-preview
+```
+
+Observed in the chat preview browser during PROMPT-009:
+
+- Persian `/products/` at 1440px and 390px: RTL, 3 public fixture products, normalized search (including Persian/Arabic yeh/kaf and ZWNJ variants), REF/IRC/IMD search, brand/category/sterilization filters, reset and combined filters.
+- Comparison: select 2 products, compare dialog shows brand/category/variant/technical/commercial/regulatory/documents rows with localized statuses; desktop fits without overflow, mobile dialog stays within the viewport and scrolls its table inside the wrapper.
+- Quotation basket: add two products, item count, quantity stepper, copyable request text, clear, persistence via `nikan.catalogue.quotation.v1`; stored items contain only allowed product fields.
+- Product detail: gallery thumbnail switch; variant switch updates availability, regulatory state, identifiers, spec rows, quote reference; adding the second variant stores `FIX-REF-202`; expired fixture shows “منقضی‌شده” and explicit not-current text; related product/resources and approved document link present.
+- English `/en/products/` and `/en/products/fixture-product-expired-en/`: LTR, localized labels, verified/pending/expired states, compare dialog links use teal accent, no document overflow at 1440px; mobile document width equals viewport.
+- No document-level horizontal overflow was measured at 1440px or 390px for listing/product pages (except the intended inner table scroll).
+
+Manual catalogue visual checks still recommended before production: real approved media/content, native mobile process, keyboard traversal of dialogs/filters, and a final visual pass with a production domain.
+
 ## CMS prototype checks
 
-Automated/observed during PROMPT-008:
+Automated/observed during PROMPT-008 and PROMPT-009:
 
-- `/admin/config.yml` parsed as YAML and validated against the official Sveltia CMS JSON schema (`valid: true`).
-- The admin page loaded Sveltia CMS from the local dev server on port 3000 behind the chat preview host.
-- In a browser context with `fa-IR` locale, the CMS rendered `lang="fa" dir="rtl"`, Persian navigation and Persian collection labels, with all 10 collections and the settings singleton listed.
-- Opening the new product form showed Persian labels/help, author/relation fields, the locale switcher (`Persian`) and only Save/menu controls (no publish control).
-- The test was run with a temporary `test-repo` backend copy to inspect the UI without authentication; the tracked `config.yml` was restored to the GitHub backend afterwards.
-- The local `Work with Local Repository` file-picker flow was not exercised in the cloud browser (the remote preview is not a localhost Chromium secure context). Manual local steps are documented below.
+- `/admin/config.yml` parsed as YAML and validated against the official Sveltia CMS 5.8.0 JSON schema via `tests/schemas/sveltia-cms.schema.json` (`valid: true`).
+- `public/admin/vendor/sveltia-cms-5.8.0.js` is pinned/self-hosted with MIT license and verified SHA-256; `public/admin/index.html` has no CDN script. No `base_url`, tokens or secrets are present.
+- Realistic CMS payload fixtures for approved Persian/English products and a draft are validated against the shared content schemas; the publication gate hides drafts/unapproved records and removes unapproved assets.
+- The admin shell loaded from the preview host, fetched the self-hosted bundle and `/admin/config.yml`, and rendered the sign-in screen without authentication attempts or credentials.
+- In a disposable browser context with a temporary `test-repo` route (tracked config was not edited or committed), the CMS showed all 10 collections and settings with Persian labels; the new-product form showed Persian labels/help, `Persian`/`English` locale switcher, variant/image/document list widgets and only Save/menu controls (no publish control). No records were saved.
+- Browser UI language follows the browser locale: PROMPT-008 observed Persian RTL with `fa-IR`; PROMPT-009 preview browser defaulted to English shell text with Persian labels because its locale was `en-US`.
+- Sveltia makes ancillary runtime requests to third-party endpoints (fonts via jsDelivr, package version metadata via unpkg, GitHub status) even though the main bundle is self-hosted. The admin shell is not fully offline; see `docs/SECURITY.md`.
+- The local `Work with Local Repository` file-picker flow was not exercised in the cloud browser (the remote preview blocks localhost navigation and is not a localhost Chromium secure context). Manual local steps are documented below.
 
 Manual local CMS checks:
 
@@ -61,5 +86,5 @@ Manual local CMS checks:
 ## Future
 
 - End-to-end tests against a stable preview URL.
-- Schema validation script for CMS config in CI.
 - Lighthouse/Web Vitals after a real domain exists.
+- Optional CSP/reverse-proxy allowlist for Sveltia's ancillary runtime font/version/status requests.

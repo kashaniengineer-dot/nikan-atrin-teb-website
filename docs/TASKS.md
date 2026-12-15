@@ -56,10 +56,23 @@
 - Updated docs, AGENTS.md, TASKS.md and CHANGELOG.md.
 - Verified `npm ci`, check, tests (unit + fixture integration), preview/production builds and scans, both audits (0 vulnerabilities).
 
+## Phase 7 completed (PROMPT-009: catalogue experience and CMS hardening)
+- Created `dev/catalogue-experience` from `dev/content-management` at `c13093d`.
+- Added pure catalogue model/helpers (`src/lib/catalogue.ts`) and public loaders (`src/lib/catalogue-content.ts`): Persian/Arabic search normalization, brand/category/sterilization filters, facets, localized availability/regulatory states, comparison selection and quotation basket sanitization.
+- Built reusable bilingual catalogue components and rewrote product listing, product detail and category pages for Persian RTL and English LTR: galleries, variant selector, technical spec tables, approved documents, related products/resources, comparison (max 3), local product-only quotation basket.
+- Expired regulatory verification is shown as expired and not current even when stored as verified; commercial availability is separate; no specs/pricing/stock/certifications/compatibility were invented.
+- Moved shared Zod schemas to `src/content-schemas.ts`; added CMS payload fixtures and tests for official Sveltia schema validation, bundle hash/license, CMS-to-content-schema compatibility, publication gate and draft asset exclusion.
+- Pinned and self-hosted Sveltia CMS 5.8.0 bundle with MIT license, provenance README and matching schema copy; removed CDN script from the admin shell.
+- Added `tests/catalogue.test.ts` and `tests/cms-config.test.ts`; extended `tests/publication-integration.test.ts` for catalogue UI, variants, docs, related links, expired/verified display, category pages and draft/media exclusion. Total: 8 test files, 60 tests passing.
+- Verified `npm run check` (0 errors/warnings/hints), `npm test`, preview and production-mode builds/scans, and both audits (0 vulnerabilities).
+- Browser-checked fixture preview: Persian listing search/filters/reset, comparison, basket add/quantity/copy/clear/persist, product gallery/variant switching, expired-regulatory page, English LTR pages, 1440px desktop and 390px mobile layouts without document overflow. Admin shell loaded the self-hosted bundle and config; a disposable `test-repo` route check showed Persian collection labels and the product form (Save only, no publish) without saving or committing config changes.
+- Documented architecture, components, storage keys, CMS provenance, checks and limitations in `docs/CATALOGUE.md`, README and supporting docs.
+- Not done: no production OAuth/accounts/credentials, no public deploy, no merge to `main`, no real product/scientific content. Local `Work with Local Repository` picker remains a manual Chromium check.
+
 ## Next proposed tasks / owner actions
 - Company approval of Sveltia CMS and the proposed editorial roles.
 - Set final production domain and update `SITE_URL`/`site`.
-- Configure production GitHub auth (GitHub App/OAuth) and branch protection; change CMS branch from `dev/content-management` to production branch after merge.
+- Configure production GitHub auth (GitHub App/OAuth) and branch protection; change CMS branch from `dev/catalogue-experience` to the production branch after merge.
 - Add real approved product/scientific content and media only after review; keep fixtures out of normal content.
 - Add end-to-end tests after a stable preview URL exists.
-- Optional CMS hardening: self-host pinned Sveltia bundle, schema validation in CI, CSP.
+- Future hardening if required: CSP/reverse-proxy allowlist for Sveltia's ancillary runtime font/version/status requests, and a local Chromium check of the CMS repository picker.

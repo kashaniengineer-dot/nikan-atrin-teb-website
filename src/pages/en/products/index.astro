@@ -1,16 +1,20 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
-import EmptyState from "../../../components/EmptyState.astro";
+import CatalogueBrowser from "../../../components/CatalogueBrowser.astro";
 import { breadcrumbList, organizationSchema } from "../../../lib/structured-data";
 import { entrySlug, getPublicCollection } from "../../../lib/public-content";
+import { getCatalogue } from "../../../lib/catalogue-content";
 
 const locale = "en" as const;
-const products = await getPublicCollection("products", locale);
+const catalogue = await getCatalogue(locale);
+const { products } = catalogue;
 const categories = await getPublicCollection("categories", locale);
+const brandCount = new Set(products.map((product) => product.brand.id)).size;
+const categoryCount = new Set(products.map((product) => product.category.id)).size;
 
 const title = "Product catalogue";
-const description = "Approved product catalogue of Nikan Atrin Teb.";
+const description = "Approved product catalogue of Nikan Atrin Teb for medical equipment, sterilization and infection prevention.";
 
 const crumbs = [{ label: "Home", href: "/en/" }, { label: title }];
 const jsonLd = [
@@ -18,40 +22,83 @@ const jsonLd = [
   breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/products" }))),
 ];
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex={products.length === 0 && categories.length === 0}>
-  <section class="section">
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  noindex={products.length === 0 && categories.length === 0}
+>
+  <section class="catalogue-masthead">
     <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
-      <div class="section-header">
-        <span class="section-eyebrow">Catalogue</span>
-        <h1>{title}</h1>
-        <p class="section-lead">{description}</p>
+      <div class="catalogue-masthead-grid">
+        <div>
+          <span class="section-eyebrow">Catalogue</span>
+          <h1>{title}</h1>
+          <p class="section-lead">{description}</p>
+        </div>
+        <dl class="catalogue-stats" aria-label="Catalogue summary">
+          <div>
+            <dt>Catalogue products</dt>
+            <dd>{products.length}</dd>
+          </div>
+          <div>
+            <dt>Product groups</dt>
+            <dd>{categoryCount}</dd>
+          </div>
+          <div>
+            <dt>Brands</dt>
+            <dd>{brandCount}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section catalogue-section">
+    <div class="container">
+      {categories.length > 0 && (
+        <div class="category-index-wrap">
+          <div class="section-subhead">
+            <div>
+              <span class="section-eyebrow">Categories</span>
+              <h2>Product groups</h2>
+            </div>
+            <a class="text-link" href="/en/categories">All categories</a>
+          </div>
+          <ol class="category-index">
+            {categories.map((category, index) => {
+              const count = products.filter(
+                (product) => product.category.id === category.data.contentId,
+              ).length;
+              return (
+                <li>
+                  <a href={`/en/categories/${entrySlug(category)}`}>
+                    <span class="category-num">{String(index + 1).padStart(2, "0")}</span>
+                    <span class="category-name">{category.data.name}</span>
+                    <span class="category-count">{count} {count === 1 ? "product" : "products"}</span>
+                    <span class="category-arrow" aria-hidden="true">→</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
+
+      <div class="catalogue-browser-head">
+        <div>
+          <span class="section-eyebrow">Product list</span>
+          <h2>Search and compare</h2>
+        </div>
+        <p class="section-lead">
+          Search by product name, REF or approved identifiers. Combine filters and place products side by side.
+        </p>
       </div>
 
-      {categories.length > 0 && (
-        <div class="grid grid-3" style="margin-bottom:var(--space-12);">
-          {categories.map((cat) => (
-            <a class="cat-tile" href={`/en/categories/${entrySlug(cat)}`}>
-              <h3>{cat.data.name}</h3>
-              {cat.data.description && <p>{cat.data.description}</p>}
-            </a>
-          ))}
-        </div>
-      )}
-
-      {products.length === 0 ? (
-        <EmptyState locale={locale} />
-      ) : (
-        <div class="grid grid-3">
-          {products.map((p) => (
-            <a class="card" href={`/en/products/${entrySlug(p)}`}>
-              <h3>{p.data.title}</h3>
-              <p>{p.data.description}</p>
-              <span class="card-link">{p.data.brand}</span>
-            </a>
-          ))}
-        </div>
-      )}
+      <CatalogueBrowser locale={locale} products={products} showCategoryFilter />
     </div>
   </section>
 </BaseLayout>

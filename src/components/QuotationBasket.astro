@@ -1,0 +1,55 @@
+---
+import type { CatalogueLocale } from "../lib/catalogue";
+
+interface Props {
+  locale: CatalogueLocale;
+}
+const { locale } = Astro.props;
+const isFa = locale === "fa";
+---
+
+<div class="quotation-basket" data-basket-locale={locale}>
+  <dialog class="dialog basket-dialog" data-basket-dialog data-dialog aria-labelledby="basket-title">
+    <div class="dialog-inner">
+      <header class="dialog-head">
+        <div>
+          <span class="dialog-eyebrow">{isFa ? "استعلام" : "Quotation"}</span>
+          <h2 id="basket-title">{isFa ? "فهرست درخواست استعلام" : "Quotation request list"}</h2>
+        </div>
+        <button class="dialog-close" type="button" data-dialog-close aria-label={isFa ? "بستن" : "Close"}>
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+
+      <p class="basket-intro">
+        {isFa
+          ? "این فهرست فقط در همین مرورگر ذخیره می‌شود و هیچ اطلاعات شخصی جمع‌آوری نمی‌کند."
+          : "This list is stored only in this browser and collects no personal information."}
+      </p>
+
+      <p class="basket-empty" data-basket-empty>
+        {isFa
+          ? "فهرست استعلام خالی است. از کاتالوگ یا صفحه محصول، محصول را اضافه کنید."
+          : "The quotation list is empty. Add a product from the catalogue or a product page."}
+      </p>
+
+      <ul class="basket-list" data-basket-list hidden></ul>
+
+      <div class="basket-summary-wrap" data-basket-summary-wrap hidden>
+        <h3>{isFa ? "متن آماده ارسال" : "Ready-to-send text"}</h3>
+        <pre class="quotation-summary" data-basket-summary dir="auto"></pre>
+      </div>
+
+      <div class="basket-actions">
+        <button class="btn btn--secondary" type="button" data-basket-copy>
+          {isFa ? "کپی متن درخواست" : "Copy request text"}
+        </button>
+        <button class="text-btn" type="button" data-basket-clear>
+          {isFa ? "پاک کردن فهرست" : "Clear list"}
+        </button>
+      </div>
+      <p class="basket-copy-status" data-basket-copy-status role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
+  <p class="sr-only" data-quote-status aria-live="polite"></p>
+</div>

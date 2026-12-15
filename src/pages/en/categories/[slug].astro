@@ -1,9 +1,10 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
-import EmptyState from "../../../components/EmptyState.astro";
-import { entrySlug, getCollectionContext, getPublicCollection } from "../../../lib/public-content";
+import CatalogueBrowser from "../../../components/CatalogueBrowser.astro";
+import { entrySlug, getCollectionContext } from "../../../lib/public-content";
 import { breadcrumbList } from "../../../lib/structured-data";
+import { getCatalogue, productMatchesCategory } from "../../../lib/catalogue-content";
 
 export async function getStaticPaths() {
   const { publicEntries } = await getCollectionContext("categories", "en");
@@ -21,46 +22,52 @@ const entryUrl = `/en/categories/${entrySlug(entry)}`;
 const otherLocaleUrl = counterpart ? `/categories/${entrySlug(counterpart)}` : "/";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "en" as const, href: entryUrl }];
 if (counterpart) alternates.push({ locale: "fa" as const, href: `/categories/${entrySlug(counterpart)}` });
-const products = (await getPublicCollection("products", locale)).filter(
-  (p) =>
-    p.data.category === entry.id ||
-    p.data.category === entry.data.contentId ||
-    p.data.category === entrySlug(entry) ||
-    p.data.category === entry.data.name,
-);
+
+const catalogue = await getCatalogue(locale);
+const products = catalogue.products.filter((product) => productMatchesCategory(product, entry));
 
 const title = entry.data.name;
 const description = entry.data.description ?? "Product group";
 const crumbs = [
   { label: "Home", href: "/en/" },
   { label: "Product catalogue", href: "/en/products" },
+  { label: "Categories", href: "/en/categories" },
   { label: title },
 ];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? entryUrl })));
 ---
+
 <BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} canonicalPath={entryUrl} alternates={alternates} languageSwitchHref={otherLocaleUrl}>
-  <section class="section">
+  <section class="catalogue-masthead catalogue-masthead--category">
     <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
-      <div class="section-header">
-        <span class="section-eyebrow">Category</span>
-        <h1>{title}</h1>
-        {entry.data.description && <p class="section-lead">{entry.data.description}</p>}
-      </div>
-
-      {products.length === 0 ? (
-        <EmptyState locale={locale} />
-      ) : (
-        <div class="grid grid-3">
-          {products.map((p) => (
-            <a class="card" href={`/en/products/${entrySlug(p)}`}>
-              <h3>{p.data.title}</h3>
-              <p>{p.data.description}</p>
-              <span class="card-link">{p.data.brand}</span>
-            </a>
-          ))}
+      <div class="catalogue-masthead-grid">
+        <div>
+          <span class="section-eyebrow">Product category</span>
+          <h1>{title}</h1>
+          {entry.data.description && <p class="section-lead">{entry.data.description}</p>}
         </div>
-      )}
+        <dl class="catalogue-stats" aria-label="Category summary">
+          <div>
+            <dt>Products in this group</dt>
+            <dd>{products.length}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section catalogue-section">
+    <div class="container">
+      <CatalogueBrowser
+        locale={locale}
+        products={products}
+        allProducts={catalogue.products}
+        showCategoryFilter={false}
+      />
+      <p class="catalogue-back">
+        <a class="card-link" href="/en/categories">Back to all categories</a>
+      </p>
     </div>
   </section>
 </BaseLayout>

@@ -1,0 +1,143 @@
+---
+import EmptyState from "./EmptyState.astro";
+import ProductCard from "./ProductCard.astro";
+import QuotationBasket from "./QuotationBasket.astro";
+import {
+  catalogueFacets,
+  serializeJsonForScript,
+  type CatalogueLocale,
+  type CatalogueProduct,
+} from "../lib/catalogue";
+
+interface Props {
+  locale: CatalogueLocale;
+  products: CatalogueProduct[];
+  allProducts?: CatalogueProduct[];
+  showCategoryFilter?: boolean;
+}
+const { locale, products, allProducts, showCategoryFilter = true } = Astro.props;
+const isFa = locale === "fa";
+const facets = catalogueFacets(products);
+const dataProducts = allProducts ?? products;
+const resultText = (visible: number, total: number) =>
+  isFa ? `${visible} از ${total} محصول` : `${visible} of ${total} products`;
+---
+
+{products.length === 0 ? (
+  <EmptyState locale={locale} />
+) : (
+  <div class="catalogue-browser" data-catalogue-browser data-locale={locale}>
+    <form class="catalogue-filters" role="search" data-catalogue-filters>
+      <div class="filter-field filter-field--search">
+        <label for="catalogue-search">{isFa ? "جست‌وجوی محصول" : "Search products"}</label>
+        <input
+          id="catalogue-search"
+          type="search"
+          data-catalogue-search
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={isFa ? "نام محصول، REF، GTIN، IRC یا IMD" : "Product name, REF, GTIN, IRC or IMD"}
+        />
+      </div>
+
+      <div class="filter-field">
+        <label for="catalogue-brand">{isFa ? "برند" : "Brand"}</label>
+        <select id="catalogue-brand" data-filter-brand>
+          <option value="">{isFa ? "همه برندها" : "All brands"}</option>
+          {facets.brands.map((option) => (
+            <option value={option.value}>{option.label}</option>
+          ))}
+        </select>
+      </div>
+
+      {showCategoryFilter && (
+        <div class="filter-field">
+          <label for="catalogue-category">{isFa ? "دسته‌بندی" : "Category"}</label>
+          <select id="catalogue-category" data-filter-category>
+            <option value="">{isFa ? "همه دسته‌ها" : "All categories"}</option>
+            {facets.categories.map((option) => (
+              <option value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <div class="filter-field">
+        <label for="catalogue-sterilization">{isFa ? "روش استریلیزاسیون" : "Sterilization method"}</label>
+        <select id="catalogue-sterilization" data-filter-sterilization>
+          <option value="">{isFa ? "همه روش‌ها" : "All methods"}</option>
+          {facets.sterilizations.map((option) => (
+            <option value={option.value}>{option.label}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn btn--small btn--secondary" type="button" data-filter-reset>
+          {isFa ? "پاک کردن فیلترها" : "Clear filters"}
+        </button>
+      </div>
+    </form>
+
+    <div class="catalogue-results-head">
+      <p class="catalogue-result-count" data-result-count aria-live="polite">
+        {resultText(products.length, products.length)}
+      </p>
+      <button class="btn btn--small btn--secondary" type="button" data-basket-open>
+        {isFa ? "فهرست استعلام" : "Quotation list"}
+        <span class="count-badge" data-basket-count hidden>0</span>
+      </button>
+    </div>
+
+    <div class="catalogue-list" data-product-list>
+      {products.map((product) => (
+        <ProductCard product={product} locale={locale} showCompare showQuote />
+      ))}
+    </div>
+
+    <div class="catalogue-no-match" data-catalogue-empty hidden>
+      <p>{isFa ? "هیچ محصولی با فیلترهای انتخابی پیدا نشد." : "No product matches the selected filters."}</p>
+    </div>
+
+    <div class="compare-bar" data-compare-bar hidden>
+      <span class="compare-bar-status" data-compare-status aria-live="polite"></span>
+      <div class="compare-bar-actions">
+        <button class="btn btn--small btn--primary" type="button" data-compare-open>
+          {isFa ? "مشاهده مقایسه" : "Open comparison"}
+        </button>
+        <button class="text-btn" type="button" data-compare-clear>
+          {isFa ? "پاک کردن مقایسه" : "Clear comparison"}
+        </button>
+      </div>
+    </div>
+
+    <dialog class="dialog compare-dialog" data-compare-dialog data-dialog aria-labelledby="compare-title">
+      <div class="dialog-inner">
+        <header class="dialog-head">
+          <div>
+            <span class="dialog-eyebrow">{isFa ? "مقایسه" : "Comparison"}</span>
+            <h2 id="compare-title">{isFa ? "مقایسه محصولات" : "Compare products"}</h2>
+          </div>
+          <button class="dialog-close" type="button" data-dialog-close aria-label={isFa ? "بستن" : "Close"}>
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+        <div data-compare-content></div>
+      </div>
+    </dialog>
+
+    <QuotationBasket locale={locale} />
+
+    <script
+      is:inline
+      type="application/json"
+      id="catalogue-data"
+      data-catalogue-data
+      set:html={serializeJsonForScript({ locale, products: dataProducts })}
+    ></script>
+  </div>
+)}
+
+<script>
+  import "../scripts/catalogue-client";
+</script>

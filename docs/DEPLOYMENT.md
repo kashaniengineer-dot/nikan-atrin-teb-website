@@ -33,17 +33,20 @@ CI uses the designated test domain `https://ci-test.invalid` for production-mode
 - Preview: every public page is `noindex`, has no canonical, no sitemap, robots disallows crawling, and hreflang URLs are absolute.
 - Production: indexable pages emit absolute self-referencing canonicals, reciprocal absolute hreflang, a page-local `x-default`, sitemap and allow-all robots. Noindex pages emit no hreflang and are excluded from the sitemap.
 - Media: source files live in `media/` (not `public/`). A build-time manifest lists only approved referenced assets; the post-build hook copies them to `dist/media` and deletes the manifest. Unreferenced or unapproved files never enter `dist`.
-- CMS: `/admin/index.html` and `/admin/config.yml` are copied from `public/admin` and are `noindex`. They contain no secrets, but production authentication is not finalized yet (see `docs/CMS_EVALUATION.md`).
+- CMS: `/admin/index.html`, `/admin/config.yml` and the pinned self-hosted bundle under `/admin/vendor/` are copied from `public/admin` and are `noindex`. They contain no secrets, but production authentication is not finalized yet (see `docs/CMS_EVALUATION.md`).
+- Catalogue: static client-side search/filter/compare/basket only. Quotation basket data stays in the visitor's browser localStorage and is not submitted to any server; there is no pricing, order or payment endpoint.
 
 ## Hosting notes
 
 - No server-side routing is required. If `/fa/` is requested, add a host redirect from `/fa/` to `/`.
 - Configure redirects for stable URLs if needed.
-- The Sveltia CMS admin needs access to UNPKG for the CMS script and to the selected auth endpoint after production OAuth approval. Do not enable a live CMS on a public production domain before OAuth and branch protection are configured.
-- The prototype `config.yml` branch is `dev/content-management`. After approval and merge, change it to the production branch and configure the auth `base_url` without committing any client secret.
+- The CMS script is self-hosted from `/admin/vendor/`, so the admin shell no longer needs UNPKG for the main bundle. Sveltia 5.8.0 still makes ancillary runtime requests to third-party font/version/status endpoints (jsDelivr, unpkg, GitHub status); review them before a strict CSP or offline deployment. The selected auth endpoint will be required after production OAuth approval. Do not enable a live CMS on a public production domain before OAuth and branch protection are configured.
+- The prototype `config.yml` branch is `dev/catalogue-experience`. After approval and merge, change it to the production branch and configure the auth `base_url` without committing any client secret.
+- Do not deploy the local fixture preview directory (`tests/.tmp/catalogue-preview`) or any `CONTENT_TEST_FIXTURES=1` build.
 
 ## Security requirements
 
 - Never put tokens, OAuth secrets or repository credentials in source files, `config.yml`, build args or the browser bundle.
 - Do not deploy real scientific content before review records and approvals are complete.
+- Never ask for or store personal information in the quotation basket; keep it product-only and local.
 - Keep `npm audit` and `npm audit --omit=dev` clean.

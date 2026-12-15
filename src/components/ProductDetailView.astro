@@ -1,0 +1,275 @@
+---
+import Breadcrumbs from "./Breadcrumbs.astro";
+import ProductCard from "./ProductCard.astro";
+import ProductGallery from "./ProductGallery.astro";
+import QuotationBasket from "./QuotationBasket.astro";
+import TechnicalSpecTable from "./TechnicalSpecTable.astro";
+import {
+  serializeJsonForScript,
+  type CatalogueLocale,
+  type CatalogueProduct,
+} from "../lib/catalogue";
+
+interface RelatedResource {
+  kind: "article" | "standard" | "glossary";
+  kindLabel: string;
+  title: string;
+  description?: string;
+  href: string;
+}
+
+interface Props {
+  product: CatalogueProduct;
+  locale: CatalogueLocale;
+  crumbs: { label: string; href?: string }[];
+  relatedProducts?: CatalogueProduct[];
+  relatedResources?: RelatedResource[];
+}
+const { product, locale, crumbs, relatedProducts = [], relatedResources = [] } = Astro.props;
+const isFa = locale === "fa";
+const initialVariant = product.variants[0];
+const availability = initialVariant?.availability ?? product.availability;
+const regulatory = initialVariant?.regulatory ?? product.regulatory;
+const hasIrc = product.variants.some((variant) => Boolean(variant.irc));
+---
+
+<div class="product-detail" data-product-detail data-locale={locale}>
+  <div class="container">
+    <Breadcrumbs items={crumbs} locale={locale} />
+    <div class="product-layout">
+      <ProductGallery images={product.images} locale={locale} title={product.title} />
+
+      <div class="product-summary">
+        <div class="product-kicker">
+          {product.brand.href ? (
+            <a href={product.brand.href}>{product.brand.label}</a>
+          ) : (
+            <span>{product.brand.label}</span>
+          )}
+          <span class="kicker-sep" aria-hidden="true">/</span>
+          {product.category.href ? (
+            <a href={product.category.href}>{product.category.label}</a>
+          ) : (
+            <span>{product.category.label}</span>
+          )}
+        </div>
+
+        <h1>{product.title}</h1>
+        <p class="product-lead">{product.description}</p>
+
+        <dl class="product-meta">
+          <div>
+            <dt>{isFa ? "برند" : "Brand"}</dt>
+            <dd>
+              {product.brand.href ? (
+                <a href={product.brand.href}>{product.brand.label}</a>
+              ) : (
+                product.brand.label
+              )}
+            </dd>
+          </div>
+          {product.manufacturer && (
+            <div>
+              <dt>{isFa ? "سازنده" : "Manufacturer"}</dt>
+              <dd>{product.manufacturer}</dd>
+            </div>
+          )}
+          <div>
+            <dt>{isFa ? "دسته‌بندی" : "Category"}</dt>
+            <dd>
+              {product.category.href ? (
+                <a href={product.category.href}>{product.category.label}</a>
+              ) : (
+                product.category.label
+              )}
+            </dd>
+          </div>
+          {product.subcategory && (
+            <div>
+              <dt>{isFa ? "زیردسته" : "Subcategory"}</dt>
+              <dd>{product.subcategory}</dd>
+            </div>
+          )}
+        </dl>
+
+        <div class="variant-panel">
+          {product.variants.length > 0 && (
+            <div class="variant-select-row">
+              <label for="product-variant">{isFa ? "انتخاب گونه" : "Select variant"}</label>
+              <select id="product-variant" class="variant-select" data-variant-select>
+                {product.variants.map((variant) => (
+                  <option value={variant.index}>{variant.label}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <dl class="variant-facts">
+            {initialVariant?.ref && (
+              <div data-variant-row="ref">
+                <dt>REF</dt>
+                <dd class="mono" data-variant-field="ref">{initialVariant.ref}</dd>
+              </div>
+            )}
+            <div data-variant-row="gtin" hidden={!initialVariant?.gtin}>
+              <dt>GTIN</dt>
+              <dd class="mono" data-variant-field="gtin">{initialVariant?.gtin ?? ""}</dd>
+            </div>
+            <div data-variant-row="irc" hidden={!initialVariant?.irc}>
+              <dt>IRC</dt>
+              <dd class="mono" data-variant-field="irc">{initialVariant?.irc ?? ""}</dd>
+            </div>
+            <div data-variant-row="imd" hidden={!initialVariant?.imd}>
+              <dt>IMD</dt>
+              <dd class="mono" data-variant-field="imd">{initialVariant?.imd ?? ""}</dd>
+            </div>
+            <div data-variant-row="country" hidden={!initialVariant?.countryOfManufacture}>
+              <dt>{isFa ? "کشور ساخت" : "Country of manufacture"}</dt>
+              <dd data-variant-field="country">{initialVariant?.countryOfManufacture ?? ""}</dd>
+            </div>
+            <div>
+              <dt>{isFa ? "دسترسی تجاری" : "Commercial availability"}</dt>
+              <dd>
+                <span class="status-chip" data-variant-availability data-state={availability.state}>
+                  <span data-availability-label>{availability.label}</span>
+                </span>
+              </dd>
+            </div>
+          </dl>
+
+          <div class="regulatory-note" data-variant-regulatory data-tone={regulatory.tone} data-state={regulatory.state}>
+            <div class="regulatory-head">
+              <span class="regulatory-title">{isFa ? "تأیید مقرراتی" : "Regulatory verification"}</span>
+              <span
+                class="status-chip"
+                data-regulatory-chip
+                data-tone={regulatory.tone}
+                data-state={regulatory.state}
+              >
+                <span data-regulatory-label>{regulatory.label}</span>
+              </span>
+            </div>
+            <p data-regulatory-detail>{regulatory.detail}</p>
+            <a
+              class="regulatory-source"
+              data-regulatory-link
+              href={regulatory.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden={!regulatory.sourceUrl}
+            >
+              {isFa ? "منبع تأیید" : "Verification source"}
+            </a>
+          </div>
+
+          {hasIrc && (
+            <p class="irc-note">
+              {isFa
+                ? "IRC یک شناسه است و به‌تنهایی اثبات اعتبار فعلی مجوز نیست."
+                : "IRC is an identifier and is not by itself proof of a currently valid licence."}
+            </p>
+          )}
+
+          <div class="product-cta">
+            <button
+              class="btn btn--primary"
+              type="button"
+              data-quote-add
+              data-product-id={product.contentId}
+              data-slug={product.slug}
+              data-title={product.title}
+              data-locale={product.locale}
+              data-variant-ref={initialVariant?.ref ?? ""}
+              data-variant-label={initialVariant?.label ?? ""}
+            >
+              {isFa ? "افزودن به فهرست استعلام" : "Add to quotation list"}
+            </button>
+            <button class="btn btn--secondary" type="button" data-basket-open>
+              {isFa ? "مشاهده فهرست" : "View list"}
+              <span class="count-badge" data-basket-count hidden>0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="product-section" aria-labelledby="specs-heading">
+      <header class="product-section-head">
+        <span class="section-eyebrow">{isFa ? "داده فنی" : "Technical data"}</span>
+        <h2 id="specs-heading">{isFa ? "مشخصات فنی" : "Technical specifications"}</h2>
+      </header>
+      <TechnicalSpecTable rows={product.specs} locale={locale} />
+    </section>
+
+    <section class="product-section" aria-labelledby="documents-heading">
+      <header class="product-section-head">
+        <span class="section-eyebrow">{isFa ? "اسناد" : "Documents"}</span>
+        <h2 id="documents-heading">{isFa ? "اسناد قابل دانلود" : "Downloadable documents"}</h2>
+      </header>
+      {product.documents.length > 0 ? (
+        <ul class="document-list">
+          {product.documents.map((document) => (
+            <li>
+              <a href={document.url} target="_blank" rel="noopener noreferrer">
+                <span class="document-type">{document.typeLabel}</span>
+                <span class="document-title">{document.title}</span>
+                <span class="document-action">{isFa ? "دریافت فایل" : "Download"}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="muted-note">
+          {isFa ? "سند تأییدشده‌ای برای این محصول ثبت نشده است." : "No approved document is recorded for this product."}
+        </p>
+      )}
+    </section>
+
+    {relatedProducts.length > 0 && (
+      <section class="product-section" aria-labelledby="related-products-heading">
+        <header class="product-section-head">
+          <span class="section-eyebrow">{isFa ? "کاتالوگ" : "Catalogue"}</span>
+          <h2 id="related-products-heading">{isFa ? "محصولات مرتبط" : "Related products"}</h2>
+        </header>
+        <div class="catalogue-list catalogue-list--related">
+          {relatedProducts.map((item) => (
+            <ProductCard product={item} locale={locale} compact showQuote={false} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {relatedResources.length > 0 && (
+      <section class="product-section" aria-labelledby="resources-heading">
+        <header class="product-section-head">
+          <span class="section-eyebrow">{isFa ? "مرکز دانش" : "Knowledge center"}</span>
+          <h2 id="resources-heading">{isFa ? "منابع علمی مرتبط" : "Related scientific resources"}</h2>
+        </header>
+        <ul class="resource-list">
+          {relatedResources.map((resource) => (
+            <li>
+              <a href={resource.href}>
+                <span class="resource-kind">{resource.kindLabel}</span>
+                <span class="resource-title">{resource.title}</span>
+                {resource.description && <span class="resource-desc">{resource.description}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+
+  <QuotationBasket locale={locale} />
+
+  <script
+    is:inline
+    type="application/json"
+    id="product-detail-data"
+    set:html={serializeJsonForScript(product)}
+  ></script>
+</div>
+
+<script>
+  import "../scripts/catalogue-client";
+</script>

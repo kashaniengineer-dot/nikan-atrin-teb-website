@@ -94,9 +94,11 @@ describe("temporary publication fixtures (integration build)", () => {
     expect(exists("standards/fixture-standard-unapproved-fa/index.html")).toBe(false);
     expect(exists("tools/fixture-tool-unapproved-fa/index.html")).toBe(false);
     expect(exists("products/fixture-product-private-draft-fa/index.html")).toBe(false);
+    expect(exists("products/fixture-product-cms-draft-fa/index.html")).toBe(false);
 
     const text = allTextFiles(outDir);
     expect(text).not.toContain("PRIVATE_DRAFT_MARKER");
+    expect(text).not.toContain("CMS_DRAFT_MARKER");
     expect(text).not.toContain("FIXTURE-STD-HIDDEN");
     expect(text).not.toContain("ابزار آزمایشی تأییدنشده");
     expect(text).not.toContain("مقاله آزمایشی بدون بازنگر");
@@ -133,6 +135,8 @@ describe("temporary publication fixtures (integration build)", () => {
     expect(exists("media/fixture-unpublished-document.pdf")).toBe(false);
     expect(fs.readdirSync(path.join(outDir, "media")).sort()).toEqual([
       "fixture-approved-document.pdf",
+      "fixture-approved-image-2.svg",
+      "fixture-approved-image-3.svg",
       "fixture-approved-image.svg",
     ]);
     expect(allTextFiles(outDir)).not.toContain("UNPUBLISHED_ASSET_MARKER");
@@ -156,5 +160,145 @@ describe("temporary publication fixtures (integration build)", () => {
     expect(fa).toContain("/standards/fixture-standard-fa");
     expect(fa).toContain("/glossary/fixture-glossary-fa");
     expect(fa).not.toContain("fixture-private-draft-fa");
+  });
+
+  it("renders the bilingual catalogue with normalized search, filters, comparison and quotation basket", () => {
+    const faList = output("products/index.html");
+    const enList = output("en/products/index.html");
+    for (const page of [faList, enList]) {
+      expect(page).toContain("data-catalogue-browser");
+      expect(page).toContain("data-catalogue-search");
+      expect(page).toContain("data-filter-brand");
+      expect(page).toContain("data-filter-sterilization");
+      expect(page).toContain("data-compare-dialog");
+      expect(page).toContain("data-basket-dialog");
+      expect(page).toContain("data-quote-add");
+      expect(page).toContain("data-compare-toggle");
+      expect(page).not.toMatch(/<input[^>]+type="email"/i);
+    }
+    expect(faList).toContain("data-filter-category");
+    expect(faList).toContain("data-search=");
+    expect(faList).toContain("FIX-REF-201");
+    expect(faList).toContain("FIX-IRC-201");
+    expect(faList).toContain("برند آزمایشی");
+    expect(faList).toContain("برند دوم آزمایشی");
+    expect(faList).toContain("دسته آزمایشی");
+    expect(faList).toContain("پایش آزمایشی");
+    expect(faList).toContain("استعلام شود");
+    expect(faList).toContain("قابل عرضه");
+    expect(faList).toContain("منقضی‌شده");
+    expect(enList).toContain("Fixture Brand");
+    expect(enList).toContain("Second fixture brand");
+    expect(enList).toContain("Fixture monitoring");
+    expect(enList).toContain("Available on request");
+    expect(enList).toContain("Expired");
+
+    for (const page of [faList, enList]) {
+      expect(page).not.toContain("fixture-unpublished-image.svg");
+      expect(page).not.toContain("fixture-unpublished-document.pdf");
+      expect(page).not.toContain("fixture-unpublished-document");
+      expect(page).not.toContain("CMS_DRAFT_MARKER");
+      expect(page).not.toContain("fixture-product-cms-draft");
+      const match = page.match(/<script[^>]*id="catalogue-data"[^>]*>([\s\S]*?)<\/script>/);
+      expect(match).not.toBeNull();
+      const data = JSON.parse(match?.[1] ?? "{}") as { products: { contentId: string }[] };
+      expect(data.products.map((product) => product.contentId).sort()).toEqual([
+        "fixture-product",
+        "fixture-product-autoclave",
+        "fixture-product-expired",
+      ]);
+    }
+
+    const rowIds = [...faList.matchAll(/data-product-row[^>]*data-product-id="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    expect(rowIds.sort()).toEqual([
+      "fixture-product",
+      "fixture-product-autoclave",
+      "fixture-product-expired",
+    ]);
+  });
+
+  it("renders enriched bilingual product pages with gallery, variants, specifications, documents and related content", () => {
+    const fa = output("products/fixture-product-fa/index.html");
+    const en = output("en/products/fixture-product-en/index.html");
+    for (const page of [fa, en]) {
+      expect(page).toContain("data-gallery");
+      expect((page.match(/data-gallery-x=/g) ?? []).length).toBe(2);
+      expect(page).toContain("data-variant-select");
+      expect(page).toContain("data-variant-specs");
+      expect(page).toContain("FIX-REF-2");
+      expect(page).toContain("data-quote-add");
+      expect(page).toContain("data-basket-dialog");
+      expect(page).toContain("data-regulatory-detail");
+      expect(page).toContain("/media/fixture-approved-image-2.svg");
+      expect(page).toContain("/media/fixture-approved-document.pdf");
+      expect(page).toContain('id="product-detail-data"');
+      expect(page).not.toContain("fixture-unpublished-image.svg");
+      expect(page).not.toContain("fixture-unpublished-document.pdf");
+      expect(page).not.toContain("CMS_DRAFT_MARKER");
+      expect(page).not.toMatch(/<input[^>]+type="email"/i);
+      expect(page).not.toMatch(/name="(email|phone|fullname)"/i);
+    }
+    expect(fa).toContain("برند آزمایشی");
+    expect(fa).toContain("دسته آزمایشی");
+    expect(fa).toContain("استعلام شود");
+    expect(fa).toContain("سند آزمایشی تأییدشده");
+    expect(fa).toContain("IRC یک شناسه است");
+    expect(fa).toContain("محصولات مرتبط");
+    expect(fa).toContain("منابع علمی مرتبط");
+    expect(en).toContain("Fixture Brand");
+    expect(en).toContain("Fixture category");
+    expect(en).toContain("Available on request");
+    expect(en).toContain("Approved fixture document");
+    expect(en).toContain("Related products");
+    expect(en).toContain("Related scientific resources");
+  });
+
+  it("shows verified and expired regulatory states honestly in both languages", () => {
+    const expiredFa = output("products/fixture-product-expired-fa/index.html");
+    const expiredEn = output("en/products/fixture-product-expired-en/index.html");
+    expect(expiredFa).toContain("منقضی‌شده");
+    expect(expiredFa).toContain("2025-01-01");
+    expect(expiredFa).toContain("این تأیید فعلی نیست");
+    expect(expiredFa).not.toContain("تأیید فعلی است");
+    expect(expiredFa).not.toContain("در حال حاضر معتبر");
+    expect(expiredEn).toContain("Expired");
+    expect(expiredEn).toContain("2025-01-01");
+    expect(expiredEn).toContain("not current verification");
+    expect(expiredEn).not.toMatch(/currently valid/i);
+    expect(expiredFa).toContain("در حال حاضر قابل عرضه نیست");
+    expect(expiredEn).toContain("Not currently available");
+
+    const verifiedFa = output("products/fixture-product-autoclave-fa/index.html");
+    const verifiedEn = output("en/products/fixture-product-autoclave-en/index.html");
+    expect(verifiedFa).toContain("تأییدشده");
+    expect(verifiedFa).toContain("قابل عرضه");
+    expect(verifiedFa).toContain("2030-12-31");
+    expect(verifiedEn).toContain("Verified");
+    expect(verifiedEn).toContain("Available");
+    expect(verifiedEn).toContain("2030-12-31");
+  });
+
+  it("renders category pages with localized names, relevant products and catalogue controls", () => {
+    const fa = output("categories/fixture-category-monitoring-fa/index.html");
+    const en = output("en/categories/fixture-category-monitoring-en/index.html");
+    for (const page of [fa, en]) {
+      expect(page).toContain("data-catalogue-browser");
+      expect(page).toContain("data-catalogue-search");
+      expect(page).toContain("data-filter-brand");
+      expect(page).toContain("data-filter-sterilization");
+      expect(page).toContain("data-compare-dialog");
+      expect(page).toContain("data-basket-dialog");
+      expect(page).not.toContain("data-filter-category");
+      const rowIds = [...page.matchAll(/data-product-row[^>]*data-product-id="([^"]+)"/g)].map(
+        (match) => match[1],
+      );
+      expect(rowIds.sort()).toEqual(["fixture-product-autoclave", "fixture-product-expired"]);
+    }
+    expect(fa).toContain("پایش آزمایشی");
+    expect(en).toContain("Fixture monitoring");
+    expect(fa).toContain("FIX-REF-301");
+    expect(en).toContain("FIX-REF-301");
   });
 });

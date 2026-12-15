@@ -72,5 +72,21 @@ Scale based on 0.25rem increments: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32.
 ## Reusable component architecture
 - `src/components/SiteHeader.astro`
 - `src/components/SiteFooter.astro`
+- `src/components/CatalogueBrowser.astro`
+- `src/components/ProductCard.astro`
+- `src/components/ProductDetailView.astro`
+- `src/components/ProductGallery.astro`
+- `src/components/TechnicalSpecTable.astro`
+- `src/components/QuotationBasket.astro`
 - `src/lib/brand.ts` for configurable brand.
 - `src/layouts/BaseLayout.astro` composes header, main, footer.
+
+## Catalogue experience
+- Preserves the existing navy/teal/bronze identity, typography and spacing; the catalogue adds editorial product rows, a filter panel, technical tables and native dialog panels rather than a new visual theme.
+- Product listing: masthead with catalogue counts, category strip, filter bar, result count, product rows with media, localized brand/category labels, REF/identifier facts, commercial availability chip, regulatory chip and compare/request controls.
+- Status chips use semantic tone attributes (`neutral`, `positive`, `warning`, etc.) so available, on-request, expired and pending states remain visually distinct without relying on color alone; text is always localized.
+- Product detail: two-column editorial layout on desktop, single column on mobile; approved gallery with thumbnail strip and caption, variant selector, identifier/spec block, technical table, document list, related products and scientific resources.
+- Comparison dialog: native dialog with responsive table; on narrow screens the table scrolls horizontally inside its wrapper, keeping the page itself free of horizontal overflow. Links use the existing teal accent.
+- Quotation basket dialog: product-only lines, quantity stepper, copyable request text, clear action and status message; no pricing or personal-information fields.
+- Approved image placeholders and fixture media are clearly labelled test content; no generated or unrelated image is presented as a product photo.
+- Catalogue components keep logical properties and mirrored arrows so Persian RTL and English LTR share the same layout rules.

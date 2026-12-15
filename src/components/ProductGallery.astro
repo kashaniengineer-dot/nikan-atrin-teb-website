@@ -1,0 +1,56 @@
+---
+import type { CatalogueImage, CatalogueLocale } from "../lib/catalogue";
+
+interface Props {
+  images: CatalogueImage[];
+  locale: CatalogueLocale;
+  title: string;
+}
+const { images, locale, title } = Astro.props;
+const isFa = locale === "fa";
+const first = images[0];
+---
+
+<figure class="product-gallery" data-gallery>
+  {first ? (
+    <>
+      <div class="gallery-frame">
+        <img
+          src={first.url}
+          alt={first.alt}
+          loading="eager"
+          decoding="async"
+          data-gallery-main
+        />
+        <span class="gallery-corner" aria-hidden="true"></span>
+      </div>
+      <figcaption class="gallery-caption" data-gallery-caption hidden={!first.provenance}>
+        {first.provenance ?? ""}
+      </figcaption>
+      {images.length > 1 && (
+        <div class="gallery-thumbs" role="group" aria-label={isFa ? "تصاویر محصول" : "Product images"}>
+          {images.map((image, index) => (
+            <button
+              type="button"
+              class:list={["gallery-thumb", index === 0 && "is-active"]}
+              data-gallery-x={index + 1}
+              data-gallery-src={image.url}
+              data-gallery-alt={image.alt}
+              data-gallery-caption={image.provenance ?? ""}
+              aria-label={`${isFa ? "نمایش تصویر" : "Show image"} ${index + 1}: ${image.alt}`}
+              aria-current={index === 0 ? "true" : undefined}
+            >
+              <img src={image.url} alt="" loading="lazy" decoding="async" />
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  ) : (
+    <div class="gallery-frame gallery-frame--empty">
+      <span class="placeholder-grid" aria-hidden="true"></span>
+      <p>{isFa ? "تصویر تأییدشده‌ای برای این محصول ثبت نشده است." : "No approved image is recorded for this product."}</p>
+    </div>
+  )}
+  <span class="sr-only">{title}</span>
+</figure>

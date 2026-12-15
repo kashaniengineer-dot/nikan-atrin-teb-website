@@ -1,6 +1,6 @@
 # Content Model
 
-Content lives in `src/content/<collection>` with Zod schemas in `src/content.config.ts`. Test-only fixtures live in `tests/fixtures/content` and are loaded only when `CONTENT_TEST_FIXTURES=1`; they are rejected in production mode.
+Content lives in `src/content/<collection>` with Zod schemas in `src/content-schemas.ts`, imported by `src/content.config.ts`. Test-only fixtures live in `tests/fixtures/content` and are loaded only when `CONTENT_TEST_FIXTURES=1`; they are rejected in production mode.
 
 ## Common publication fields
 
@@ -38,7 +38,9 @@ Fields needed only for publication are optional in the schema so incomplete CMS 
 
 Stable product ID, localized name/description, brand, manufacturer, category/subcategory, variants, images, documents, related products/articles/standards/glossary, commercial availability, regulatory verification and publication approval.
 
-Variant fields: REF, GTIN, IRC, IMD, dimensions (key/value), technical attributes, country of manufacture, applicable sterilization methods, commercial availability and per-variant regulatory verification. IRC numbers and historical status are not proof of a currently valid license. Regulatory details are displayed only when verification is present and not expired/not verified.
+Variant fields: REF, GTIN, IRC, IMD, dimensions (key/value), technical attributes, country of manufacture, applicable sterilization methods, commercial availability and per-variant regulatory verification. IRC numbers and historical status are not proof of a currently valid license. Regulatory details are displayed only when verification is present and not expired/not verified; past `expiresAt` overrides a stored `verified` status and is shown as expired/not current. Commercial availability is localized and displayed separately from regulatory verification.
+
+The public catalogue model maps only public entries, resolves brand/category IDs to localized names, and never adds pricing, stock, certification or compatibility claims. Quotation basket/compare state is client-local browser storage only (not content); see `docs/CATALOGUE.md`.
 
 Image/document asset fields: URL, alt/title, provenance, rights (`holder`, `license`, `classification`, `verifiedAt`) and `publicationApproved`. Unapproved assets are never copied to `dist`.
 

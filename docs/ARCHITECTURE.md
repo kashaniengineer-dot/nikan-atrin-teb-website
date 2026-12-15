@@ -20,7 +20,7 @@
 ## Content pipeline
 
 1. Markdown/YAML content in `src/content/<collection>/<locale>/<slug>.md` (localized) or `src/content/<collection>/<slug>.md` (flat: authors, references), plus `src/content/settings/site.yml`.
-2. `src/content.config.ts` validates schemas with `astro/zod` and custom glob IDs. Test fixtures can replace the content root only when `CONTENT_TEST_FIXTURES=1`.
+2. `src/content-schemas.ts` holds the shared Zod schemas and `src/content.config.ts` imports them with custom glob IDs. Test fixtures can replace the content root only when `CONTENT_TEST_FIXTURES=1`.
 3. `src/lib/publication.ts` is the single collection-aware, fail-closed policy for public visibility, review/approval records, authors/reviewers, references, translation origin/review, assets, standards metadata, products and related links.
 4. `src/lib/public-content.ts` loads only public items and resolves contexts, counterparts, related entries, settings and approved media URLs.
 5. Public pages consume only these helpers. `scripts/scan-dist.mjs` validates the resulting HTML/JSON/sitemap/robots in preview and production modes.
@@ -39,15 +39,24 @@
 - A Sätteri HAST plugin drops raw HTML nodes from Markdown so editor-inserted scripts are not emitted.
 - Source media lives in `media/` (outside `public/`). A build-time route `/public-media.json` lists only approved assets referenced by public pages; the `astro:build:done` hook copies exactly those files into `dist/media` and deletes the manifest. Preview build mode is default; production mode requires `SITE_URL` and rejects fixtures.
 
+## Catalogue experience
+
+- `src/lib/catalogue.ts` is the pure catalogue model: search normalization, filters, facets, localized labels/regulatory states, comparison selection and quotation basket helpers.
+- `src/lib/catalogue-content.ts` maps public product/category/brand entries (through the centralized publication helpers) to localized catalogue products and lookups.
+- Reusable components render the listing browser, product cards, product detail view, gallery, technical spec table and quotation basket; `src/scripts/catalogue-client.ts` provides minimal progressive enhancement for search/filter/compare/variant/gallery/basket behavior.
+- Browser storage is product-only: comparison IDs under `nikan.catalogue.compare.v1` and quotation lines under `nikan.catalogue.quotation.v1`. No catalogue data is sent to a server and no personal information is stored.
+- See `docs/CATALOGUE.md` for behavior, limits and fixture preview steps.
+
 ## CMS
 
 - Sveltia CMS prototype at `public/admin/index.html` + `public/admin/config.yml` (validated against the official schema).
+- The pinned `@sveltia/cms@5.8.0` bundle is self-hosted at `public/admin/vendor/sveltia-cms-5.8.0.js` with MIT license, provenance README/SHA-256 and a matching official schema copy in `tests/schemas/` for CI validation.
 - Collections: products, categories, brands, articles, standards, references, authors, glossary, tools, downloads; singleton: settings. Persian labels/hints, i18n `multiple_folders`, media in `media/`, editorial workflow PR stages.
-- No credentials or OAuth secrets are in the browser bundle or config. Local workflow uses Chromium File System Access API without a proxy; production authentication is not finalized.
+- No credentials or OAuth secrets are in the browser bundle or config. Local workflow uses Chromium File System Access API without a proxy; production authentication is not finalized. The configured prototype branch is `dev/catalogue-experience`. Sveltia itself still makes ancillary runtime requests for fonts/version metadata/status; see `docs/SECURITY.md` and `docs/CMS_EVALUATION.md`.
 
 ## Build and CI
 
-- `npm run check`, `npm test` (unit + fixture integration build), preview build/scan, production-mode test build/scan (`https://ci-test.invalid`), and both audits run in GitHub Actions.
+- `npm run check`, `npm test` (unit + catalogue/CMS schema tests + fixture integration build), preview build/scan, production-mode test build/scan (`https://ci-test.invalid`), and both audits run in GitHub Actions.
 - Output scanning is mode-aware and fails on forbidden paths/tokens, broken links, missing canonicals, bad hreflang/x-default, sitemap mismatch/leaks, or preview indexability.
 
 ## Hosting

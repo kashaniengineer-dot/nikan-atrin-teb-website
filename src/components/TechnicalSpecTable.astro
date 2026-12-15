@@ -1,0 +1,25 @@
+---
+import type { CatalogueLocale, SpecRow } from "../lib/catalogue";
+
+interface Props {
+  rows: SpecRow[];
+  locale: CatalogueLocale;
+  caption?: string;
+}
+const { rows, locale, caption } = Astro.props;
+const isFa = locale === "fa";
+---
+
+<div class="spec-table-wrap">
+  <table class="spec-table">
+    <caption class="sr-only">{caption ?? (isFa ? "مشخصات فنی" : "Technical specifications")}</caption>
+    <tbody data-variant-specs>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">{row.label}</th>
+          <td>{row.value}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

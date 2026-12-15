@@ -1,0 +1,93 @@
+{
+  "contentId": "fixture-product-autoclave",
+  "locale": "en",
+  "title": "Fixture sterilizer unit",
+  "description": "CMS test record for schema compatibility and preview builds. This is not a real product.",
+  "brand": "fixture-brand",
+  "manufacturer": "Fixture Manufacturer",
+  "category": "fixture-category-monitoring",
+  "subcategory": "Fixture subcategory",
+  "variants": [
+    {
+      "ref": "FIX-REF-201",
+      "gtin": "00000000000021",
+      "irc": "FIX-IRC-201",
+      "imd": "FIX-IMD-201",
+      "dimensions": {
+        "length": "60 cm",
+        "width": "45 cm",
+        "height": "80 cm"
+      },
+      "technicalAttributes": [
+        { "name": "Fixture chamber volume", "value": "24", "unit": "L" }
+      ],
+      "countryOfManufacture": "Fixtureland",
+      "sterilizationMethods": ["steam", "ethylene_oxide"],
+      "commercialAvailability": "available",
+      "regulatoryVerification": {
+        "status": "verified",
+        "verifiedAt": "2026-11-01",
+        "expiresAt": "2030-12-31",
+        "sourceUrl": "https://example.org/fixture-verification/201",
+        "notes": "Temporary fixture only."
+      }
+    }
+  ],
+  "images": [
+    {
+      "url": "/media/fixture-approved-image-2.svg",
+      "alt": "Approved fixture image of the unit, view one",
+      "provenance": "Fixture company-owned test asset",
+      "publicationApproved": true,
+      "rights": {
+        "holder": "Nikan Atrin Teb",
+        "license": "company-owned",
+        "classification": "company_owned",
+        "verifiedAt": "2026-11-01"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "type": "catalogue",
+      "url": "/media/fixture-approved-document.pdf",
+      "title": "Fixture unit catalogue",
+      "publicationApproved": true,
+      "rights": {
+        "holder": "Nikan Atrin Teb",
+        "license": "company-owned",
+        "classification": "company_owned",
+        "verifiedAt": "2026-11-01"
+      }
+    }
+  ],
+  "relatedProducts": ["fixture-product"],
+  "relatedArticles": ["fixture-approved-original"],
+  "relatedStandards": ["fixture-standard"],
+  "relatedGlossary": ["fixture-glossary"],
+  "commercialAvailability": "available",
+  "regulatoryVerification": {
+    "status": "verified",
+    "verifiedAt": "2026-11-01",
+    "expiresAt": "2030-12-31",
+    "sourceUrl": "https://example.org/fixture-verification/autoclave",
+    "verifiedBy": "fixture-regulatory-editor",
+    "notes": "Temporary fixture only."
+  },
+  "originalLocale": "fa",
+  "isTranslation": true,
+  "status": "published",
+  "publicationApproved": true,
+  "translationReviewStatus": "approved",
+  "translationApproval": {
+    "sourceLocale": "fa",
+    "targetLocale": "en",
+    "approvedBy": "fixture-translation-editor",
+    "approvedAt": "2026-11-22",
+    "notes": "Temporary fixture only."
+  },
+  "seo": {
+    "title": "Fixture sterilizer unit — test",
+    "description": "Temporary SEO description for CMS schema compatibility testing."
+  }
+}
