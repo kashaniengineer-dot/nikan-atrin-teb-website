@@ -2,30 +2,27 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import EmptyState from "../../components/EmptyState.astro";
-import { getCollection } from "astro:content";
-import { publicByLocale } from "../../lib/content";
+import { entrySlug, getCollectionContext, getPublicCollection } from "../../lib/public-content";
 import { breadcrumbList } from "../../lib/structured-data";
 
 export async function getStaticPaths() {
-  const entries = await getCollection("brands");
-  const visible = publicByLocale(entries, "fa");
-  return visible.map((entry) => ({
-    params: { slug: entry.id },
+  const { publicEntries } = await getCollectionContext("brands", "fa");
+  return publicEntries.map((entry) => ({
+    params: { slug: entrySlug(entry) },
     props: { entry },
   }));
 }
 
 const { entry } = Astro.props;
 const locale = "fa" as const;
-
-const allEntries = await getCollection("brands");
-const counterpart = publicByLocale(allEntries, "en").find((item) => item.data.contentId === entry.data.contentId);
-const entryUrl = "/brands/" + entry.id;
-const otherLocaleUrl = counterpart ? "/en/brands/" + counterpart.id : "/en";
+const ctx = await getCollectionContext("brands", locale);
+const counterpart = ctx.counterpart(entry, "en");
+const entryUrl = `/brands/${entrySlug(entry)}`;
+const otherLocaleUrl = counterpart ? `/en/brands/${entrySlug(counterpart)}` : "/en/";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "fa" as const, href: entryUrl }];
-if (counterpart) alternates.push({ locale: "en" as const, href: "/en/brands/" + counterpart.id });
-const products = publicByLocale(await getCollection("products"), locale).filter(
-  (p) => p.data.brand === entry.data.name,
+if (counterpart) alternates.push({ locale: "en" as const, href: `/en/brands/${entrySlug(counterpart)}` });
+const products = (await getPublicCollection("products", locale)).filter(
+  (p) => p.data.brand === entry.data.name || p.data.brand === entry.data.contentId,
 );
 
 const relLabel =
@@ -44,7 +41,7 @@ const crumbs = [
   { label: "برندها", href: "/brands" },
   { label: title },
 ];
-const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? `/brands/${entry.id}` })));
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? entryUrl })));
 ---
 <BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} canonicalPath={entryUrl} alternates={alternates} languageSwitchHref={otherLocaleUrl}>
   <section class="section">
@@ -56,7 +53,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
       <div class="card" style="margin-top:var(--space-8);">
         <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
           <li>نوع رابطه: {relLabel}</li>
-          {entry.data.website && <li>وب‌سایت: <a href={entry.data.website}>{entry.data.website}</a></li>}
+          {entry.data.website && <li>وب‌سایت: <a href={entry.data.website} rel="noopener noreferrer">{entry.data.website}</a></li>}
           {entry.data.notes && <li>{entry.data.notes}</li>}
         </ul>
       </div>
@@ -68,7 +65,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
         ) : (
           <div class="grid grid-3">
             {products.map((p) => (
-              <a class="card" href={`/products/${p.id}`}>
+              <a class="card" href={`/products/${entrySlug(p)}`}>
                 <h3>{p.data.title}</h3>
                 <p>{p.data.description}</p>
               </a>

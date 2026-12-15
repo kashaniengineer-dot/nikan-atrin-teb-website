@@ -1,34 +1,90 @@
 # Content Model
 
-## Common fields
-- `contentId`: stable ID connecting translations.
-- `locale`: `fa` or `en`.
+Content lives in `src/content/<collection>` with Zod schemas in `src/content.config.ts`. Test-only fixtures live in `tests/fixtures/content` and are loaded only when `CONTENT_TEST_FIXTURES=1`; they are rejected in production mode.
+
+## Common publication fields
+
+- `contentId`: stable ID connecting translations (preserved; not renamed).
+- `locale`: `fa` or `en` (localized collections).
 - `status`: `draft`, `published` or `archived`.
-- `publicationApproved`: boolean. Required for public visibility.
-- `seo`: localized title, description and canonical path.
+- `publicationApproved`: boolean; explicit publication approval, separate from review and commercial fields.
+- `originalLocale`: required on all localized entries.
+- `isTranslation`: required boolean; translations need approved translation review.
+- `translationReviewStatus`: `not_started`, `in_review` or `approved`.
+- `translationApproval`: optional `{ sourceLocale, targetLocale, approvedBy, approvedAt, notes? }`; required and validated for translations.
+- `seo`: optional localized title, description and canonical path.
 
-## Products
-Stable product ID, localized names, brand, manufacturer, category, subcategory, variants, images with provenance, documents, related products and articles, market-specific regulatory information, regulatory verification and expiry dates, commercial availability and publication approval.
+Entry IDs include the locale (`fa/<slug>`, `en/<slug>`); public URLs use the filename slug via `entrySlug(entry)`. Files are stored under `<collection>/<locale>/<slug>.md`, matching Sveltia `multiple_folders`.
 
-### Variant fields
-REF, GTIN, IRC and IMD are stored as strings. Dimensions and technical attributes are variant-specific. Country of manufacture and applicable sterilization methods are stored per variant.
+## Scientific governance fields
 
-## Articles
-Author, real reviewer, publication and revision dates, verified references with URLs, applicable standards and editions, educational limitations, safety notices, editorial review status, translation review status, related topics and products.
+Used by `articles`, `standards`, `glossary` and `tools`:
 
-## Standards
-Code, title, edition, organization, URL, summary.
+- `author`: string reference to an approved identity-verified author.
+- `reviewers`: array of at least one independent approved reviewer.
+- `references`: array of verified source records with source ID, classification and URL (or references resolved from the approved `references` collection).
+- `editorialStatus`: `draft`, `in_review` or `approved`.
+- `editorialApproval`: `{ approvedBy, approvedAt, notes? }`.
+- `conflictsOfInterest`: required disclosure text.
+- `lastReviewedAt`, `nextReviewAt`: ISO dates.
+- `topicClusters`: string array.
+- `relatedArticles`, `relatedProducts`, `relatedGlossary`, `relatedStandards`: stable reference arrays.
 
-## Glossary
-Term, definition, references, related terms.
+Fields needed only for publication are optional in the schema so incomplete CMS drafts can exist, but the fail-closed publication gate rejects any public item that lacks complete values.
 
-## Authors
-Name, credentials, affiliation, bio.
+## Collections
 
-## Tools
-Title, description, tool type.
+### Products
+
+Stable product ID, localized name/description, brand, manufacturer, category/subcategory, variants, images, documents, related products/articles/standards/glossary, commercial availability, regulatory verification and publication approval.
+
+Variant fields: REF, GTIN, IRC, IMD, dimensions (key/value), technical attributes, country of manufacture, applicable sterilization methods, commercial availability and per-variant regulatory verification. IRC numbers and historical status are not proof of a currently valid license. Regulatory details are displayed only when verification is present and not expired/not verified.
+
+Image/document asset fields: URL, alt/title, provenance, rights (`holder`, `license`, `classification`, `verifiedAt`) and `publicationApproved`. Unapproved assets are never copied to `dist`.
+
+### Categories
+
+Localized name, description, optional parent, SEO and publication fields.
+
+### Brands
+
+Localized name, precise relationship type (`current_nonexclusive`, `current_exclusive`, `former`, `historical`), optional official website, notes and publication fields.
+
+### Articles
+
+Localized title, description, Markdown body (compact `body` field), publication/update dates, standards cited, safety notice, educational limitations, SEO, scientific governance fields and publication fields. Markdown renders through Astro 7's Sätteri `render(entry)` and raw HTML nodes are dropped by a HAST plugin.
+
+### Standards
+
+Code, title, organization, edition, preferred `officialUrl` (legacy `url` retained), summary, amendments (`id`, `title`, `date`, `url`), status history (`status`, `date`, `note`), SEO, scientific governance and publication fields.
+
+### Glossary
+
+Term, definition, related terms, SEO, scientific governance and publication fields.
+
+### Tools
+
+Title, description, tool type, SEO, scientific governance and publication fields.
+
+### Authors and reviewers
+
+Real identity fields: stable ID, name, credentials, affiliation, bio, `identityVerified`, optional ORCID (format validated), roles (`author`, `reviewer`), status and publication approval.
+
+### References
+
+Reusable source library: stable ID, source ID, title, official URL, type, classification, organization, publication date, verification date, status and publication approval. References not approved/verified cannot authorize scientific publication.
+
+### Downloads
+
+Localized document metadata: title, description, file URL, file type, document type, version, rights, related products/articles, SEO and publication fields. Files are served from `/media/` only when approved and referenced.
+
+### Settings
+
+Singleton `src/content/settings/site.yml` (top-level `site:` map) for site names, taglines, verified contact email, default OG image and social links. The settings schema is available for future layout consumption; pages still use existing brand constants where unchanged.
 
 ## Rules
-- IRC numbers and historical active status are not proof of a currently valid license.
-- Unknown information stays unknown.
-- Unreviewed scientific drafts never appear on the public site.
+
+- Unknown information stays unknown; never fill gaps with plausible guesses.
+- Commercial availability and publication approval are separate.
+- No public search index is generated in this repository. If one is added later, it must consume only the centralized publication helpers.
+- Preserve existing IDs and fields; new fields are additive with defaults where safe.

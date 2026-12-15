@@ -1,28 +1,29 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
-import { getCollection } from "astro:content";
-import { publicByLocale } from "../../../lib/content";
+import { entrySlug, filterRelated, getCollectionContext, getPublicCollection } from "../../../lib/public-content";
 import { breadcrumbList } from "../../../lib/structured-data";
 
 export async function getStaticPaths() {
-  const entries = await getCollection("standards");
-  const visible = publicByLocale(entries, "en");
-  return visible.map((entry) => ({
-    params: { slug: entry.id },
+  const { publicEntries } = await getCollectionContext("standards", "en");
+  return publicEntries.map((entry) => ({
+    params: { slug: entrySlug(entry) },
     props: { entry },
   }));
 }
 
 const { entry } = Astro.props;
 const locale = "en" as const;
-
-const allEntries = await getCollection("standards");
-const counterpart = publicByLocale(allEntries, "fa").find((item) => item.data.contentId === entry.data.contentId);
-const entryUrl = "/en/standards/" + entry.id;
-const otherLocaleUrl = counterpart ? "/standards/" + counterpart.id : "/";
+const ctx = await getCollectionContext("standards", locale);
+const counterpart = ctx.counterpart(entry, "fa");
+const entryUrl = `/en/standards/${entrySlug(entry)}`;
+const otherLocaleUrl = counterpart ? `/standards/${entrySlug(counterpart)}` : "/";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "en" as const, href: entryUrl }];
-if (counterpart) alternates.push({ locale: "fa" as const, href: "/standards/" + counterpart.id });
+if (counterpart) alternates.push({ locale: "fa" as const, href: `/standards/${entrySlug(counterpart)}` });
+const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles);
+const relatedProducts = filterRelated(await getPublicCollection("products", locale), entry.data.relatedProducts);
+const relatedGlossary = filterRelated(await getPublicCollection("glossary", locale), entry.data.relatedGlossary);
+const officialUrl = entry.data.officialUrl ?? entry.data.url;
 const title = `${entry.data.code} — ${entry.data.title}`;
 const description = entry.data.summary ?? entry.data.title;
 const crumbs = [
@@ -31,7 +32,7 @@ const crumbs = [
   { label: "Standards", href: "/en/standards" },
   { label: entry.data.code },
 ];
-const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? `/en/standards/${entry.id}` })));
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? entryUrl })));
 ---
 <BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} canonicalPath={entryUrl} alternates={alternates} languageSwitchHref={otherLocaleUrl}>
   <section class="section">
@@ -44,10 +45,73 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
         <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
           <li>Organization: {entry.data.organization}</li>
           {entry.data.edition && <li>Edition: {entry.data.edition}</li>}
-          {entry.data.url && <li>Source: <a href={entry.data.url}>{entry.data.url}</a></li>}
+          {officialUrl && <li>Official source: <a href={officialUrl} rel="noopener noreferrer">{officialUrl}</a></li>}
+          {entry.data.lastReviewedAt && <li>Last reviewed: {entry.data.lastReviewedAt}</li>}
+          {entry.data.nextReviewAt && <li>Next review: {entry.data.nextReviewAt}</li>}
+          {entry.data.conflictsOfInterest && <li>Conflicts of interest: {entry.data.conflictsOfInterest}</li>}
         </ul>
         {entry.data.summary && <p style="margin-top:var(--space-4);">{entry.data.summary}</p>}
       </div>
+
+      {entry.data.amendments.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Amendments</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {entry.data.amendments.map((a) => (
+              <li>{a.id}: {a.title}{a.date ? ` (${a.date})` : ""}{a.url ? <> — <a href={a.url} rel="noopener noreferrer">Source</a></> : null}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {entry.data.statusHistory.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Status history</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {entry.data.statusHistory.map((h) => (
+              <li>{h.date}: {h.status}{h.note ? ` — ${h.note}` : ""}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {entry.data.references.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>References</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {entry.data.references.map((r: any) => (
+              <li><a href={r.url} rel="noopener noreferrer">{r.title}</a> ({r.type})</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {relatedArticles.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Related articles</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {relatedArticles.map((a) => <li><a href={`/en/articles/${entrySlug(a)}`}>{a.data.title}</a></li>)}
+          </ul>
+        </div>
+      )}
+
+      {relatedProducts.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Related products</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {relatedProducts.map((p) => <li><a href={`/en/products/${entrySlug(p)}`}>{p.data.title}</a></li>)}
+          </ul>
+        </div>
+      )}
+
+      {relatedGlossary.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Related glossary terms</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {relatedGlossary.map((g) => <li><a href={`/en/glossary/${entrySlug(g)}`}>{g.data.term}</a></li>)}
+          </ul>
+        </div>
+      )}
     </div>
   </section>
 </BaseLayout>

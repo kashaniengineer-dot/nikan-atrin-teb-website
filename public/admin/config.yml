@@ -1,0 +1,608 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# Nikan Atrin Teb — Sveltia CMS prototype configuration.
+# Authentication is NOT configured for production in this branch.
+# Local testing uses the Chromium local workflow; no credentials are stored here.
+
+backend:
+  name: github
+  repo: kashaniengineer-dot/nikan-atrin-teb-website
+  branch: dev/content-management
+  # Production OAuth is intentionally not finalized.
+  # base_url: "https://YOUR-AUTH-WORKER.example"
+
+publish_mode:
+  type: editorial_workflow
+  stages: [draft, pending_review, pending_publish]
+  direct_publish: false
+  allow_incomplete_drafts: false
+
+media_folder: media
+public_folder: /media
+media_libraries:
+  default:
+    config:
+      max_file_size: 5242880
+      slugify_filename: true
+site_url: "https://example.invalid"
+display_url: "https://example.invalid"
+
+i18n:
+  structure: multiple_folders
+  locales: [fa, en]
+  default_locale: fa
+
+collections:
+  - name: products
+    label: "محصولات"
+    label_singular: "محصول"
+    icon: inventory_2
+    folder: src/content/products
+    i18n: true
+    publish: false
+    description: "محصولات تأییدشده. انتشار تجاری و تأیید انتشار را جداگانه ثبت کنید."
+    fields:
+      - { name: contentId, label: "شناسه پایدار محتوا", widget: string, required: true, i18n: duplicate, hint: "در هر دو زبان یکسان بماند؛ مثلاً product-example" }
+      - { name: locale, label: "زبان", widget: hidden, default: "{{locale}}", i18n: true }
+      - { name: title, label: "نام محصول", widget: string, i18n: true, required: true }
+      - { name: description, label: "توضیح کوتاه", widget: text, i18n: true, required: true }
+      - { name: brand, label: "برند", widget: relation, collection: brands, value_field: contentId, display_fields: [name], search_fields: [name, contentId], i18n: duplicate, required: true }
+      - { name: manufacturer, label: "سازنده", widget: string, i18n: duplicate, required: false }
+      - { name: category, label: "دسته‌بندی", widget: relation, collection: categories, value_field: contentId, display_fields: [name], search_fields: [name, contentId], i18n: duplicate, required: true }
+      - { name: subcategory, label: "زیردسته", widget: string, i18n: duplicate, required: false }
+      - name: variants
+        label: "گونه‌ها و مشخصات فنی"
+        widget: list
+        i18n: duplicate
+        required: false
+        hint: "هر گونه را جداگانه ثبت کنید. فقط اطلاعات تأییدشده را وارد کنید."
+        fields:
+          - { name: ref, label: "کد REF", widget: string, required: false }
+          - { name: gtin, label: "GTIN", widget: string, required: false }
+          - { name: irc, label: "IRC", widget: string, required: false, hint: "IRC اثبات اعتبار فعلی مجوز نیست." }
+          - { name: imd, label: "IMD", widget: string, required: false }
+          - { name: dimensions, label: "ابعاد فنی", widget: keyvalue, required: false }
+          - name: technicalAttributes
+            label: "ویژگی‌های فنی"
+            widget: list
+            required: false
+            fields:
+              - { name: name, label: "نام ویژگی", widget: string, required: true }
+              - { name: value, label: "مقدار", widget: string, required: true }
+              - { name: unit, label: "یکا", widget: string, required: false }
+          - { name: countryOfManufacture, label: "کشور ساخت", widget: string, required: false }
+          - { name: sterilizationMethods, label: "روش‌های استریلیزاسیون", widget: list, required: false }
+          - { name: commercialAvailability, label: "دسترسی تجاری", widget: select, options: ["on_request", "available", "unavailable", "unknown"], required: false, hint: "این مقدار جدا از تأیید انتشار است." }
+          - name: regulatoryVerification
+            label: "تأیید مقرراتی گونه"
+            widget: object
+            required: false
+            fields:
+              - { name: status, label: "وضعیت تأیید", widget: select, options: ["pending", "verified", "expired", "not_verified"], default: pending }
+              - { name: verifiedAt, label: "تاریخ تأیید", widget: string, required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+              - { name: expiresAt, label: "تاریخ انقضا", widget: string, required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+              - { name: sourceUrl, label: "نشانی منبع تأیید", widget: string, required: false }
+              - { name: notes, label: "یادداشت", widget: text, required: false }
+      - name: images
+        label: "تصاویر"
+        widget: list
+        i18n: duplicate
+        required: false
+        hint: "فقط تصویر دارای حق انتشار تأییدشده را علامت بزنید. فایل‌های تأییدنشده در خروجی سایت قرار نمی‌گیرند."
+        fields:
+          - { name: url, label: "فایل تصویر", widget: image, required: true }
+          - { name: alt, label: "متن جایگزین تصویر", widget: string, required: true }
+          - { name: provenance, label: "منبع و مالکیت تصویر", widget: string, required: true }
+          - { name: publicationApproved, label: "تأیید انتشار تصویر", widget: boolean, default: false }
+          - name: rights
+            label: "حق انتشار"
+            widget: object
+            required: true
+            fields:
+              - { name: holder, label: "دارنده حق", widget: string, required: true }
+              - { name: license, label: "مجوز یا اجازه", widget: string, required: true }
+              - { name: classification, label: "نوع حق", widget: select, options: ["company_owned", "licensed", "manufacturer_permission", "public_domain", "official_source", "other"], default: other }
+              - { name: verifiedAt, label: "تاریخ بررسی حق", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - name: documents
+        label: "اسناد محصول"
+        widget: list
+        i18n: duplicate
+        required: false
+        hint: "فقط سند دارای حق انتشار تأییدشده را علامت بزنید."
+        fields:
+          - { name: type, label: "نوع سند", widget: select, options: ["catalogue", "ifu", "technical", "certificate", "other"], default: other }
+          - { name: url, label: "فایل سند", widget: file, accept: ".pdf,application/pdf", required: true }
+          - { name: title, label: "عنوان سند", widget: string, required: true }
+          - { name: publicationApproved, label: "تأیید انتشار سند", widget: boolean, default: false }
+          - name: rights
+            label: "حق انتشار"
+            widget: object
+            required: true
+            fields:
+              - { name: holder, label: "دارنده حق", widget: string, required: true }
+              - { name: license, label: "مجوز یا اجازه", widget: string, required: true }
+              - { name: classification, label: "نوع حق", widget: select, options: ["company_owned", "licensed", "manufacturer_permission", "public_domain", "official_source", "other"], default: other }
+              - { name: verifiedAt, label: "تاریخ بررسی حق", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: relatedProducts, label: "محصولات مرتبط", widget: relation, collection: products, value_field: contentId, display_fields: [title], search_fields: [title], multiple: true, i18n: duplicate, required: false }
+      - { name: relatedArticles, label: "مقالات مرتبط", widget: relation, collection: articles, value_field: contentId, display_fields: [title], search_fields: [title], multiple: true, i18n: duplicate, required: false }
+      - { name: relatedStandards, label: "استانداردهای مرتبط", widget: relation, collection: standards, value_field: contentId, display_fields: [code, title], search_fields: [code, title], multiple: true, i18n: duplicate, required: false }
+      - { name: relatedGlossary, label: "واژه‌های مرتبط", widget: relation, collection: glossary, value_field: contentId, display_fields: [term], search_fields: [term], multiple: true, i18n: duplicate, required: false }
+      - { name: commercialAvailability, label: "دسترسی تجاری محصول", widget: select, options: ["on_request", "available", "unavailable", "unknown"], i18n: true, required: false }
+      - name: regulatoryVerification
+        label: "تأیید مقرراتی محصول"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: status, label: "وضعیت تأیید", widget: select, options: ["pending", "verified", "expired", "not_verified"], default: pending }
+          - { name: verifiedAt, label: "تاریخ تأیید", widget: string, required: false }
+          - { name: expiresAt, label: "تاریخ انقضا", widget: string, required: false }
+          - { name: sourceUrl, label: "نشانی منبع تأیید", widget: string, required: false }
+          - { name: verifiedBy, label: "تأییدکننده", widget: string, required: false }
+          - { name: notes, label: "یادداشت", widget: text, required: false }
+      - { name: originalLocale, label: "زبان اصلی", widget: select, options: [fa, en], default: fa, i18n: true, hint: "زبان نسخه اصلی محتوا" }
+      - { name: isTranslation, label: "ترجمه است؟", widget: boolean, default: false, i18n: true, hint: "برای نسخه ترجمه‌شده روشن شود" }
+      - { name: status, label: "وضعیت انتشار", widget: select, options: [draft, published, archived], default: draft, i18n: true }
+      - { name: publicationApproved, label: "تأیید صریح انتشار", widget: boolean, default: false, i18n: true, hint: "تا زمانی که خاموش است، صفحه عمومی ساخته نمی‌شود." }
+      - { name: translationReviewStatus, label: "وضعیت بازنگری ترجمه", widget: select, options: [not_started, in_review, approved], default: not_started, i18n: true }
+      - name: translationApproval
+        label: "ثبت تأیید ترجمه"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: sourceLocale, label: "زبان مبدأ", widget: select, options: [fa, en], default: fa }
+          - { name: targetLocale, label: "زبان مقصد", widget: select, options: [fa, en], default: en }
+          - { name: approvedBy, label: "تأییدکننده ترجمه", widget: string, required: true }
+          - { name: approvedAt, label: "تاریخ تأیید ترجمه", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - name: seo
+        label: "تنظیمات SEO"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: title, label: "عنوان SEO", widget: string, required: false }
+          - { name: description, label: "توضیح SEO", widget: text, required: false }
+          - { name: canonicalPath, label: "مسیر canonical", widget: string, required: false }
+
+  - name: categories
+    label: "دسته‌بندی‌ها"
+    label_singular: "دسته‌بندی"
+    icon: category
+    folder: src/content/categories
+    i18n: true
+    publish: false
+    fields:
+      - { name: contentId, label: "شناسه پایدار محتوا", widget: string, required: true, i18n: duplicate }
+      - { name: locale, label: "زبان", widget: hidden, default: "{{locale}}", i18n: true }
+      - { name: name, label: "نام دسته", widget: string, i18n: true, required: true }
+      - { name: description, label: "توضیح", widget: text, i18n: true, required: false }
+      - { name: parent, label: "دسته والد", widget: string, i18n: duplicate, required: false }
+      - { name: originalLocale, label: "زبان اصلی", widget: select, options: [fa, en], default: fa, i18n: true }
+      - { name: isTranslation, label: "ترجمه است؟", widget: boolean, default: false, i18n: true }
+      - { name: status, label: "وضعیت انتشار", widget: select, options: [draft, published, archived], default: draft, i18n: true }
+      - { name: publicationApproved, label: "تأیید صریح انتشار", widget: boolean, default: false, i18n: true }
+      - { name: translationReviewStatus, label: "وضعیت بازنگری ترجمه", widget: select, options: [not_started, in_review, approved], default: not_started, i18n: true }
+      - name: translationApproval
+        label: "ثبت تأیید ترجمه"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: sourceLocale, label: "زبان مبدأ", widget: select, options: [fa, en], default: fa }
+          - { name: targetLocale, label: "زبان مقصد", widget: select, options: [fa, en], default: en }
+          - { name: approvedBy, label: "تأییدکننده ترجمه", widget: string, required: true }
+          - { name: approvedAt, label: "تاریخ تأیید ترجمه", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+
+  - name: brands
+    label: "برندها"
+    label_singular: "برند"
+    icon: storefront
+    folder: src/content/brands
+    i18n: true
+    publish: false
+    fields:
+      - { name: contentId, label: "شناسه پایدار محتوا", widget: string, required: true, i18n: duplicate }
+      - { name: locale, label: "زبان", widget: hidden, default: "{{locale}}", i18n: true }
+      - { name: name, label: "نام برند", widget: string, i18n: true, required: true }
+      - { name: relationshipType, label: "نوع رابطه تجاری", widget: select, options: [current_nonexclusive, current_exclusive, former, historical], default: current_nonexclusive, i18n: duplicate, hint: "نوع رابطه را دقیق و مطابق واقعیت انتخاب کنید." }
+      - { name: website, label: "وب‌سایت رسمی", widget: string, i18n: duplicate, required: false }
+      - { name: notes, label: "یادداشت", widget: text, i18n: true, required: false }
+      - { name: originalLocale, label: "زبان اصلی", widget: select, options: [fa, en], default: fa, i18n: true }
+      - { name: isTranslation, label: "ترجمه است؟", widget: boolean, default: false, i18n: true }
+      - { name: status, label: "وضعیت انتشار", widget: select, options: [draft, published, archived], default: draft, i18n: true }
+      - { name: publicationApproved, label: "تأیید صریح انتشار", widget: boolean, default: false, i18n: true }
+      - { name: translationReviewStatus, label: "وضعیت بازنگری ترجمه", widget: select, options: [not_started, in_review, approved], default: not_started, i18n: true }
+      - name: translationApproval
+        label: "ثبت تأیید ترجمه"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: sourceLocale, label: "زبان مبدأ", widget: select, options: [fa, en], default: fa }
+          - { name: targetLocale, label: "زبان مقصد", widget: select, options: [fa, en], default: en }
+          - { name: approvedBy, label: "تأییدکننده ترجمه", widget: string, required: true }
+          - { name: approvedAt, label: "تاریخ تأیید ترجمه", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+
+  - name: articles
+    label: "مقالات علمی"
+    label_singular: "مقاله علمی"
+    icon: article
+    folder: src/content/articles
+    i18n: true
+    publish: false
+    description: "مقاله علمی فقط پس از بازنگری علمی، تأیید ترجمه (در صورت وجود) و تأیید صریح انتشار ساخته می‌شود. دکمه انتشار در این مجموعه غیرفعال است؛ انتشار نهایی با ادغام درخواست بازبینی در گیت انجام می‌شود."
+    fields:
+      - { name: contentId, label: "شناسه پایدار محتوا", widget: string, required: true, i18n: duplicate, hint: "در هر دو زبان یکسان بماند" }
+      - { name: locale, label: "زبان", widget: hidden, default: "{{locale}}", i18n: true }
+      - { name: title, label: "عنوان مقاله", widget: string, i18n: true, required: true }
+      - { name: description, label: "خلاصه مقاله", widget: text, i18n: true, required: true }
+      - { name: body, label: "متن مقاله", widget: richtext, i18n: true, required: true }
+      - { name: author, label: "نویسنده", widget: relation, collection: authors, value_field: contentId, display_fields: [name], search_fields: [name, contentId], i18n: duplicate, required: true, hint: "فقط نویسنده دارای هویت تأییدشده" }
+      - { name: reviewers, label: "بازنگران علمی", widget: relation, collection: authors, value_field: contentId, display_fields: [name], search_fields: [name, contentId], multiple: true, i18n: duplicate, required: true, min: 1, hint: "حداقل یک بازنگر مستقل با هویت تأییدشده" }
+      - name: references
+        label: "منابع علمی"
+        widget: list
+        i18n: duplicate
+        required: true
+        min: 1
+        hint: "هر منبع باید شناسه، دسته‌بندی، نشانی معتبر و تاریخ بررسی داشته باشد."
+        fields:
+          - { name: sourceId, label: "شناسه منبع", widget: string, required: true }
+          - { name: title, label: "عنوان منبع", widget: string, required: true }
+          - { name: url, label: "نشانی منبع", widget: string, required: true }
+          - { name: type, label: "نوع منبع", widget: select, options: [standard, guideline, study, manufacturer_ifu, other], default: standard }
+          - { name: classification, label: "طبقه‌بندی منبع", widget: select, options: [international_standard, peer_reviewed_study, clinical_guideline, regulatory_authority, manufacturer_ifu, reference_textbook, other], default: other }
+          - { name: verifiedAt, label: "تاریخ بررسی منبع", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: standards, label: "استانداردهای استنادشده", widget: list, i18n: duplicate, required: false, fields: [{ name: id, label: "شناسه استاندارد", widget: string, required: true }, { name: edition, label: "نسخه", widget: string, required: false }] }
+      - { name: editorialStatus, label: "وضعیت بازنگری علمی", widget: select, options: [draft, in_review, approved], default: draft, i18n: true, hint: "برای انتشار عمومی باید approved باشد." }
+      - name: editorialApproval
+        label: "ثبت تأیید علمی"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: approvedBy, label: "تأییدکننده علمی", widget: string, required: true }
+          - { name: approvedAt, label: "تاریخ تأیید علمی", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+          - { name: notes, label: "یادداشت", widget: text, required: false }
+      - { name: conflictsOfInterest, label: "افشای تضاد منافع", widget: text, required: true, i18n: true, hint: "اگر تضاد منافع وجود ندارد، صریحاً بنویسید: اعلام نشده / none declared" }
+      - { name: lastReviewedAt, label: "تاریخ آخرین بازنگری", widget: string, required: true, i18n: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: nextReviewAt, label: "تاریخ بازنگری بعدی", widget: string, required: true, i18n: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: safetyNotice, label: "هشدار ایمنی", widget: text, i18n: true, required: false }
+      - { name: educationalLimitations, label: "محدودیت‌های آموزشی", widget: text, i18n: true, required: true }
+      - { name: topicClusters, label: "خوشه‌های موضوعی", widget: list, i18n: duplicate, required: false }
+      - { name: relatedArticles, label: "مقالات مرتبط", widget: relation, collection: articles, value_field: contentId, display_fields: [title], search_fields: [title], multiple: true, i18n: duplicate, required: false }
+      - { name: relatedProducts, label: "محصولات مرتبط", widget: relation, collection: products, value_field: contentId, display_fields: [title], search_fields: [title], multiple: true, i18n: duplicate, required: false }
+      - { name: relatedGlossary, label: "واژه‌های مرتبط", widget: relation, collection: glossary, value_field: contentId, display_fields: [term], search_fields: [term], multiple: true, i18n: duplicate, required: false }
+      - { name: relatedStandards, label: "استانداردهای مرتبط", widget: relation, collection: standards, value_field: contentId, display_fields: [code, title], search_fields: [code, title], multiple: true, i18n: duplicate, required: false }
+      - { name: publishedAt, label: "تاریخ انتشار", widget: string, i18n: true, required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: updatedAt, label: "تاریخ به‌روزرسانی", widget: string, i18n: true, required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: originalLocale, label: "زبان اصلی", widget: select, options: [fa, en], default: fa, i18n: true }
+      - { name: isTranslation, label: "ترجمه است؟", widget: boolean, default: false, i18n: true, hint: "برای نسخه انگلیسی ترجمه‌شده روشن شود" }
+      - { name: status, label: "وضعیت انتشار", widget: select, options: [draft, published, archived], default: draft, i18n: true }
+      - { name: publicationApproved, label: "تأیید صریح انتشار", widget: boolean, default: false, i18n: true, hint: "فقط پس از تکمیل بازنگری علمی و ترجمه روشن شود." }
+      - { name: translationReviewStatus, label: "وضعیت بازنگری ترجمه", widget: select, options: [not_started, in_review, approved], default: not_started, i18n: true }
+      - name: translationApproval
+        label: "ثبت تأیید ترجمه"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: sourceLocale, label: "زبان مبدأ", widget: select, options: [fa, en], default: fa }
+          - { name: targetLocale, label: "زبان مقصد", widget: select, options: [fa, en], default: en }
+          - { name: approvedBy, label: "تأییدکننده ترجمه", widget: string, required: true }
+          - { name: approvedAt, label: "تاریخ تأیید ترجمه", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - name: seo
+        label: "تنظیمات SEO"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: title, label: "عنوان SEO", widget: string, required: false }
+          - { name: description, label: "توضیح SEO", widget: text, required: false }
+          - { name: canonicalPath, label: "مسیر canonical", widget: string, required: false }
+
+  - name: standards
+    label: "استانداردها"
+    label_singular: "استاندارد"
+    icon: rule
+    folder: src/content/standards
+    i18n: true
+    publish: false
+    fields:
+      - { name: contentId, label: "شناسه پایدار محتوا", widget: string, required: true, i18n: duplicate }
+      - { name: locale, label: "زبان", widget: hidden, default: "{{locale}}", i18n: true }
+      - { name: code, label: "کد استاندارد", widget: string, i18n: duplicate, required: true }
+      - { name: title, label: "عنوان استاندارد", widget: string, i18n: true, required: true }
+      - { name: edition, label: "نسخه", widget: string, i18n: duplicate, required: true }
+      - { name: organization, label: "سازمان منتشرکننده", widget: string, i18n: duplicate, required: true }
+      - { name: officialUrl, label: "نشانی رسمی استاندارد", widget: string, i18n: duplicate, required: true }
+      - { name: summary, label: "خلاصه", widget: text, i18n: true, required: false }
+      - name: amendments
+        label: "اصلاحیه‌ها"
+        widget: list
+        i18n: duplicate
+        required: false
+        fields:
+          - { name: id, label: "شناسه اصلاحیه", widget: string, required: true }
+          - { name: title, label: "عنوان اصلاحیه", widget: string, required: true }
+          - { name: date, label: "تاریخ", widget: string, required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+          - { name: url, label: "نشانی اصلاحیه", widget: string, required: false }
+      - name: statusHistory
+        label: "تاریخچه وضعیت استاندارد"
+        widget: list
+        i18n: duplicate
+        required: false
+        fields:
+          - { name: status, label: "وضعیت", widget: select, options: [draft, active, amended, superseded, withdrawn], required: true }
+          - { name: date, label: "تاریخ", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+          - { name: note, label: "یادداشت", widget: string, required: false }
+      - { name: author, label: "نویسنده", widget: relation, collection: authors, value_field: contentId, display_fields: [name], search_fields: [name, contentId], i18n: duplicate, required: true }
+      - { name: reviewers, label: "بازنگران علمی", widget: relation, collection: authors, value_field: contentId, display_fields: [name], search_fields: [name, contentId], multiple: true, i18n: duplicate, required: true, min: 1 }
+      - name: references
+        label: "منابع علمی"
+        widget: list
+        i18n: duplicate
+        required: true
+        min: 1
+        fields:
+          - { name: sourceId, label: "شناسه منبع", widget: string, required: true }
+          - { name: title, label: "عنوان منبع", widget: string, required: true }
+          - { name: url, label: "نشانی منبع", widget: string, required: true }
+          - { name: type, label: "نوع منبع", widget: select, options: [standard, guideline, study, manufacturer_ifu, other], default: standard }
+          - { name: classification, label: "طبقه‌بندی منبع", widget: select, options: [international_standard, peer_reviewed_study, clinical_guideline, regulatory_authority, manufacturer_ifu, reference_textbook, other], default: other }
+          - { name: verifiedAt, label: "تاریخ بررسی منبع", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: editorialStatus, label: "وضعیت بازنگری علمی", widget: select, options: [draft, in_review, approved], default: draft, i18n: true }
+      - name: editorialApproval
+        label: "ثبت تأیید علمی"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: approvedBy, label: "تأییدکننده علمی", widget: string, required: true }
+          - { name: approvedAt, label: "تاریخ تأیید علمی", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: conflictsOfInterest, label: "افشای تضاد منافع", widget: text, required: true, i18n: true }
+      - { name: lastReviewedAt, label: "تاریخ آخرین بازنگری", widget: string, required: true, i18n: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: nextReviewAt, label: "تاریخ بازنگری بعدی", widget: string, required: true, i18n: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: topicClusters, label: "خوشه‌های موضوعی", widget: list, i18n: duplicate, required: false }
+      - { name: relatedArticles, label: "مقالات مرتبط", widget: relation, collection: articles, value_field: contentId, display_fields: [title], search_fields: [title], multiple: true, i18n: duplicate, required: false }
+      - { name: relatedProducts, label: "محصولات مرتبط", widget: relation, collection: products, value_field: contentId, display_fields: [title], search_fields: [title], multiple: true, i18n: duplicate, required: false }
+      - { name: relatedGlossary, label: "واژه‌های مرتبط", widget: relation, collection: glossary, value_field: contentId, display_fields: [term], search_fields: [term], multiple: true, i18n: duplicate, required: false }
+      - { name: originalLocale, label: "زبان اصلی", widget: select, options: [fa, en], default: fa, i18n: true }
+      - { name: isTranslation, label: "ترجمه است؟", widget: boolean, default: false, i18n: true }
+      - { name: status, label: "وضعیت انتشار", widget: select, options: [draft, published, archived], default: draft, i18n: true }
+      - { name: publicationApproved, label: "تأیید صریح انتشار", widget: boolean, default: false, i18n: true }
+      - { name: translationReviewStatus, label: "وضعیت بازنگری ترجمه", widget: select, options: [not_started, in_review, approved], default: not_started, i18n: true }
+      - name: translationApproval
+        label: "ثبت تأیید ترجمه"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: sourceLocale, label: "زبان مبدأ", widget: select, options: [fa, en], default: fa }
+          - { name: targetLocale, label: "زبان مقصد", widget: select, options: [fa, en], default: en }
+          - { name: approvedBy, label: "تأییدکننده ترجمه", widget: string, required: true }
+          - { name: approvedAt, label: "تاریخ تأیید ترجمه", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+
+  - name: references
+    label: "کتابخانه منابع"
+    label_singular: "منبع"
+    icon: library_books
+    folder: src/content/references
+    publish: false
+    description: "منابع قابل استفاده مجدد. یک منبع تأییدنشده در صفحات عمومی نمایش داده نمی‌شود."
+    fields:
+      - { name: contentId, label: "شناسه پایدار", widget: string, required: true }
+      - { name: sourceId, label: "شناسه منبع", widget: string, required: true }
+      - { name: title, label: "عنوان منبع", widget: string, required: true }
+      - { name: url, label: "نشانی رسمی", widget: string, required: true }
+      - { name: type, label: "نوع منبع", widget: select, options: [standard, guideline, study, manufacturer_ifu, other], default: other }
+      - { name: classification, label: "طبقه‌بندی منبع", widget: select, options: [international_standard, peer_reviewed_study, clinical_guideline, regulatory_authority, manufacturer_ifu, reference_textbook, other], default: other }
+      - { name: organization, label: "سازمان", widget: string, required: false }
+      - { name: publishedAt, label: "تاریخ انتشار", widget: string, required: false }
+      - { name: verifiedAt, label: "تاریخ بررسی", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: status, label: "وضعیت", widget: select, options: [draft, published, archived], default: draft }
+      - { name: publicationApproved, label: "تأیید صریح انتشار", widget: boolean, default: false }
+
+  - name: authors
+    label: "نویسندگان و بازنگران"
+    label_singular: "نویسنده یا بازنگر"
+    icon: group
+    folder: src/content/authors
+    publish: false
+    description: "هویت واقعی نویسندگان و بازنگران علمی. تأیید هویت برای انتشار مقالات علمی الزامی است."
+    fields:
+      - { name: contentId, label: "شناسه پایدار", widget: string, required: true }
+      - { name: name, label: "نام کامل واقعی", widget: string, required: true }
+      - { name: credentials, label: "مدرک و تخصص", widget: string, required: false }
+      - { name: affiliation, label: "وابستگی سازمانی", widget: string, required: false }
+      - { name: bio, label: "معرفی کوتاه", widget: text, required: false }
+      - { name: identityVerified, label: "هویت تأیید شده است", widget: boolean, default: false, hint: "فقط پس از بررسی واقعی هویت روشن شود." }
+      - { name: orcid, label: "شناسه ORCID", widget: string, required: false, pattern: ["^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$", "قالب ORCID: 0000-0000-0000-0000"] }
+      - { name: roles, label: "نقش‌ها", widget: select, multiple: true, options: [author, reviewer], default: [author], required: true }
+      - { name: status, label: "وضعیت", widget: select, options: [draft, published, archived], default: draft }
+      - { name: publicationApproved, label: "تأیید انتشار", widget: boolean, default: false }
+
+  - name: glossary
+    label: "واژه‌نامه"
+    label_singular: "واژه"
+    icon: menu_book
+    folder: src/content/glossary
+    i18n: true
+    publish: false
+    fields:
+      - { name: contentId, label: "شناسه پایدار محتوا", widget: string, required: true, i18n: duplicate }
+      - { name: locale, label: "زبان", widget: hidden, default: "{{locale}}", i18n: true }
+      - { name: term, label: "واژه یا اصطلاح", widget: string, i18n: true, required: true }
+      - { name: definition, label: "تعریف", widget: text, i18n: true, required: true }
+      - { name: relatedTerms, label: "اصطلاحات مرتبط", widget: list, i18n: true, required: false }
+      - { name: author, label: "نویسنده", widget: relation, collection: authors, value_field: contentId, display_fields: [name], search_fields: [name, contentId], i18n: duplicate, required: true }
+      - { name: reviewers, label: "بازنگران علمی", widget: relation, collection: authors, value_field: contentId, display_fields: [name], search_fields: [name, contentId], multiple: true, i18n: duplicate, required: true, min: 1 }
+      - name: references
+        label: "منابع علمی"
+        widget: list
+        i18n: duplicate
+        required: true
+        min: 1
+        fields:
+          - { name: sourceId, label: "شناسه منبع", widget: string, required: true }
+          - { name: title, label: "عنوان منبع", widget: string, required: true }
+          - { name: url, label: "نشانی منبع", widget: string, required: true }
+          - { name: type, label: "نوع منبع", widget: select, options: [standard, guideline, study, manufacturer_ifu, other], default: standard }
+          - { name: classification, label: "طبقه‌بندی منبع", widget: select, options: [international_standard, peer_reviewed_study, clinical_guideline, regulatory_authority, manufacturer_ifu, reference_textbook, other], default: other }
+          - { name: verifiedAt, label: "تاریخ بررسی منبع", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: editorialStatus, label: "وضعیت بازنگری علمی", widget: select, options: [draft, in_review, approved], default: draft, i18n: true }
+      - name: editorialApproval
+        label: "ثبت تأیید علمی"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: approvedBy, label: "تأییدکننده علمی", widget: string, required: true }
+          - { name: approvedAt, label: "تاریخ تأیید علمی", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: conflictsOfInterest, label: "افشای تضاد منافع", widget: text, required: true, i18n: true }
+      - { name: lastReviewedAt, label: "تاریخ آخرین بازنگری", widget: string, required: true, i18n: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: nextReviewAt, label: "تاریخ بازنگری بعدی", widget: string, required: true, i18n: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: topicClusters, label: "خوشه‌های موضوعی", widget: list, i18n: duplicate, required: false }
+      - { name: relatedArticles, label: "مقالات مرتبط", widget: relation, collection: articles, value_field: contentId, display_fields: [title], search_fields: [title], multiple: true, i18n: duplicate, required: false }
+      - { name: relatedProducts, label: "محصولات مرتبط", widget: relation, collection: products, value_field: contentId, display_fields: [title], search_fields: [title], multiple: true, i18n: duplicate, required: false }
+      - { name: relatedStandards, label: "استانداردهای مرتبط", widget: relation, collection: standards, value_field: contentId, display_fields: [code, title], search_fields: [code, title], multiple: true, i18n: duplicate, required: false }
+      - { name: originalLocale, label: "زبان اصلی", widget: select, options: [fa, en], default: fa, i18n: true }
+      - { name: isTranslation, label: "ترجمه است؟", widget: boolean, default: false, i18n: true }
+      - { name: status, label: "وضعیت انتشار", widget: select, options: [draft, published, archived], default: draft, i18n: true }
+      - { name: publicationApproved, label: "تأیید صریح انتشار", widget: boolean, default: false, i18n: true }
+      - { name: translationReviewStatus, label: "وضعیت بازنگری ترجمه", widget: select, options: [not_started, in_review, approved], default: not_started, i18n: true }
+      - name: translationApproval
+        label: "ثبت تأیید ترجمه"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: sourceLocale, label: "زبان مبدأ", widget: select, options: [fa, en], default: fa }
+          - { name: targetLocale, label: "زبان مقصد", widget: select, options: [fa, en], default: en }
+          - { name: approvedBy, label: "تأییدکننده ترجمه", widget: string, required: true }
+          - { name: approvedAt, label: "تاریخ تأیید ترجمه", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+
+  - name: tools
+    label: "ابزارهای آموزشی"
+    label_singular: "ابزار"
+    icon: calculate
+    folder: src/content/tools
+    i18n: true
+    publish: false
+    fields:
+      - { name: contentId, label: "شناسه پایدار محتوا", widget: string, required: true, i18n: duplicate }
+      - { name: locale, label: "زبان", widget: hidden, default: "{{locale}}", i18n: true }
+      - { name: title, label: "عنوان ابزار", widget: string, i18n: true, required: true }
+      - { name: description, label: "توضیح", widget: text, i18n: true, required: true }
+      - { name: toolType, label: "نوع ابزار", widget: string, i18n: true, required: true }
+      - { name: author, label: "نویسنده", widget: relation, collection: authors, value_field: contentId, display_fields: [name], search_fields: [name, contentId], i18n: duplicate, required: true }
+      - { name: reviewers, label: "بازنگران علمی", widget: relation, collection: authors, value_field: contentId, display_fields: [name], search_fields: [name, contentId], multiple: true, i18n: duplicate, required: true, min: 1 }
+      - name: references
+        label: "منابع علمی"
+        widget: list
+        i18n: duplicate
+        required: true
+        min: 1
+        fields:
+          - { name: sourceId, label: "شناسه منبع", widget: string, required: true }
+          - { name: title, label: "عنوان منبع", widget: string, required: true }
+          - { name: url, label: "نشانی منبع", widget: string, required: true }
+          - { name: type, label: "نوع منبع", widget: select, options: [standard, guideline, study, manufacturer_ifu, other], default: standard }
+          - { name: classification, label: "طبقه‌بندی منبع", widget: select, options: [international_standard, peer_reviewed_study, clinical_guideline, regulatory_authority, manufacturer_ifu, reference_textbook, other], default: other }
+          - { name: verifiedAt, label: "تاریخ بررسی منبع", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: editorialStatus, label: "وضعیت بازنگری علمی", widget: select, options: [draft, in_review, approved], default: draft, i18n: true }
+      - name: editorialApproval
+        label: "ثبت تأیید علمی"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: approvedBy, label: "تأییدکننده علمی", widget: string, required: true }
+          - { name: approvedAt, label: "تاریخ تأیید علمی", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: conflictsOfInterest, label: "افشای تضاد منافع", widget: text, required: true, i18n: true }
+      - { name: lastReviewedAt, label: "تاریخ آخرین بازنگری", widget: string, required: true, i18n: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: nextReviewAt, label: "تاریخ بازنگری بعدی", widget: string, required: true, i18n: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: topicClusters, label: "خوشه‌های موضوعی", widget: list, i18n: duplicate, required: false }
+      - { name: originalLocale, label: "زبان اصلی", widget: select, options: [fa, en], default: fa, i18n: true }
+      - { name: isTranslation, label: "ترجمه است؟", widget: boolean, default: false, i18n: true }
+      - { name: status, label: "وضعیت انتشار", widget: select, options: [draft, published, archived], default: draft, i18n: true }
+      - { name: publicationApproved, label: "تأیید صریح انتشار", widget: boolean, default: false, i18n: true }
+      - { name: translationReviewStatus, label: "وضعیت بازنگری ترجمه", widget: select, options: [not_started, in_review, approved], default: not_started, i18n: true }
+      - name: translationApproval
+        label: "ثبت تأیید ترجمه"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: sourceLocale, label: "زبان مبدأ", widget: select, options: [fa, en], default: fa }
+          - { name: targetLocale, label: "زبان مقصد", widget: select, options: [fa, en], default: en }
+          - { name: approvedBy, label: "تأییدکننده ترجمه", widget: string, required: true }
+          - { name: approvedAt, label: "تاریخ تأیید ترجمه", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+
+  - name: downloads
+    label: "اسناد قابل دانلود"
+    label_singular: "سند"
+    icon: folder_open
+    folder: src/content/downloads
+    i18n: true
+    publish: false
+    fields:
+      - { name: contentId, label: "شناسه پایدار محتوا", widget: string, required: true, i18n: duplicate }
+      - { name: locale, label: "زبان", widget: hidden, default: "{{locale}}", i18n: true }
+      - { name: title, label: "عنوان سند", widget: string, i18n: true, required: true }
+      - { name: description, label: "توضیح", widget: text, i18n: true, required: true }
+      - { name: fileUrl, label: "فایل سند", widget: file, accept: ".pdf,application/pdf", i18n: duplicate, required: true }
+      - { name: fileType, label: "نوع فایل", widget: select, options: [pdf, doc, image, other], default: pdf, i18n: duplicate }
+      - { name: documentType, label: "دسته سند", widget: select, options: [catalogue, ifu, technical, certificate, other], default: other, i18n: duplicate }
+      - { name: version, label: "نسخه", widget: string, i18n: duplicate, required: false }
+      - name: rights
+        label: "حق انتشار"
+        widget: object
+        i18n: duplicate
+        required: true
+        fields:
+          - { name: holder, label: "دارنده حق", widget: string, required: true }
+          - { name: license, label: "مجوز یا اجازه", widget: string, required: true }
+          - { name: classification, label: "نوع حق", widget: select, options: [company_owned, licensed, manufacturer_permission, public_domain, official_source, other], default: other }
+          - { name: verifiedAt, label: "تاریخ بررسی حق", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+      - { name: relatedProducts, label: "محصولات مرتبط", widget: relation, collection: products, value_field: contentId, display_fields: [title], search_fields: [title], multiple: true, i18n: duplicate, required: false }
+      - { name: relatedArticles, label: "مقالات مرتبط", widget: relation, collection: articles, value_field: contentId, display_fields: [title], search_fields: [title], multiple: true, i18n: duplicate, required: false }
+      - { name: originalLocale, label: "زبان اصلی", widget: select, options: [fa, en], default: fa, i18n: true }
+      - { name: isTranslation, label: "ترجمه است؟", widget: boolean, default: false, i18n: true }
+      - { name: status, label: "وضعیت انتشار", widget: select, options: [draft, published, archived], default: draft, i18n: true }
+      - { name: publicationApproved, label: "تأیید صریح انتشار", widget: boolean, default: false, i18n: true }
+      - { name: translationReviewStatus, label: "وضعیت بازنگری ترجمه", widget: select, options: [not_started, in_review, approved], default: not_started, i18n: true }
+      - name: translationApproval
+        label: "ثبت تأیید ترجمه"
+        widget: object
+        i18n: true
+        required: false
+        fields:
+          - { name: sourceLocale, label: "زبان مبدأ", widget: select, options: [fa, en], default: fa }
+          - { name: targetLocale, label: "زبان مقصد", widget: select, options: [fa, en], default: en }
+          - { name: approvedBy, label: "تأییدکننده ترجمه", widget: string, required: true }
+          - { name: approvedAt, label: "تاریخ تأیید ترجمه", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+
+singletons:
+  - name: settings
+    label: "تنظیمات عمومی وب‌سایت"
+    icon: settings
+    file: src/content/settings/site.yml
+    fields:
+      - name: site
+        label: "تنظیمات سایت"
+        widget: object
+        fields:
+          - { name: siteNameFa, label: "نام سایت فارسی", widget: string, required: true }
+          - { name: siteNameEn, label: "نام سایت انگلیسی", widget: string, required: true }
+          - { name: taglineFa, label: "شعار فارسی", widget: text, required: false }
+          - { name: taglineEn, label: "شعار انگلیسی", widget: text, required: false }
+          - { name: contactEmail, label: "ایمیل تماس تأییدشده", widget: string, required: false }
+          - { name: defaultOgImage, label: "تصویر پیش‌فرض اشتراک‌گذاری", widget: image, required: false }
+          - name: socialLinks
+            label: "شبکه‌های اجتماعی"
+            widget: list
+            required: false
+            fields:
+              - { name: label, label: "نام شبکه", widget: string, required: true }
+              - { name: url, label: "نشانی", widget: string, required: true }

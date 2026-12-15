@@ -19,9 +19,13 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
-    "scan:dist": "node scripts/scan-dist.mjs"
+    "scan:dist": "node scripts/scan-dist.mjs",
+    "scan:dist:preview": "BUILD_MODE=preview node scripts/scan-dist.mjs",
+    "scan:dist:production": "BUILD_MODE=production node scripts/scan-dist.mjs",
+    "test:integration": "vitest run tests/publication-integration.test.ts"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.0",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource/inter": "^5.3.2",
     "@fontsource/vazirmatn": "^5.3.1",

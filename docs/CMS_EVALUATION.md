@@ -1,16 +1,68 @@
-# CMS Evaluation
+# CMS Evaluation (PROMPT-008)
 
-## Options
-- Decap CMS
-- Sveltia CMS
+Date: 2026-12-15. Scope: Decap CMS vs Sveltia CMS for Nikan Atrin Teb. Evaluation uses current official documentation and does not assume paid services or external accounts. No production OAuth was finalized in this branch.
 
-## Evaluation criteria
-- Persian language support in the editing interface.
-- Secure GitHub authentication.
-- Static hosting compatibility.
-- Git-based workflow and draft handling.
-- Support for content collections and media files.
-- Cost and open-source availability.
+## Requirement context
 
-## Status
-Not finalized. CMS authentication and external hosting require approval before implementation. The current architecture remains Git-based and CMS-agnostic.
+- Static Astro site on ordinary shared hosting.
+- Bilingual Persian (RTL, default) and English content in the existing content collections.
+- Private GitHub repository owned by the company.
+- One nontechnical owner should add products, edit scientific articles, upload media and request publication.
+- Scientific content must never publish without review and explicit approval.
+- No browser-visible repository credentials and no insecure auth bypass.
+
+## Comparison
+
+| Criterion | Decap CMS | Sveltia CMS |
+| --- | --- | --- |
+| Persian UI and RTL | `fa` locale exists in `decap-cms-locales`, but the non-English locale must be registered manually in code (extra JS bundle/build step). RTL layout is not documented as automatic and needs testing/customization. | 36 UI languages including Persian (`fa`), with automatic RTL layout (editing and preview panes reverse). Selected from browser language or application settings. |
+| English editing | Full English UI. | Full English UI, and side-by-side locale editing with missing translations flagged. |
+| GitHub private repository | GitHub backend requires write access to the repository. Default Netlify OAuth requires a Netlify account; other options include an external OAuth client or Decap Turbo (free tier/paid tiers). | GitHub backend supports OAuth, PKCE and access token sign-in. Default OAuth uses Netlify's endpoint; a self-hosted Sveltia CMS Authenticator (Cloudflare Worker + GitHub App, free hosting tier) limits access to one repository. |
+| Secure authentication | OAuth/PKCE/token; credentials stay in browser session or Git OAuth flow, never in source. Requires external OAuth setup for production. | OAuth/PKCE/token; local Chromium workflow needs no authentication or proxy. Production OAuth still requires an auth endpoint / app registration. |
+| Draft and editorial workflow | Editorial workflow with Draft / In Review / Ready via PR branches and labels. Supported on GitHub and several other backends. | Editorial workflow with the same Git-PR model, configurable stages (`draft`, `pending_review`, `pending_publish`), `direct_publish: false`, `allow_incomplete_drafts: false`, and per-collection `publish: false` to hide publishing controls. |
+| Image and PDF uploads | Media library + image/file widgets; external media libraries supported. | Media library + image/file widgets, drag-and-drop, configurable size limit and filename slugification. |
+| Product variants / repeatable fields | List, object, select, relation, number, string, text, file, image, etc. | Same widget set plus key-value widget, better object/list UX, `keyvalue` usable for dimensions. |
+| Cross-collection relationships | Relation widget supported. i18n limitations are documented: file collections only `single_file`; list widgets only `i18n: true` and sub-field i18n is ignored. Recent path-resolution i18n issue is open for substring matching of slugs. | Relation widget supported, including multiple relations and editing related entries from the relation field. Sveltia states the Decap i18n limitations do not apply. |
+| Static shared hosting | Static `/admin/index.html` + `config.yml`; works on any static host. | Static `/admin/index.html` + `config.yml`; works on any static host. Local workflow needs Chromium (File System Access API). |
+| Maintenance complexity | Large legacy codebase with public docs; requires custom JS for `fa` UI registration and OAuth setup. | Smaller, modern codebase, single maintainer, frequent releases. CDN script is the official install path, so admin depends on UNPKG availability (self-hosting is possible). |
+| Actual cost | Core is MIT/free. Hosted auth via Netlify free account or Decap Turbo (free tier/paid); self-hosted OAuth costs hosting effort. | Core is MIT/free. Local workflow free. Self-hosted auth worker has a free tier; no mandatory subscription. Most distribution/hosting services are free. |
+
+### Official sources consulted
+
+- Sveltia editorial workflow: https://sveltiacms.app/en/docs/workflows/editorial
+- Sveltia local workflow: https://sveltiacms.app/en/docs/workflows/local
+- Sveltia UI/localization and RTL: https://sveltiacms.app/docs/ui
+- Sveltia i18n: http://sveltiacms.app/docs/i18n
+- Sveltia GitHub backend: https://sveltiacms.app/en/docs/backends/github
+- Sveltia Authenticator: https://github.com/sveltia/sveltia-cms-auth
+- Sveltia FAQ / licensing: https://sveltiacms.app/en/docs/faq
+- Decap i18n and limitations: https://decapcms.org/docs/i18n
+- Decap configuration locale: https://decapcms.org/docs/configuration-options
+- Decap GitHub backend: https://decapcms.org/docs/github-backend/
+- Decap editorial workflows: https://decapcms.org/docs/editorial-workflows/
+- Decap backend/auth overview: https://decapcms.org/docs/backends-overview
+
+## Recommendation
+
+**Sveltia CMS is recommended for this project, subject to company approval.**
+
+Reasons: first-class Persian UI and automatic RTL, first-class i18n matching the `fa/` + `en/` folder structure, safer editor controls (`allow_incomplete_drafts: false`, `publish: false`), no custom JS bundle needed for Persian UI, and no mandatory paid service. The main trade-offs are a smaller maintainer base and a CDN script dependency.
+
+Decap remains a reasonable fallback if the company later needs its wider Git-host support, but it needs extra work for Persian UI registration, RTL testing and i18n list/relation caveats.
+
+## Prototype implemented
+
+- `public/admin/index.html` — Sveltia admin shell (sanitized, `noindex`).
+- `public/admin/config.yml` — validated against the official Sveltia JSON schema.
+- Collections: products, categories, brands, articles, standards, references, authors, downloads, glossary, tools; singleton: general website settings.
+- Persian labels and help text on fields; media uploaded to `media/` and served from `/media/`.
+- Editorial workflow: `draft → pending_review → pending_publish`, `direct_publish: false`, `allow_incomplete_drafts: false`, `publish: false` on content collections.
+- No credentials, tokens or OAuth secrets in the browser or repository. `base_url` is intentionally commented out; production auth is a remaining blocker.
+
+## Known limitations
+
+- Sveltia Editorial Workflow only has three generic Git stages; the scientific/translation/approval sequence is enforced by required fields plus the build-time publication policy, not by custom CMS column names.
+- Sveltia's CMS permissions follow GitHub repository write access. It cannot prove reviewer independence or enforce four-eyes approval by itself. Branch protection / required PR review is needed for production.
+- Local workflow works only in Chromium-based browsers (Chrome, Edge, Brave) and saves changes to the working tree without pushing.
+- The admin script is loaded from UNPKG. If the network blocks it, the admin UI will not load. Pinning/self-hosting the bundle is a future hardening option.
+- No production domain/OAuth app exists yet; the configured `branch` is `dev/content-management` for the prototype and must be changed to the production branch after approval.

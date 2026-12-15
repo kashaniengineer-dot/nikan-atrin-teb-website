@@ -1,15 +1,14 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
-import { getCollection } from "astro:content";
-import { publicByLocale } from "../../../lib/content";
+import { entrySlug, filterRelated, getCollectionContext, getPublicCollection, publicAssets } from "../../../lib/public-content";
 import { breadcrumbList, productSchema } from "../../../lib/structured-data";
+import { canonicalUrl } from "../../../lib/seo";
 
 export async function getStaticPaths() {
-  const entries = await getCollection("products");
-  const visible = publicByLocale(entries, "en");
-  return visible.map((entry) => ({
-    params: { slug: entry.id },
+  const { publicEntries } = await getCollectionContext("products", "en");
+  return publicEntries.map((entry) => ({
+    params: { slug: entrySlug(entry) },
     props: { entry },
   }));
 }
@@ -17,12 +16,21 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const locale = "en" as const;
 
-const allEntries = await getCollection("products");
-const counterpart = publicByLocale(allEntries, "fa").find((item) => item.data.contentId === entry.data.contentId);
-const productUrl = `/en/products/${entry.id}`;
-const otherLocaleUrl = counterpart ? `/products/${counterpart.id}` : "/";
+const ctx = await getCollectionContext("products", locale);
+const counterpart = ctx.counterpart(entry, "fa");
+const productUrl = `/en/products/${entrySlug(entry)}`;
+const otherLocaleUrl = counterpart ? `/products/${entrySlug(counterpart)}` : "/";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "en" as const, href: productUrl }];
-if (counterpart) alternates.push({ locale: "fa" as const, href: `/products/${counterpart.id}` });
+if (counterpart) alternates.push({ locale: "fa" as const, href: `/products/${entrySlug(counterpart)}` });
+
+const images = publicAssets<{ url: string; alt: string; provenance: string }>(entry.data.images);
+const documents = publicAssets<{ url: string; title: string; type: string }>(entry.data.documents);
+const relatedProducts = filterRelated(await getPublicCollection("products", locale), entry.data.relatedProducts).filter(
+  (item) => item.id !== entry.id,
+);
+const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles);
+const relatedStandards = filterRelated(await getPublicCollection("standards", locale), entry.data.relatedStandards);
+const relatedGlossary = filterRelated(await getPublicCollection("glossary", locale), entry.data.relatedGlossary);
 
 const title = entry.data.title;
 const description = entry.data.description;
@@ -35,11 +43,11 @@ const jsonLd = [
   productSchema({
     name: title,
     description,
-    url: `/en/products/${entry.id}`,
+    url: canonicalUrl(Astro.site, productUrl) ?? productUrl,
     brand: entry.data.brand,
     locale,
   }),
-  breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? `/en/products/${entry.id}` }))),
+  breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? productUrl }))),
 ];
 ---
 <BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} canonicalPath={productUrl} alternates={alternates} languageSwitchHref={otherLocaleUrl}>
@@ -72,6 +80,13 @@ const jsonLd = [
                   {v.imd && <li>IMD: {v.imd}</li>}
                   {v.countryOfManufacture && <li>Country of manufacture: {v.countryOfManufacture}</li>}
                   {v.commercialAvailability && <li>Commercial availability: {v.commercialAvailability}</li>}
+                  {v.sterilizationMethods.length > 0 && <li>Sterilization methods: {v.sterilizationMethods.join(", ")}</li>}
+                  {v.dimensions && Object.entries(v.dimensions).map(([key, value]) => (
+                    <li>{key}: {String(value)}</li>
+                  ))}
+                  {v.technicalAttributes.map((attr) => (
+                    <li>{attr.name}: {attr.value}{attr.unit ? ` ${attr.unit}` : ""}</li>
+                  ))}
                 </ul>
               </div>
             ))}
@@ -79,28 +94,72 @@ const jsonLd = [
         </div>
       )}
 
-      {entry.data.documents.length > 0 && (
+      {entry.data.regulatoryVerification?.status === "verified" && (
+        <div class="notice" style="margin-top:var(--space-8);">
+          <strong>Regulatory verification:</strong> verified status
+          {entry.data.regulatoryVerification.verifiedAt ? ` — verified at: ${entry.data.regulatoryVerification.verifiedAt}` : ""}
+          {entry.data.regulatoryVerification.expiresAt ? ` — valid until: ${entry.data.regulatoryVerification.expiresAt}` : ""}
+        </div>
+      )}
+
+      {documents.length > 0 && (
         <div style="margin-top:var(--space-8);">
           <h2>Documents</h2>
           <ul style="padding-inline-start:var(--space-5);">
-            {entry.data.documents.map((d) => (
+            {documents.map((d) => (
               <li><a href={d.url}>{d.title}</a> ({d.type})</li>
             ))}
           </ul>
         </div>
       )}
 
-      {entry.data.images.length > 0 && (
+      {images.length > 0 && (
         <div style="margin-top:var(--space-8);">
           <h2>Images</h2>
           <div class="grid grid-2">
-            {entry.data.images.map((img) => (
+            {images.map((img) => (
               <figure>
                 <img src={img.url} alt={img.alt} loading="lazy" />
                 <figcaption style="font-size:var(--text-xs);color:var(--color-text-subtle);">{img.provenance}</figcaption>
               </figure>
             ))}
           </div>
+        </div>
+      )}
+
+      {relatedProducts.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Related products</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {relatedProducts.map((p) => <li><a href={`/en/products/${entrySlug(p)}`}>{p.data.title}</a></li>)}
+          </ul>
+        </div>
+      )}
+
+      {relatedArticles.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Related articles</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {relatedArticles.map((a) => <li><a href={`/en/articles/${entrySlug(a)}`}>{a.data.title}</a></li>)}
+          </ul>
+        </div>
+      )}
+
+      {relatedStandards.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Related standards</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {relatedStandards.map((s) => <li><a href={`/en/standards/${entrySlug(s)}`}>{s.data.code}</a></li>)}
+          </ul>
+        </div>
+      )}
+
+      {relatedGlossary.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Related glossary terms</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {relatedGlossary.map((g) => <li><a href={`/en/glossary/${entrySlug(g)}`}>{g.data.term}</a></li>)}
+          </ul>
         </div>
       )}
     </div>

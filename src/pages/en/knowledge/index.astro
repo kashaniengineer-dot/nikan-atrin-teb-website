@@ -1,12 +1,11 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
-import { getCollection } from "astro:content";
-import { publicByLocale } from "../../../lib/content";
 import { breadcrumbList } from "../../../lib/structured-data";
+import { entrySlug, getPublicCollection } from "../../../lib/public-content";
 
 const locale = "en" as const;
-const articles = publicByLocale(await getCollection("articles"), locale);
+const articles = await getPublicCollection("articles", locale);
 
 const title = "Knowledge Center";
 const description = "Nikan Knowledge Center: scientific articles, standards, tools and technical glossary.";
@@ -51,7 +50,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
           <h2>Latest articles</h2>
           <div class="grid grid-3">
             {articles.map((a) => (
-              <a class="card" href={`/en/articles/${a.id}`}>
+              <a class="card" href={`/en/articles/${entrySlug(a)}`}>
                 <h3>{a.data.title}</h3>
                 <p>{a.data.description}</p>
               </a>

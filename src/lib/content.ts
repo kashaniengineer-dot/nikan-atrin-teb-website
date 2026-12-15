@@ -1,7 +1,15 @@
-import { publicEntries, publicScientificByLocale as publicScientificByLocaleHelper, isScientificallyPublishable } from "./publication";
 import type { CollectionEntry } from "astro:content";
+import {
+  filterRelated,
+  publicByLocale as publicByLocaleHelper,
+  publicEntriesForCollection,
+  type CollectionName,
+  type PublicationContext,
+  type PublicationFields,
+  type PublicationLocale,
+} from "./publication";
 
-export type Locale = "fa" | "en";
+export type Locale = PublicationLocale;
 
 export function byLocale<T extends { data: { locale?: string } }>(
   entries: T[],
@@ -11,24 +19,41 @@ export function byLocale<T extends { data: { locale?: string } }>(
 }
 
 export function publicByLocale<T extends CollectionEntry<any>>(
+  collection: CollectionName | string,
   entries: T[],
   locale: Locale,
+  context: PublicationContext = {},
 ): T[] {
-  return byLocale(publicEntries(entries as any), locale) as T[];
+  return publicByLocaleHelper(
+    collection,
+    entries as unknown as { data: PublicationFields }[],
+    locale,
+    context,
+  ) as T[];
 }
 
-export function publicScientificByLocale<T extends CollectionEntry<any>>(
+export function publicEntries<T extends CollectionEntry<any>>(
+  collection: CollectionName | string,
   entries: T[],
-  authors: any[],
-  locale: Locale,
+  context: PublicationContext = {},
 ): T[] {
-  return publicScientificByLocaleHelper(entries as any, authors, locale) as T[];
+  return publicEntriesForCollection(
+    collection,
+    entries as unknown as { data: PublicationFields }[],
+    context,
+  ) as T[];
 }
 
-export { isScientificallyPublishable };
+export { filterRelated };
 
-export function entrySlug(entry: any): string {
-  return entry.id;
+/**
+ * Public slug for a localized entry. Entry IDs are `${locale}/${slug}` so
+ * translations can share a slug; the public URL uses only the slug part.
+ */
+export function entrySlug(entry: { id?: string }): string {
+  return String(entry.id ?? "")
+    .replace(/^(fa|en)\//, "")
+    .replace(/\.md$/, "");
 }
 
 export function localizedPath(locale: Locale, path: string): string {

@@ -46,10 +46,12 @@ if (isFa) {
 }
 
 const siteName = isFa ? brand.legalFa : brand.legal;
-
 const site = Astro.site;
 const preview = isPreviewBuild() || isPlaceholderSite(site);
 const noindexFinal = Boolean(noindex) || preview;
+// Noindex content pages do not emit hreflang links in production. Preview builds
+// keep absolute hreflang URLs for local verification.
+const emitAlternates = !(Boolean(noindex) && !preview);
 
 const currentPath = Astro.url.pathname;
 const resolvedCanonicalPath = canonicalPath ?? currentPath;
@@ -61,6 +63,22 @@ const resolvedAlternates =
   alternates && alternates.length > 0
     ? alternates
     : [{ locale, href: currentPath }];
+
+function absoluteUrl(path: string): string {
+  try {
+    return new URL(path, site ?? Astro.url.origin).href;
+  } catch {
+    return path;
+  }
+}
+
+// x-default points to the default-language version of this page when one
+// exists, otherwise to the page itself. It never points to the homepage just
+// because the current page is Persian.
+const xDefaultHref =
+  resolvedAlternates.find((alt) => alt.locale === "fa")?.href ??
+  resolvedAlternates[0]?.href ??
+  currentPath;
 
 const otherLocaleHref =
   languageSwitchHref ??
@@ -93,15 +111,15 @@ const jsonLdList = (Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map
     <meta name="robots" content={noindexFinal ? "noindex, nofollow" : "index, follow"} />
     <meta name="theme-color" content="#102c43" />
     {canonicalHref && <link rel="canonical" href={canonicalHref} />}
-    {resolvedAlternates.map((alt) => (
+    {emitAlternates && resolvedAlternates.map((alt) => (
       <link
         rel="alternate"
         hreflang={alt.locale}
-        href={canonicalUrl(site, alt.href) ?? alt.href}
+        href={absoluteUrl(alt.href)}
       />
     ))}
-    {resolvedAlternates.some((alt) => alt.locale === "fa") && (
-      <link rel="alternate" hreflang="x-default" href={canonicalUrl(site, "/") ?? "/"} />
+    {emitAlternates && (
+      <link rel="alternate" hreflang="x-default" href={absoluteUrl(xDefaultHref)} />
     )}
     {canonicalHref && <meta property="og:url" content={canonicalHref} />}
     <meta property="og:title" content={`${title} — ${siteName}`} />

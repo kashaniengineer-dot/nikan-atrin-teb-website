@@ -1,17 +1,15 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
-import { getCollection } from "astro:content";
-import { publicByLocale, publicScientificByLocale } from "../../../lib/content";
+import { render } from "astro:content";
+import { entrySlug, filterRelated, getCollectionContext, getPublicCollection } from "../../../lib/public-content";
 import { breadcrumbList, articleSchema } from "../../../lib/structured-data";
 import { canonicalUrl } from "../../../lib/seo";
 
 export async function getStaticPaths() {
-  const entries = await getCollection("articles");
-  const authors = await getCollection("authors");
-  const visible = publicScientificByLocale(entries, authors, "en");
-  return visible.map((entry) => ({
-    params: { slug: entry.id },
+  const { publicEntries } = await getCollectionContext("articles", "en");
+  return publicEntries.map((entry) => ({
+    params: { slug: entrySlug(entry) },
     props: { entry },
   }));
 }
@@ -19,14 +17,23 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const locale = "en" as const;
 
-const allEntries = await getCollection("articles");
-const authors = await getCollection("authors");
-const visibleEntries = publicScientificByLocale(allEntries, authors, locale);
-const counterpart = visibleEntries.find(
-  (item) => item.data.contentId === entry.data.contentId && item.data.locale === "fa",
-) ?? publicByLocale(allEntries, "fa").find(
-  (item) => item.data.contentId === entry.data.contentId,
+const ctx = await getCollectionContext("articles", locale);
+const counterpart = ctx.counterpart(entry, "fa");
+const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles).filter(
+  (item) => item.id !== entry.id,
 );
+const relatedProducts = filterRelated(await getPublicCollection("products", locale), entry.data.relatedProducts);
+const relatedGlossary = filterRelated(await getPublicCollection("glossary", locale), entry.data.relatedGlossary);
+const publicStandards = await getPublicCollection("standards", locale);
+const relatedStandards = filterRelated(publicStandards, [
+  ...entry.data.relatedStandards,
+  ...entry.data.standards.map((s) => s.id),
+]);
+
+function authorName(id: string): string {
+  const author = ctx.authors.find((item) => (item.data.contentId ?? item.id) === id);
+  return author?.data.name ?? id;
+}
 
 const title = entry.data.title;
 const description = entry.data.description;
@@ -36,12 +43,13 @@ const crumbs = [
   { label: "Scientific articles", href: "/en/articles" },
   { label: title },
 ];
-const articleUrl = `/en/articles/${entry.id}`;
-const otherLocaleUrl = counterpart ? `/articles/${counterpart.id}` : "/";
+const slug = entrySlug(entry);
+const articleUrl = `/en/articles/${slug}`;
+const otherLocaleUrl = counterpart ? `/articles/${entrySlug(counterpart)}` : "/";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "en" as const, href: articleUrl }];
-if (counterpart) alternates.push({ locale: "fa" as const, href: `/articles/${counterpart.id}` });
+if (counterpart) alternates.push({ locale: "fa" as const, href: `/articles/${entrySlug(counterpart)}` });
 
-const { Content } = await (entry as any).render();
+const { Content } = await render(entry);
 
 const jsonLd = [
   articleSchema({
@@ -50,7 +58,7 @@ const jsonLd = [
     url: canonicalUrl(Astro.site, articleUrl) ?? articleUrl,
     datePublished: entry.data.publishedAt,
     dateModified: entry.data.updatedAt,
-    author: entry.data.author,
+    author: entry.data.author ? authorName(entry.data.author) : undefined,
     locale,
   }),
   breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? articleUrl }))),
@@ -75,10 +83,13 @@ const jsonLd = [
 
       <div class="card" style="margin-top:var(--space-8);">
         <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
-          <li>Author: {entry.data.author}</li>
-          {entry.data.reviewers.length > 0 && <li>Reviewers: {entry.data.reviewers.join(", ")}</li>}
+          {entry.data.author && <li>Author: {authorName(entry.data.author)}</li>}
+          {entry.data.reviewers.length > 0 && <li>Reviewers: {entry.data.reviewers.map((id) => authorName(id)).join(", ")}</li>}
           {entry.data.publishedAt && <li>Published: {entry.data.publishedAt}</li>}
           {entry.data.updatedAt && <li>Updated: {entry.data.updatedAt}</li>}
+          {entry.data.lastReviewedAt && <li>Last reviewed: {entry.data.lastReviewedAt}</li>}
+          {entry.data.nextReviewAt && <li>Next review: {entry.data.nextReviewAt}</li>}
+          {entry.data.conflictsOfInterest && <li>Conflicts of interest: {entry.data.conflictsOfInterest}</li>}
         </ul>
       </div>
 
@@ -102,19 +113,52 @@ const jsonLd = [
         <div style="margin-top:var(--space-8);">
           <h2>References</h2>
           <ul style="padding-inline-start:var(--space-5);">
-            {entry.data.references.map((r) => (
-              <li><a href={r.url}>{r.title}</a> ({r.type})</li>
+            {entry.data.references.map((r: any) => (
+              <li><a href={r.url} rel="noopener noreferrer">{r.title}</a> ({r.type})</li>
             ))}
           </ul>
         </div>
       )}
 
-      {entry.data.standards.length > 0 && (
+      {relatedStandards.length > 0 && (
         <div style="margin-top:var(--space-8);">
           <h2>Related standards</h2>
           <ul style="padding-inline-start:var(--space-5);">
-            {entry.data.standards.map((s) => (
-              <li>{s.id}{s.edition ? ` (${s.edition})` : ""}</li>
+            {relatedStandards.map((s) => (
+              <li><a href={`/en/standards/${entrySlug(s)}`}>{s.data.code}</a>{s.data.edition ? ` (${s.data.edition})` : ""}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {relatedArticles.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Related articles</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {relatedArticles.map((a) => (
+              <li><a href={`/en/articles/${entrySlug(a)}`}>{a.data.title}</a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {relatedGlossary.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Related glossary terms</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {relatedGlossary.map((g) => (
+              <li><a href={`/en/glossary/${entrySlug(g)}`}>{g.data.term}</a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {relatedProducts.length > 0 && (
+        <div style="margin-top:var(--space-8);">
+          <h2>Related products</h2>
+          <ul style="padding-inline-start:var(--space-5);">
+            {relatedProducts.map((p) => (
+              <li><a href={`/en/products/${entrySlug(p)}`}>{p.data.title}</a></li>
             ))}
           </ul>
         </div>

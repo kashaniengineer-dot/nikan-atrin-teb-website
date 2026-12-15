@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import EmptyState from "../../../components/EmptyState.astro";
+import { breadcrumbList } from "../../../lib/structured-data";
+import { entrySlug, getPublicCollection } from "../../../lib/public-content";
+
+const locale = "en" as const;
+const categories = await getPublicCollection("categories", locale);
+
+const title = "Product categories";
+const description = "Approved product groups.";
+const crumbs = [{ label: "Home", href: "/en/" }, { label: "Product catalogue", href: "/en/products" }, { label: title }];
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/categories" })));
+---
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex={categories.length === 0}>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <div class="section-header">
+        <span class="section-eyebrow">Categories</span>
+        <h1>{title}</h1>
+        <p class="section-lead">{description}</p>
+      </div>
+
+      {categories.length === 0 ? (
+        <EmptyState locale={locale} />
+      ) : (
+        <div class="grid grid-3">
+          {categories.map((cat) => (
+            <a class="cat-tile" href={`/en/categories/${entrySlug(cat)}`}>
+              <h3>{cat.data.name}</h3>
+              {cat.data.description && <p>{cat.data.description}</p>}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

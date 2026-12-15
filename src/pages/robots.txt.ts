@@ -6,8 +6,9 @@ export function GET() {
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
   }
+  const origin = new URL(configuredSite).origin;
   return new Response(
-    `User-agent: *\nAllow: /\n\nSitemap: ${configuredSite}/sitemap-index.xml\n`,
+    `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap-index.xml\n`,
     { headers: { "Content-Type": "text/plain; charset=utf-8" } },
   );
 }

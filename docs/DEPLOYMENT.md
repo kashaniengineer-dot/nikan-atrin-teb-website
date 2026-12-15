@@ -1,23 +1,49 @@
 # Deployment
 
 ## Target
-Ordinary static shared hosting, such as Netafraz.
 
-## Build
+Ordinary static shared hosting, such as Netafraz. Static files only; no serverless functions, no mandatory paid services.
 
-Requirements: Node.js >=22.23.4 (Node.js 24 LTS recommended), npm >=9.6.5.
+## Requirements
+
+- Node.js >=22.23.4 (Node.js 24 LTS recommended), npm >=9.6.5.
+
+## Build commands
 
 ```bash
 npm ci
-npm run build:preview
-# Production build requires a configured domain:
-SITE_URL=https://example.com BUILD_MODE=production npm run build:production
-```
-Upload the contents of `dist/` to the hosting document root.
+npm run check
+npm test
 
-## Requirements
-- Static files only.
-- No serverless functions.
-- No mandatory paid services or proprietary hosting dependencies.
-- Update `site` in `astro.config.mjs` to the final domain before production.
+# Preview mode (noindex preview; safe for review)
+npm run build:preview
+npm run scan:dist:preview
+
+# Production mode (requires an explicit domain/origin)
+SITE_URL=https://example.com BUILD_MODE=production npm run build:production
+SITE_URL=https://example.com BUILD_MODE=production npm run scan:dist:production
+```
+
+Production build fails without `SITE_URL` (or `PUBLIC_SITE_URL`). Test fixtures (`CONTENT_TEST_FIXTURES=1`) are rejected in production mode. Upload the contents of `dist/` to the hosting document root.
+
+CI uses the designated test domain `https://ci-test.invalid` for production-mode verification only; it is not a real deployment target. Update `SITE_URL` to the approved final domain before a real production build.
+
+## Output behaviour
+
+- Preview: every public page is `noindex`, has no canonical, no sitemap, robots disallows crawling, and hreflang URLs are absolute.
+- Production: indexable pages emit absolute self-referencing canonicals, reciprocal absolute hreflang, a page-local `x-default`, sitemap and allow-all robots. Noindex pages emit no hreflang and are excluded from the sitemap.
+- Media: source files live in `media/` (not `public/`). A build-time manifest lists only approved referenced assets; the post-build hook copies them to `dist/media` and deletes the manifest. Unreferenced or unapproved files never enter `dist`.
+- CMS: `/admin/index.html` and `/admin/config.yml` are copied from `public/admin` and are `noindex`. They contain no secrets, but production authentication is not finalized yet (see `docs/CMS_EVALUATION.md`).
+
+## Hosting notes
+
+- No server-side routing is required. If `/fa/` is requested, add a host redirect from `/fa/` to `/`.
 - Configure redirects for stable URLs if needed.
+- The Sveltia CMS admin needs access to UNPKG for the CMS script and to the selected auth endpoint after production OAuth approval. Do not enable a live CMS on a public production domain before OAuth and branch protection are configured.
+- The prototype `config.yml` branch is `dev/content-management`. After approval and merge, change it to the production branch and configure the auth `base_url` without committing any client secret.
+
+## Security requirements
+
+- Never put tokens, OAuth secrets or repository credentials in source files, `config.yml`, build args or the browser bundle.
+- Do not deploy real scientific content before review records and approvals are complete.
+- Keep `npm audit` and `npm audit --omit=dev` clean.

@@ -2,12 +2,11 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import EmptyState from "../../components/EmptyState.astro";
-import { getCollection } from "astro:content";
-import { publicByLocale } from "../../lib/content";
 import { breadcrumbList } from "../../lib/structured-data";
+import { getPublicCollection } from "../../lib/public-content";
 
 const locale = "fa" as const;
-const tools = publicByLocale(await getCollection("tools"), locale);
+const tools = await getPublicCollection("tools", locale);
 
 const title = "ابزارهای علمی";
 const description = "ابزارهای آموزشی و محاسباتی.";

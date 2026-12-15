@@ -2,12 +2,11 @@
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import EmptyState from "../../../components/EmptyState.astro";
-import { getCollection } from "astro:content";
-import { publicByLocale } from "../../../lib/content";
 import { breadcrumbList } from "../../../lib/structured-data";
+import { entrySlug, getPublicCollection } from "../../../lib/public-content";
 
 const locale = "en" as const;
-const brands = publicByLocale(await getCollection("brands"), locale);
+const brands = await getPublicCollection("brands", locale);
 
 const title = "Brands and representations";
 const description = "List of approved brands and commercial relationships.";
@@ -29,7 +28,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
       ) : (
         <div class="grid">
           {brands.map((b) => (
-            <a class="brand-row" href={`/en/brands/${b.id}`} style="text-decoration:none;color:inherit;">
+            <a class="brand-row" href={`/en/brands/${entrySlug(b)}`} style="text-decoration:none;color:inherit;">
               <div>
                 <h3 class="brand-name">{b.data.name}</h3>
                 <span class={`brand-rel ${b.data.relationshipType === "current_exclusive" ? "rel-exclusive" : b.data.relationshipType === "current_nonexclusive" ? "rel-current" : "rel-former"}`}>

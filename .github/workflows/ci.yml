@@ -8,6 +8,8 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      TEST_SITE_URL: https://ci-test.invalid
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,6 +18,23 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npm test
-      - run: npm run build
-      - run: npm run scan:dist
+      - name: Unit and fixture integration tests
+        run: npm test
+      - name: Preview build
+        run: npm run build:preview
+      - name: Scan preview output
+        run: npm run scan:dist:preview
+      - name: Production-mode test build
+        env:
+          BUILD_MODE: production
+          SITE_URL: ${{ env.TEST_SITE_URL }}
+        run: npm run build:production
+      - name: Scan production output
+        env:
+          BUILD_MODE: production
+          SITE_URL: ${{ env.TEST_SITE_URL }}
+        run: npm run scan:dist:production
+      - name: Dependency audit
+        run: npm audit
+      - name: Production dependency audit
+        run: npm audit --omit=dev
