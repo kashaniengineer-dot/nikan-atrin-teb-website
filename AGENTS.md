@@ -32,4 +32,6 @@ Nikan Atrin Teb international medical equipment and sterilization knowledge plat
 - Do not commit temporary CMS backend configs or test-repo edits; they are for disposable browser validation only.
 - Run `npm run check`, `npm test`, preview build + scan and production-mode test build + scan with an explicit test domain before committing core changes. Run `npm audit` and `npm audit --omit=dev`.
 - Update documentation (`docs/`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`) for workflow or content-model changes.
-- Keep content collections empty until real approved content exists; do not leave local CMS test edits behind.
+- Real draft product/editorial records may live in `src/content` only as `status: draft` with `publicationApproved: false`; never invent product specifications, identifiers, media, claims, article authors/reviewers or references for them.
+- Keep the private editorial preview (`scripts/editorial-preview.mjs` -> git-ignored `.editorial-preview/`, localhost only) separate from Astro builds, `dist/`, public previews, search indexes and sitemaps; never weaken the publication policy to render drafts publicly.
+- Do not leave local CMS test edits behind.

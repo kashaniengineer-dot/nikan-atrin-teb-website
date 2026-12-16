@@ -9,7 +9,8 @@
 - Source media is kept in `media/`, not `public/`; only assets listed by the build-time manifest are copied to `dist/media`, and the manifest is deleted.
 - Raw HTML in Markdown is dropped by the Sätteri HAST plugin to reduce script-injection risk from CMS-authored content.
 - Preview builds are `noindex`, have no canonical or sitemap, and robots disallow crawling. CI runs a mode-aware scan for preview and production outputs.
-- No real patient data. No unapproved products or business development information.
+- No real patient data. No unapproved products or business development information. Real pilot records in `src/content` are drafts only and are proven absent from public output by `tests/content-pilot.test.ts` (production-mode build + scan).
+- Private editorial preview (`npm run preview:editorial` / `scripts/editorial-preview.mjs`) writes a separate git-ignored `.editorial-preview/` folder and serves it on `127.0.0.1` only; it is not an Astro route, never enters `dist/`, public previews, search data or sitemaps, escapes all content, and is clearly banner-marked as private draft review. Do not deploy or share it publicly.
 - No public search index is generated. A future index must use the publication helpers.
 - Catalogue search/filter/compare run only on already-public data. Expired regulatory verification is never rendered as current; unapproved documents/images are absent from public models and `dist/media`.
 - Knowledge Center directories, topic counts, search data scripts and related links are built only from public entries; unapproved author/reviewer profiles and figures are excluded. Copy-citation and search/filter scripts run locally in the browser and send nothing to a server.

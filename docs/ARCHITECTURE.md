@@ -59,11 +59,17 @@
 - Sveltia CMS prototype at `public/admin/index.html` + `public/admin/config.yml` (validated against the official schema).
 - The pinned `@sveltia/cms@5.8.0` bundle is self-hosted at `public/admin/vendor/sveltia-cms-5.8.0.js` with MIT license, provenance README/SHA-256 and a matching official schema copy in `tests/schemas/` for CI validation.
 - Collections: products, categories, brands, articles, standards, references, authors, glossary, tools, downloads; singleton: settings. Persian labels/hints, i18n `multiple_folders`, media in `media/`, editorial workflow PR stages.
-- No credentials or OAuth secrets are in the browser bundle or config. Local workflow uses Chromium File System Access API without a proxy; production authentication is not finalized. The configured prototype branch is `dev/catalogue-experience`. Sveltia itself still makes ancillary runtime requests for fonts/version metadata/status; see `docs/SECURITY.md` and `docs/CMS_EVALUATION.md`.
+- No credentials or OAuth secrets are in the browser bundle or config. Local workflow uses Chromium File System Access API without a proxy; production authentication is not finalized. The configured prototype branch is `dev/content-pilot`. Sveltia itself still makes ancillary runtime requests for fonts/version metadata/status; see `docs/SECURITY.md` and `docs/CMS_EVALUATION.md`.
+
+## Real content pilot
+
+- Real draft records live in `src/content` (MARGAL product families, draft brand/categories, editorial plans A001/A009/A012/A029/A065). The centralized publication gate excludes them from every public surface.
+- `scripts/editorial-preview.mjs` builds a private local-only HTML preview in git-ignored `.editorial-preview/` from real drafts; it is deliberately separate from Astro routes and the public build. See `docs/CONTENT_PILOT.md`.
+- The article `figures` field is exposed in the Sveltia CMS form with localized caption/alt, illustration provenance, rights and approval.
 
 ## Build and CI
 
-- `npm run check`, `npm test` (unit + catalogue/CMS schema tests + fixture integration build), preview build/scan, production-mode test build/scan (`https://ci-test.invalid`), and both audits run in GitHub Actions.
+- `npm run check`, `npm test` (unit + catalogue/CMS schema tests + real-draft content-pilot tests + fixture integration build), preview build/scan, production-mode test build/scan (`https://ci-test.invalid`), and both audits run in GitHub Actions. Test files run sequentially to protect the shared `.astro` content store during build-based tests.
 - Output scanning is mode-aware and fails on forbidden paths/tokens, broken links, missing canonicals, bad hreflang/x-default, sitemap mismatch/leaks, or preview indexability.
 
 ## Hosting

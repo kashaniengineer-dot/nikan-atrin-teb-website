@@ -4,6 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import Ajv from "ajv";
 import { parse as parseYaml } from "yaml";
+import { z } from "astro/zod";
 import {
   articleSchema,
   authorSchema,
@@ -163,6 +164,39 @@ describe("Sveltia CMS prototype validation", () => {
     expect(fieldNamed(documents.fields, "publicationApproved").default).toBe(false);
     expect(fieldNamed(productFields, "publicationApproved").default).toBe(false);
     expect(fieldNamed(productFields, "status").default).toBe("draft");
+
+    const articleFields = fieldsOf("articles");
+    const figures = fieldNamed(articleFields, "figures");
+    expect(figures, "articles.figures must be exposed in the CMS").toBeTruthy();
+    expect(figures.widget).toBe("list");
+    for (const name of ["url", "alt", "caption", "provenance", "publicationApproved", "rights"]) {
+      expect(fieldNamed(figures.fields, name), `figures.${name}`).toBeTruthy();
+    }
+    expect(fieldNamed(figures.fields, "publicationApproved").default).toBe(false);
+    const figureRights = fieldNamed(figures.fields, "rights");
+    expect(figureRights.widget).toBe("object");
+    for (const name of ["holder", "license", "classification", "verifiedAt", "notes"]) {
+      expect(fieldNamed(figureRights.fields, name), `figures.rights.${name}`).toBeTruthy();
+    }
+    // The figures list is localized so caption and alt text can differ per locale.
+    expect(figures.i18n).toBe(true);
+    const figureShape = shapeOf(articleSchema).figures;
+    expect(figureShape).toBeTruthy();
+    const parsedFigure = imageSchema.extend({ caption: z.string().optional() }).parse({
+      url: "/media/fixture-approved-image-3.svg",
+      alt: "شکل آزمایشی",
+      caption: "عنوان آزمایشی",
+      provenance: "Fixture illustration provenance",
+      publicationApproved: false,
+      rights: {
+        holder: "Nikan Atrin Teb",
+        license: "company-owned",
+        classification: "company_owned",
+        verifiedAt: "2026-11-01",
+        notes: "Fixture rights note",
+      },
+    });
+    expect(parsedFigure.caption).toBe("عنوان آزمایشی");
 
     const statusOptions = fieldNamed(productFields, "status").options;
     expect(statusOptions).toEqual(["draft", "published", "archived"]);

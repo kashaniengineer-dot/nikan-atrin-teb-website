@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 - PROMPT-011 real content pilot and visual review readiness
+- Added bilingual draft product records in `src/content` for the seven owner-confirmed MARGAL families (surface residual protein test, single-use/reusable endoscope brushes, single-use/reusable colonoscope brushes, cannula cleaning brush, surgical instrument rust and silicate remover) plus a draft `margal` brand (`current_exclusive`) and draft category records; no specifications, identifiers, media, claims or regulatory data were invented.
+- Added bilingual draft editorial planning records preserving A001, A009, A012, A029 and A065 with no fictional authors, reviewers, references or approvals.
+- Added a private local editorial preview (`scripts/editorial-preview.mjs`, `npm run preview:editorial`, git-ignored `.editorial-preview/`) that serves real draft products/articles on `127.0.0.1` only and never enters public builds, previews, search data or sitemaps; the centralized publication policy was not changed.
+- Added the article `figures` field to the Sveltia CMS configuration with caption, localized alt text, scientific illustration provenance, rights and publication approval; validated against the content schemas and official Sveltia schema.
+- Added `tests/content-pilot.test.ts` proving real draft records validate as drafts, fail the public gate and are absent from a production-mode build and output scan; extended CMS config tests for article figures.
+- Prepared the fixture visual preview for Persian/English homepages, catalogue, product detail, Knowledge Center, scientific article, standards library and CMS product editor; reviewed layouts in the preview browser at 1440px with no horizontal overflow. No fictional commercial claims, real logo change, paid service, public deploy or merge to `main`.
+- Updated `docs/CONTENT_PILOT.md`, README, AGENTS.md, TASKS.md and supporting architecture/content-model/knowledge/test/security/deployment/CMS docs.
+
 ## 0.6.0 - PROMPT-010 scientific Knowledge Center
 - Transformed the Knowledge Center into a bilingual editorial scientific portal: Knowledge Center home, topic cluster pages, article directory, article detail pages, standards library, standard detail pages, glossary, glossary detail pages and tools directory for Persian RTL and English LTR.
 - Added a reusable article reading experience: automatic table of contents with accessible heading navigation and scroll highlighting, reading-time estimate, approved author/reviewer profiles, publication/revision/review dates, references with verification dates, related standards/articles/glossary/products, COI disclosure, educational limitations, safety notice, approved figures, copyable citation and print-friendly layout.

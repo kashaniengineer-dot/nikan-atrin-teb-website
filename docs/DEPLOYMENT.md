@@ -42,8 +42,8 @@ CI uses the designated test domain `https://ci-test.invalid` for production-mode
 - No server-side routing is required. If `/fa/` is requested, add a host redirect from `/fa/` to `/`.
 - Configure redirects for stable URLs if needed.
 - The CMS script is self-hosted from `/admin/vendor/`, so the admin shell no longer needs UNPKG for the main bundle. Sveltia 5.8.0 still makes ancillary runtime requests to third-party font/version/status endpoints (jsDelivr, unpkg, GitHub status); review them before a strict CSP or offline deployment. The selected auth endpoint will be required after production OAuth approval. Do not enable a live CMS on a public production domain before OAuth and branch protection are configured.
-- The prototype `config.yml` branch is `dev/catalogue-experience`. After approval and merge, change it to the production branch and configure the auth `base_url` without committing any client secret.
-- Do not deploy the local fixture preview directory (`tests/.tmp/catalogue-preview`) or any `CONTENT_TEST_FIXTURES=1` build.
+- The prototype `config.yml` branch is `dev/content-pilot`. After approval and merge, change it to the production branch and configure the auth `base_url` without committing any client secret.
+- Do not deploy the local fixture preview directory (`tests/.tmp/review-preview` / `tests/.tmp/catalogue-preview` / `tests/.tmp/knowledge-preview`), the private editorial preview (`.editorial-preview/`) or any `CONTENT_TEST_FIXTURES=1` build. Real draft records in `src/content` are excluded from public output by the publication gate, but the private editorial preview is for localhost review only and includes draft text.
 
 ## Security requirements
 

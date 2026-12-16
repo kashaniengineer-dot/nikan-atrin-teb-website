@@ -4,3 +4,5 @@ dist/
 *.log
 .DS_Store
 tests/.tmp/
+tests/.tmp-content-pilot/
+.editorial-preview/

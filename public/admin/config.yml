@@ -6,7 +6,7 @@
 backend:
   name: github
   repo: kashaniengineer-dot/nikan-atrin-teb-website
-  branch: dev/catalogue-experience
+  branch: dev/content-pilot
   # Production OAuth is intentionally not finalized.
   # base_url: "https://YOUR-AUTH-WORKER.example"
 
@@ -254,6 +254,28 @@ collections:
           - { name: classification, label: "طبقه‌بندی منبع", widget: select, options: [international_standard, peer_reviewed_study, clinical_guideline, regulatory_authority, manufacturer_ifu, reference_textbook, other], default: other }
           - { name: verifiedAt, label: "تاریخ بررسی منبع", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
       - { name: standards, label: "استانداردهای استنادشده", widget: list, i18n: duplicate, required: false, fields: [{ name: id, label: "شناسه استاندارد", widget: string, required: true }, { name: edition, label: "نسخه", widget: string, required: false }] }
+      - name: figures
+        label: "شکل‌های علمی"
+        widget: list
+        i18n: true
+        required: false
+        hint: "فقط شکل دارای منشأ مشخص و حق انتشار تأییدشده را علامت بزنید. فایل تأییدنشده در خروجی سایت قرار نمی‌گیرد."
+        fields:
+          - { name: url, label: "فایل تصویر", widget: image, required: true }
+          - { name: alt, label: "متن جایگزین تصویر (بومی)", widget: string, required: true, hint: "برای هر زبان ترجمه شود" }
+          - { name: caption, label: "عنوان شکل", widget: string, required: false, hint: "برای هر زبان ترجمه شود" }
+          - { name: provenance, label: "منشأ و اصالت شکل علمی", widget: string, required: true, hint: "منبع، تهیه‌کننده یا روش تهیه شکل را بنویسید" }
+          - { name: publicationApproved, label: "تأیید انتشار شکل", widget: boolean, default: false }
+          - name: rights
+            label: "حق انتشار"
+            widget: object
+            required: true
+            fields:
+              - { name: holder, label: "دارنده حق", widget: string, required: true }
+              - { name: license, label: "مجوز یا اجازه", widget: string, required: true }
+              - { name: classification, label: "نوع حق", widget: select, options: [company_owned, licensed, manufacturer_permission, public_domain, official_source, other], default: other }
+              - { name: verifiedAt, label: "تاریخ بررسی حق", widget: string, required: true, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
+              - { name: notes, label: "یادداشت حق انتشار", widget: text, required: false }
       - { name: editorialStatus, label: "وضعیت بازنگری علمی", widget: select, options: [draft, in_review, approved], default: draft, i18n: true, hint: "برای انتشار عمومی باید approved باشد." }
       - name: editorialApproval
         label: "ثبت تأیید علمی"

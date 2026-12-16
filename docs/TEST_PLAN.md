@@ -20,6 +20,7 @@ Run in CI and before committing:
     - related links contain only public entries;
     - bilingual catalogue listing/category/product pages include search/filter/compare/basket controls, galleries, variants, technical specs, approved documents, related links, localized expired/verified states and no draft product or unapproved media.
   - `tests/knowledge.test.ts`: TOC generation, reading-time estimate, citation builder, standards status derivation/search/facets/verification dates, glossary Persian normalization/alphabet buckets/related-term resolution, article summaries/search/topic filtering, topic cluster aggregation and tool summaries.
+  - `tests/content-pilot.test.ts`: validates real draft MARGAL product/brand/category records and editorial plans A001/A009/A012/A029/A065 against schemas and the fail-closed gate, verifies no invented identifiers/media/approvals, runs a production-mode build with real drafts and the output scan, and asserts draft routes/content IDs are absent from product catalogue data, article directories and all output text; also checks the private editorial preview stays git-ignored and localhost-only.
   - Fixture integration also asserts Knowledge Center hubs and topic pages (with reciprocal hreflang), article directory/reader (TOC, citation, figures, references, notices, print note, no raw HTML), standards library/detail (search, filters, amendments, status history, verification dates, legal/copyright notes), glossary directory/detail (alphabet navigation, normalized search data, related-term links) and tools directories, with no draft/unapproved entries or figures.
   - Fixture build output is cleaned after the suite.
 - Preview build + scan: `npm run build:preview && npm run scan:dist:preview`.
@@ -63,6 +64,14 @@ Observed in the chat preview browser during PROMPT-009:
 - No document-level horizontal overflow was measured at 1440px or 390px for listing/product pages (except the intended inner table scroll).
 
 Manual catalogue visual checks still recommended before production: real approved media/content, native mobile process, keyboard traversal of dialogs/filters, and a final visual pass with a production domain.
+
+Vitest runs test files sequentially (`fileParallelism: false`) because `tests/publication-integration.test.ts` and `tests/content-pilot.test.ts` spawn Astro builds that share the `.astro` content store; parallel builds would race and could leak fixture routes.
+
+## Real content pilot checks (PROMPT-011)
+
+- `npm run build:editorial-preview` builds the private `.editorial-preview/` folder (git-ignored); `npm run preview:editorial` serves it on `127.0.0.1:4174`. Never deploy or copy this folder into `dist/`.
+- Fixture visual preview for owner review uses the `tests/.tmp/review-preview` command in `docs/CONTENT_PILOT.md`; inspected routes include `/`, `/en/`, `/products/`, `/products/fixture-product-fa/`, `/knowledge/`, `/articles/fixture-approved-original-fa/`, `/standards/` and the CMS product editor (via a disposable `test-repo` route, not a tracked config edit).
+- `tests/content-pilot.test.ts` runs a normal production-mode build (`https://ci-test.invalid`) from real `src/content` and `scan-dist`, proving all real draft records are absent from public output.
 
 ## Knowledge Center fixture preview and checks
 

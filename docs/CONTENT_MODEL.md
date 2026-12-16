@@ -2,6 +2,8 @@
 
 Content lives in `src/content/<collection>` with Zod schemas in `src/content-schemas.ts`, imported by `src/content.config.ts`. Test-only fixtures live in `tests/fixtures/content` and are loaded only when `CONTENT_TEST_FIXTURES=1`; they are rejected in production mode.
 
+Real draft pilot records live in `src/content` (see `docs/CONTENT_PILOT.md`): seven bilingual MARGAL product families, the `margal` brand (`current_exclusive`) and three categories, plus five bilingual editorial planning records (A001, A009, A012, A029, A065). All are `status: draft` with `publicationApproved: false` and contain only confirmed names/categories; they stay out of public output until owner-supplied data and approvals exist.
+
 ## Common publication fields
 
 - `contentId`: stable ID connecting translations (preserved; not renamed).
@@ -54,7 +56,7 @@ Localized name, precise relationship type (`current_nonexclusive`, `current_excl
 
 ### Articles
 
-Localized title, description, Markdown body (compact `body` field), publication/update dates, standards cited, optional `figures` (approved image array with optional caption and rights), safety notice, educational limitations, SEO, scientific governance fields and publication fields. Markdown renders through Astro 7's Sätteri `render(entry)` and raw HTML nodes are dropped by a HAST plugin. Only publication-approved figures with valid rights are shown and copied into `dist/media`. Reading time and TOC are derived from the Markdown body/headings at build time and are not stored fields.
+Localized title, description, Markdown body (compact `body` field), publication/update dates, standards cited, optional `figures` (approved image array with optional localized caption, alt text, scientific illustration provenance and rights), safety notice, educational limitations, SEO, scientific governance fields and publication fields. Markdown renders through Astro 7's Sätteri `render(entry)` and raw HTML nodes are dropped by a HAST plugin. Only publication-approved figures with valid rights are shown and copied into `dist/media`. Reading time and TOC are derived from the Markdown body/headings at build time and are not stored fields. The Sveltia CMS article form exposes `figures` with localized `caption`/`alt`, `provenance`, rights (`holder`, `license`, `classification`, `verifiedAt`, `notes`) and `publicationApproved`.
 
 ### Standards
 

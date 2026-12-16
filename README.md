@@ -88,5 +88,12 @@ Open `http://localhost:3000/knowledge/` (Persian RTL), `http://localhost:3000/en
 ## Deployment
 Target: ordinary static shared hosting (for example Netafraz). No serverless functions or paid services are required. Production build requires `SITE_URL`; see `docs/DEPLOYMENT.md`.
 
+## Real content pilot (drafts only)
+- Bilingual draft product records for seven owner-confirmed MARGAL families, a draft `margal` brand (`current_exclusive`) and draft categories live in `src/content`. They contain only confirmed names/categories and no specifications, identifiers, media or claims.
+- Draft editorial planning records preserve article IDs A001, A009, A012, A029 and A065; no authors, reviewers, references or approvals were invented.
+- Private local review of real drafts: `npm run preview:editorial` then open `http://127.0.0.1:4174/` on the local computer. Output is git-ignored `.editorial-preview/`, localhost only and never part of public builds, previews, search data or sitemaps.
+- Fixture visual review (synthetic test data): see `docs/CONTENT_PILOT.md` for the fixture preview commands and routes for homepages, catalogue, product detail, Knowledge Center, article, standards and the CMS product editor.
+- Owner instructions, safety notes and limitations: `docs/CONTENT_PILOT.md`.
+
 ## Status
-PROMPT-010 complete on `dev/knowledge-experience` (not merged to `main`). No real product specifications, credentials or medical articles are published yet; collections remain empty until approved content exists. See `docs/CATALOGUE.md`, `docs/KNOWLEDGE.md` and `docs/TEST_PLAN.md`.
+PROMPT-011 complete on `dev/content-pilot` (not merged to `main`). Real product and scientific records are drafts only; no approved product specifications, credentials or medical articles are published yet. See `docs/CONTENT_PILOT.md`, `docs/CATALOGUE.md`, `docs/KNOWLEDGE.md` and `docs/TEST_PLAN.md`.

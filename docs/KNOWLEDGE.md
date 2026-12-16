@@ -97,4 +97,4 @@ These preview pages are for layout and behavior review only and must not be depl
 - Client-side search/filtering runs only on the public records embedded at build time. No search index or server search is added.
 - Topic cluster labels are displayed as recorded in content metadata; the site does not invent localized labels for arbitrary topic identifiers.
 - Print layout was verified by stylesheet rules and markup; a real print-to-PDF visual pass is recommended before production.
-- Sveltia CMS does not yet expose the optional article `figures` field in its form; it can be added in a later CMS update.
+- Sveltia CMS now exposes the optional article `figures` field (added in PROMPT-011) with localized alt text/caption, scientific illustration provenance, rights and publication approval; the CMS configuration is validated against the content schemas in `tests/cms-config.test.ts`.

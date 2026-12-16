@@ -80,10 +80,24 @@
 - Added `tests/knowledge.test.ts` and extended `tests/publication-integration.test.ts`; updated `docs/KNOWLEDGE.md` and project docs/CHANGELOG.
 - No real scientific content, credentials, public deploy or merge to `main`; CMS `figures` form field remains a documented follow-up.
 
+## Phase 9 completed (PROMPT-011: real content pilot and visual review readiness)
+- Created `dev/content-pilot` from `dev/knowledge-experience` at `4de5026`.
+- Added bilingual draft product records in `src/content` for seven owner-confirmed MARGAL families, a draft `margal` brand (`current_exclusive`) and draft category records; no REF/dimensions/GTIN/IRC/country/material/claims/media/regulatory data were invented.
+- Added bilingual draft editorial planning records for A001, A009, A012, A029 and A065 with no authors, reviewers, references or approvals.
+- Added local private editorial preview (`scripts/editorial-preview.mjs`, `npm run preview:editorial`, localhost `127.0.0.1:4174`, git-ignored `.editorial-preview/`) that is separate from Astro builds, `dist/`, public previews, search data and sitemaps; publication policy unchanged.
+- Added article `figures` field to Sveltia CMS config (localized caption/alt, scientific illustration provenance, rights, approval); validated against shared content schemas and the official Sveltia schema.
+- Added `tests/content-pilot.test.ts` (real draft validation, gate false, absence from production build + scan) and extended CMS tests; set Vitest `fileParallelism: false` to protect the shared `.astro` content store during build-based tests.
+- Built/reviewed the fixture visual preview in the browser at 1440px for Persian/English homepages, catalogue, product detail, Knowledge Center, article and standards with no horizontal overflow; verified the CMS product editor shell with a disposable test-repo route. No saved CMS edits, config changes, credentials or fictional claims.
+- Updated `docs/CONTENT_PILOT.md` (Persian owner instructions), CHANGELOG and supporting docs. Checks passed: check, 84 tests across 10 files, preview/production builds + scans, both audits (0 vulnerabilities).
+- Not done: no public deploy, no merge to `main`, no paid services, no production auth, no approved real content.
+
 ## Next proposed tasks / owner actions
 - Company approval of Sveltia CMS and the proposed editorial roles.
 - Set final production domain and update `SITE_URL`/`site`.
-- Configure production GitHub auth (GitHub App/OAuth) and branch protection; change CMS branch from `dev/catalogue-experience` to the production branch after merge.
+- Configure production GitHub auth (GitHub App/OAuth) and branch protection; change CMS branch from `dev/content-pilot` to the production branch after merge.
+- Owner review of draft MARGAL product names/categories and supply of confirmed product source data (REF, dimensions, identifiers, manufacturer, media rights, regulatory verification).
+- Owner/scientific reviewers: supply reviewed article content for A001/A009/A012/A029/A065 plus real identity-verified authors, reviewers and verified references.
+- Owner: approve final logo asset (keep provisional NIKAN wordmark until then).
 - Add real approved product/scientific content and media only after review; keep fixtures out of normal content.
 - Add end-to-end tests after a stable preview URL exists.
 - Future hardening if required: CSP/reverse-proxy allowlist for Sveltia's ancillary runtime font/version/status requests, and a local Chromium check of the CMS repository picker.

@@ -17,8 +17,16 @@
 - [x] PROMPT-010: add article reading experience (TOC, reading time, approved author/reviewer profiles, dates, references, related resources, COI, limitations, figures, copyable citation, print layout).
 - [x] PROMPT-010: add standards search/filters, edition/amendment/status history, official source and verification dates with legal/copyright notes; glossary normalization, alphabet navigation and related terms.
 - [x] PROMPT-010: add fixture-only scientific records, knowledge tests and integration assertions; update docs/CHANGELOG; pass checks/builds/scans/audits.
+- [x] PROMPT-011: add bilingual draft product records for seven owner-confirmed MARGAL families (with draft brand/categories) and draft editorial plans preserving A001, A009, A012, A029, A065, with no invented specs/authors/references.
+- [x] PROMPT-011: add local private editorial preview (`npm run preview:editorial`, `.editorial-preview/` git-ignored, localhost only) without changing the publication policy.
+- [x] PROMPT-011: add article `figures` field (caption, localized alt, illustration provenance, rights, approval) to Sveltia CMS config and validate against schemas.
+- [x] PROMPT-011: verify fixture visual review pages (Persian/English homepages, catalogue, product detail, Knowledge Center, article, standards, CMS product editor) and document owner instructions.
+- [x] PROMPT-011: add content-pilot tests proving real drafts are absent from public output; serialize test files for shared Astro content store; pass checks/builds/scans/audits.
 - [ ] Owner: approve Sveltia CMS and editorial roles.
 - [ ] Owner: provide final domain, production auth/App registration and branch protection settings.
 - [ ] Owner/reviewers: provide real approved content, identities, references and media rights evidence.
-- [ ] Maintainer: after approval/merge, update CMS branch from `dev/catalogue-experience` to the production branch, configure auth `base_url`, then connect production hosting.
+- [ ] Owner: review draft MARGAL product names/categories and provide confirmed product source data (REF, dimensions, identifiers, manufacturer, media rights, regulatory verification) before any field is filled.
+- [ ] Owner/scientific reviewers: supply reviewed article content for A001/A009/A012/A029/A065 plus real identity-verified authors, reviewers and verified references.
+- [ ] Owner: approve final logo asset (keep provisional NIKAN wordmark until then).
+- [ ] Maintainer: after approval/merge, update CMS branch from `dev/content-pilot` to the production branch, configure auth `base_url`, then connect production hosting.
 - [ ] Maintainer: manually exercise Sveltia **Work with Local Repository** in local Chrome/Edge/Brave (not available in the cloud preview browser).
