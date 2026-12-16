@@ -1,0 +1,50 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import SearchExperience from "../../components/SearchExperience.astro";
+import { breadcrumbList } from "../../lib/structured-data";
+import { buildSearchIndexForLocale } from "../../lib/search-content";
+
+const locale = "fa" as const;
+const index = await buildSearchIndexForLocale(locale);
+
+const title = "جست‌وجوی یکپارچه";
+const description =
+  "جست‌وجوی سریع و دوزبانه در محصولات، دسته‌بندی‌ها، برندها، مقالات علمی، استانداردها، واژه‌نامه و اسناد تأییدشده نیکان با ناوبری علمی.";
+const crumbs = [{ label: "خانه", href: "/" }, { label: title }];
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/search" })));
+const alternates = [
+  { locale: "fa" as const, href: "/search" },
+  { locale: "en" as const, href: "/en/search" },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  noindex={index.total === 0}
+  canonicalPath="/search"
+  alternates={alternates}
+  languageSwitchHref="/en/search"
+>
+  <section class="knowledge-masthead knowledge-masthead--compact">
+    <div class="container">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <span class="section-eyebrow">جست‌وجو</span>
+      <h1>{title}</h1>
+      <p class="knowledge-deck">{description}</p>
+    </div>
+  </section>
+
+  <section class="section knowledge-section">
+    <div class="container">
+      <SearchExperience locale={locale} index={index} />
+      <p class="editorial-fineprint">
+        فهرست جست‌وجو در زمان ساخت فقط از محتوای تأییدشده عمومی ساخته می‌شود.
+        جست‌وجو در مرورگر شما اجرا می‌شود و عبارت جست‌وجو به سرور ارسال نمی‌شود.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

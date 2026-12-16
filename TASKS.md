@@ -22,11 +22,18 @@
 - [x] PROMPT-011: add article `figures` field (caption, localized alt, illustration provenance, rights, approval) to Sveltia CMS config and validate against schemas.
 - [x] PROMPT-011: verify fixture visual review pages (Persian/English homepages, catalogue, product detail, Knowledge Center, article, standards, CMS product editor) and document owner instructions.
 - [x] PROMPT-011: add content-pilot tests proving real drafts are absent from public output; serialize test files for shared Astro content store; pass checks/builds/scans/audits.
+- [x] PROMPT-012: add bilingual build-time unified search index over approved public products, categories, brands, articles, standards, glossary terms, documents/downloads and tools using only centralized public loaders.
+- [x] PROMPT-012: add Persian/Arabic/digit normalization, REF/standard-number/technical-abbreviation matching, configurable scientific synonym groups with non-equivalence safeguards and separate related concepts.
+- [x] PROMPT-012: add extensible scientific navigation taxonomy (sterilization methods, monitoring methods, cleaning, packaging, device reprocessing, standards) and accessible bilingual search pages with keyboard navigation and RTL/LTR parity.
+- [x] PROMPT-012: evaluate Pagefind vs a lightweight static index, document the decision, preserve catalogue/Knowledge Center/CMS/editorial preview behavior and the provisional wordmark.
+- [x] PROMPT-012: add unit and isolated fixture integration tests for bilingual search, synonyms, draft exclusion, keyboard accessibility and index integrity; update docs/TASKS/CHANGELOG.
+- [x] PROMPT-012: pass checks, tests, preview and production builds/scans, audits and browser verification; commit/push only `dev/unified-search` and verify GitHub Actions.
 - [ ] Owner: approve Sveltia CMS and editorial roles.
 - [ ] Owner: provide final domain, production auth/App registration and branch protection settings.
 - [ ] Owner/reviewers: provide real approved content, identities, references and media rights evidence.
 - [ ] Owner: review draft MARGAL product names/categories and provide confirmed product source data (REF, dimensions, identifiers, manufacturer, media rights, regulatory verification) before any field is filled.
 - [ ] Owner/scientific reviewers: supply reviewed article content for A001/A009/A012/A029/A065 plus real identity-verified authors, reviewers and verified references.
 - [ ] Owner: approve final logo asset (keep provisional NIKAN wordmark until then).
+- [ ] Scientific reviewers: review the search synonym groups and navigation taxonomy keywords before production launch (they are navigation aids, not equivalence claims).
 - [ ] Maintainer: after approval/merge, update CMS branch from `dev/content-pilot` to the production branch, configure auth `base_url`, then connect production hosting.
 - [ ] Maintainer: manually exercise Sveltia **Work with Local Repository** in local Chrome/Edge/Brave (not available in the cloud preview browser).

@@ -489,4 +489,148 @@ describe("temporary publication fixtures (integration build)", () => {
     expect(fa).toContain("FIX-REF-301");
     expect(en).toContain("FIX-REF-301");
   });
+
+  it("builds approved-only bilingual search indexes with valid result URLs", () => {
+    const forbiddenContentIds = [
+      "fixture-private-draft",
+      "fixture-product-private-draft",
+      "fixture-product-cms-draft",
+      "fixture-missing-reviewer",
+      "fixture-invalid-reference",
+      "fixture-standard-unapproved",
+      "fixture-tool-unapproved",
+      "fixture-download-private",
+    ];
+    const forbiddenTokens = [
+      "PRIVATE_DRAFT_MARKER",
+      "CMS_DRAFT_MARKER",
+      "FIXTURE-STD-HIDDEN",
+      "fixture-unpublished-image",
+      "fixture-unpublished-document",
+      "مقاله آزمایشی بدون بازنگر",
+      "مقاله آزمایشی با منبع نامعتبر",
+      "ابزار آزمایشی تأییدنشده",
+    ];
+    const expectedTypes = [
+      "article",
+      "standard",
+      "glossary",
+      "product",
+      "category",
+      "brand",
+      "document",
+      "tool",
+    ];
+
+    for (const locale of ["fa", "en"] as const) {
+      const raw = output(`search-index/${locale}.json`);
+      const index = JSON.parse(raw) as {
+        version: number;
+        locale: string;
+        total: number;
+        counts: Record<string, number>;
+        records: {
+          id: string;
+          type: string;
+          title: string;
+          url: string;
+          tokens: string[];
+          domains: string[];
+        }[];
+      };
+      expect(index.version).toBe(1);
+      expect(index.locale).toBe(locale);
+      expect(index.total).toBe(index.records.length);
+      expect(index.total).toBeGreaterThan(0);
+      expect(new Set(index.records.map((record) => record.id)).size).toBe(index.records.length);
+      expect(Object.values(index.counts).reduce((sum, value) => sum + value, 0)).toBe(index.total);
+      for (const type of expectedTypes) {
+        expect(index.records.some((record) => record.type === type), `${locale} ${type}`).toBe(true);
+        expect(index.counts[type]).toBeGreaterThan(0);
+      }
+
+      for (const record of index.records) {
+        expect(record.url.startsWith("/")).toBe(true);
+        if (record.url.startsWith("/media/")) {
+          expect(exists(record.url.slice(1)), `missing media for ${record.id}`).toBe(true);
+        } else {
+          expect(
+            exists(`${record.url.replace(/^\//, "")}/index.html`),
+            `missing page for ${record.id}: ${record.url}`,
+          ).toBe(true);
+        }
+        expect(record.domains.every((domain) => typeof domain === "string")).toBe(true);
+      }
+
+      for (const contentId of forbiddenContentIds) {
+        expect(raw, `${locale} search index leaked ${contentId}`).not.toContain(contentId);
+      }
+      for (const token of forbiddenTokens) {
+        expect(raw, `${locale} search index leaked ${token}`).not.toContain(token);
+      }
+    }
+
+    // The Persian original of fixture-unapproved-translation is public, but its
+    // unapproved English translation must not appear in the English index.
+    expect(output("search-index/fa.json")).toContain("fixture-unapproved-translation");
+    expect(output("search-index/en.json")).not.toContain("fixture-unapproved-translation");
+
+    const faIndex = JSON.parse(output("search-index/fa.json")) as {
+      records: { id: string; type: string; tokens: string[] }[];
+    };
+    const enIndex = JSON.parse(output("search-index/en.json")) as {
+      records: { id: string; type: string; tokens: string[] }[];
+    };
+    expect(faIndex.records.some((record) => record.id === "article:fixture-sterilization-workflow")).toBe(true);
+    expect(faIndex.records.some((record) => record.id === "product:fixture-product")).toBe(true);
+    expect(faIndex.records.some((record) => record.id === "document:fixture-download")).toBe(true);
+    expect(faIndex.records.some((record) => record.id === "standard:fixture-standard")).toBe(true);
+    // Approved article Markdown body contributes tokens, but the body is not copied.
+    const enArticle = enIndex.records.find((record) => record.id === "article:fixture-sterilization-workflow");
+    expect(enArticle?.tokens).toContain("quotation");
+    expect(output("search-index/en.json")).not.toContain("This is a fixture quotation for layout testing.");
+  });
+
+  it("renders accessible bilingual search pages with scientific navigation", () => {
+    const fa = output("search/index.html");
+    const en = output("en/search/index.html");
+    for (const [locale, page, indexUrl] of [
+      ["fa", fa, "/search-index/fa.json"],
+      ["en", en, "/search-index/en.json"],
+    ] as const) {
+      expect(page).toContain(`lang="${locale}"`);
+      expect(page).toContain(`dir="${locale === "fa" ? "rtl" : "ltr"}"`);
+      expect(page).toContain("data-search-experience");
+      expect(page).toContain('role="search"');
+      expect(page).toContain("data-search-input");
+      expect(page).toContain("for=\"site-search-input-" + locale + "\"");
+      expect(page).toContain("data-search-status");
+      expect(page).toContain('aria-live="polite"');
+      expect(page).toContain("data-search-type");
+      expect(page).toContain('aria-pressed="true"');
+      expect(page).toContain(`data-index-url="${indexUrl}"`);
+      expect(page).toContain("data-search-results");
+      expect(page).toContain("data-search-synonyms");
+      expect(page).toContain("search-nav");
+      expect(page).not.toContain("PRIVATE_DRAFT_MARKER");
+      expect(page).not.toContain("fixture-private-draft");
+    }
+    for (const domain of [
+      "sterilization-methods",
+      "monitoring-methods",
+      "cleaning",
+      "packaging",
+      "device-reprocessing",
+      "standards",
+    ]) {
+      expect(fa).toContain(`data-search-domain="${domain}"`);
+      expect(en).toContain(`data-search-domain="${domain}"`);
+    }
+    expect(fa).toContain("ناوبری علمی");
+    expect(fa).toContain("روش‌های استریلیزاسیون");
+    expect(en).toContain("Scientific navigation");
+    expect(en).toContain("Sterilization methods");
+    expect(output("index.html")).toContain('href="/search"');
+    expect(output("en/index.html")).toContain('href="/en/search"');
+  });
 });

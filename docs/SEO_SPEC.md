@@ -16,3 +16,4 @@
 - No indexable placeholder pages.
 - Target LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1, subject to real-world verification.
 - The `site` value in `astro.config.mjs` must be updated to the final domain before production.
+- Search pages (`/search/`, `/en/search/`) are normal crawlable bilingual pages with self-canonical and reciprocal hreflang when approved public content exists. When the production search index is empty they are `noindex`, emit no hreflang and are filtered from the sitemap. Search index JSON endpoints are data files, not HTML pages, and are not added to the sitemap.

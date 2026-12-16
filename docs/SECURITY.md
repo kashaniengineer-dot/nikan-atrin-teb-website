@@ -11,7 +11,8 @@
 - Preview builds are `noindex`, have no canonical or sitemap, and robots disallow crawling. CI runs a mode-aware scan for preview and production outputs.
 - No real patient data. No unapproved products or business development information. Real pilot records in `src/content` are drafts only and are proven absent from public output by `tests/content-pilot.test.ts` (production-mode build + scan).
 - Private editorial preview (`npm run preview:editorial` / `scripts/editorial-preview.mjs`) writes a separate git-ignored `.editorial-preview/` folder and serves it on `127.0.0.1` only; it is not an Astro route, never enters `dist/`, public previews, search data or sitemaps, escapes all content, and is clearly banner-marked as private draft review. Do not deploy or share it publicly.
-- No public search index is generated. A future index must use the publication helpers.
+- Unified search uses build-time JSON indexes generated only from the centralized public loaders (`src/lib/search-content.ts`). Drafts, unapproved translations, unapproved/private assets, editorial-preview output and production fixtures never enter the index. Search runs client-side on public data only; the query is not sent to a server, the client renders results with DOM text APIs (no raw HTML injection), and empty production search pages are `noindex` and excluded from the sitemap. See `docs/SEARCH.md`.
+- Search synonym groups and navigation keywords are repository configuration reviewed like code; they do not assert scientific equivalence or regulatory status.
 - Catalogue search/filter/compare run only on already-public data. Expired regulatory verification is never rendered as current; unapproved documents/images are absent from public models and `dist/media`.
 - Knowledge Center directories, topic counts, search data scripts and related links are built only from public entries; unapproved author/reviewer profiles and figures are excluded. Copy-citation and search/filter scripts run locally in the browser and send nothing to a server.
 - Copyrighted standard text is not reproduced; pages link to official sources and state that presence is not a legal requirement in every country.
@@ -30,7 +31,7 @@
 
 ## Scans and tests
 
-`npm test` includes policy unit tests, catalogue model tests, CMS schema/bundle/payload tests and a full fixture integration build that asserts rejected cases are absent from output and only approved media is copied. `npm run scan:dist:preview` and `scan:dist:production` check forbidden paths/tokens, internal links, JSON-LD, canonical URLs, reciprocal hreflang, x-default, sitemap child files and robots rules. Fixture preview builds (`tests/.tmp/catalogue-preview`) are local test output only and must not be deployed.
+`npm test` includes policy unit tests, catalogue model tests, unified search unit tests, CMS schema/bundle/payload tests and a full fixture integration build that asserts rejected cases are absent from output and only approved media is copied, including approved-only search indexes and accessible search pages. `npm run scan:dist:preview` and `scan:dist:production` check forbidden paths/tokens, internal links, JSON-LD, canonical URLs, reciprocal hreflang, x-default, sitemap child files and robots rules. Fixture preview builds (`tests/.tmp/catalogue-preview`, `tests/.tmp/search-preview`, `tests/.tmp/review-preview`, `tests/.tmp/knowledge-preview`) are local test output only and must not be deployed.
 
 ## Node.js version requirement
 
@@ -38,9 +39,9 @@ Astro 7.5.1 requires Node.js >=22.23.4. CI and local development use Node.js 24 
 
 ## Dependency audit
 
-Prompt-009 verification commands: `npm ci`, `npm audit`, `npm audit --omit=dev`.
+Prompt-012 verification commands: `npm audit`, `npm audit --omit=dev` (same commands as Prompt-009 used after `npm ci`).
 
-Result at PROMPT-009 completion: 0 vulnerabilities in full audit and 0 vulnerabilities in production-only audit. `yaml@2.9.1` and `ajv@8.20.0` were added as devDependencies for CMS schema/payload tests; no new runtime dependency was added. Prompt-008 result was also 0/0.
+Result at PROMPT-012 completion: 0 vulnerabilities in full audit and 0 vulnerabilities in production-only audit. Unified search added no new runtime or development dependency; it uses a dependency-free static index built from the existing public loaders. Prompt-009 result was also 0/0 (0/0 at Prompt-008 too).
 
 Previous baseline (PROMPT-004): 13 vulnerabilities full / 8 production-only. PROMPT-005 remediation upgraded Astro to 7.5.1, Vitest to 5.1.2, `@astrojs/check` to 0.9.12, added sitemap, removed unused zod and added the `css-what` override, reaching 0/0.
 

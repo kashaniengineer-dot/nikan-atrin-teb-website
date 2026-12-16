@@ -9,6 +9,7 @@ Run in CI and before committing:
 - `npm test`: Vitest unit tests + fixture integration build test.
   - `tests/publication.test.ts`: fail-closed policy unit cases (drafts, unapproved/archived, unknown collections, translation origin/review, reviewers, references, approvals, COI/review dates, standards fields, assets, counterpart fallback).
   - `tests/catalogue.test.ts`: Persian/Arabic search normalization, name/REF/identifier search, brand/category/sterilization filters, facets, localized availability and regulatory states (including past expiry), comparison selection, basket sanitization/caps/summary.
+  - `tests/search.test.ts`: Persian/Arabic and Persian/Latin digit normalization, technical abbreviations, REF/standard-number compact matching, all required scientific synonym pairs, cross-language expansion, non-equivalence safeguards (VHP vs plasma, Bowie-Dick vs PCD vs helix, chemical vs biological indicators, EO vs steam), separate related concepts, bilingual grouping/filters/ranking, scientific taxonomy/domain classification, keyboard helpers and deterministic index metadata.
   - `tests/cms-config.test.ts`: official Sveltia 5.8.0 schema validation, self-hosted bundle hash/license/no CDN script/no credentials, editorial workflow settings, CMS-field-to-content-schema compatibility, realistic approved/draft payloads, publication gate and draft-asset exclusion, invalid payload rejection.
   - `tests/publication-integration.test.ts`: builds a fixture content tree with `CONTENT_TEST_FIXTURES=1` into an isolated `BUILD_OUT_DIR` and asserts:
     - approved original and approved translation are generated with reciprocal absolute hreflang and page-local x-default;
@@ -20,8 +21,9 @@ Run in CI and before committing:
     - related links contain only public entries;
     - bilingual catalogue listing/category/product pages include search/filter/compare/basket controls, galleries, variants, technical specs, approved documents, related links, localized expired/verified states and no draft product or unapproved media.
   - `tests/knowledge.test.ts`: TOC generation, reading-time estimate, citation builder, standards status derivation/search/facets/verification dates, glossary Persian normalization/alphabet buckets/related-term resolution, article summaries/search/topic filtering, topic cluster aggregation and tool summaries.
-  - `tests/content-pilot.test.ts`: validates real draft MARGAL product/brand/category records and editorial plans A001/A009/A012/A029/A065 against schemas and the fail-closed gate, verifies no invented identifiers/media/approvals, runs a production-mode build with real drafts and the output scan, and asserts draft routes/content IDs are absent from product catalogue data, article directories and all output text; also checks the private editorial preview stays git-ignored and localhost-only.
+  - `tests/content-pilot.test.ts`: validates real draft MARGAL product/brand/category records and editorial plans A001/A009/A012/A029/A065 against schemas and the fail-closed gate, verifies no invented identifiers/media/approvals, runs a production-mode build with real drafts and the output scan, and asserts draft routes/content IDs are absent from product catalogue data, article directories, production search index JSON, search pages and all output text; also checks the private editorial preview stays git-ignored and localhost-only.
   - Fixture integration also asserts Knowledge Center hubs and topic pages (with reciprocal hreflang), article directory/reader (TOC, citation, figures, references, notices, print note, no raw HTML), standards library/detail (search, filters, amendments, status history, verification dates, legal/copyright notes), glossary directory/detail (alphabet navigation, normalized search data, related-term links) and tools directories, with no draft/unapproved entries or figures.
+  - Fixture integration also asserts search index integrity for both locales (version, counts, all eight content types, every result URL resolves to a built page or approved media file, article body tokens present without copying body prose, forbidden draft/private markers and IDs absent, unapproved English translation absent) and accessible search pages (RTL/LTR, labeled role=search form, live status, aria-pressed type chips, data-index URL, all six navigation categories, header/footer search links).
   - Fixture build output is cleaned after the suite.
 - Preview build + scan: `npm run build:preview && npm run scan:dist:preview`.
 - Production-mode test build + scan with explicit test domain:
@@ -76,6 +78,24 @@ Vitest runs test files sequentially (`fileParallelism: false`) because `tests/pu
 ## Knowledge Center fixture preview and checks
 
 Fixture preview command and routes are in `docs/KNOWLEDGE.md`. Checks cover Persian RTL and English LTR editorial layouts, article TOC/citation/print rules, standards filtering and status display, glossary search/alphabet navigation, topic clusters and draft publication integrity.
+
+## Unified search fixture preview and browser checks (PROMPT-012)
+
+Fixture preview build (test-only; never production):
+
+```bash
+CONTENT_TEST_FIXTURES=1 BUILD_MODE=preview BUILD_OUT_DIR=tests/.tmp/search-preview node node_modules/astro/bin/astro.mjs build
+python3 -m http.server 3000 --directory tests/.tmp/search-preview
+```
+
+Observed in the cloud preview browser on `/search/` (fa, RTL) and `/en/search/` (en, LTR) with fixture data:
+
+- Page loads 19 approved Persian records / 15 approved English records from `/search-index/{fa,en}.json`; header, mobile navigation and footer include search links; no draft/private record appears.
+- English `steam` and Persian `بخار` queries show the synonym panel and non-equivalence notice and find the fixture products via cross-language sterilization labels; Arabic/Persian letter variants (for example `استريل كننده`) match normalized Persian text.
+- `VHP` shows VH2O2/VHP terms and notes, with gas plasma and hydrogen peroxide only as separate related-concept buttons; `Bowie-Dick` shows PCD and helix only as separate related-concept buttons and no merged results.
+- Content-type chips filter and toggle off (`aria-pressed`), scientific-navigation domains filter and toggle off (`aria-current`), topic quick-search buttons fill the query and return focus to the input, and `?q=&type=&domain=` URL state restores after reload.
+- Keyboard checks: `/` focuses the input from the page; ArrowDown from the input focuses the first result; ArrowDown/ArrowUp wrap; Home/End jump to first/last; Escape clears the query and restores the initial state.
+- No horizontal overflow at 1440px or 390px on either locale with results shown; screenshots reviewed for Persian RTL, English LTR and mobile layouts. Taxonomy false positives found in visual review (generic `en` slug token and `verification` label) were removed and covered by regression tests.
 
 ## CMS prototype checks
 

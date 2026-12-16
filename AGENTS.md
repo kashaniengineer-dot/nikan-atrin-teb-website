@@ -34,4 +34,9 @@ Nikan Atrin Teb international medical equipment and sterilization knowledge plat
 - Update documentation (`docs/`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`) for workflow or content-model changes.
 - Real draft product/editorial records may live in `src/content` only as `status: draft` with `publicationApproved: false`; never invent product specifications, identifiers, media, claims, article authors/reviewers or references for them.
 - Keep the private editorial preview (`scripts/editorial-preview.mjs` -> git-ignored `.editorial-preview/`, localhost only) separate from Astro builds, `dist/`, public previews, search indexes and sitemaps; never weaken the publication policy to render drafts publicly.
+- Keep the unified search index built at build time only through the centralized public helpers (`src/lib/search-content.ts` -> `getPublicCollection`/`getCatalogue`/Knowledge Center loaders); never index drafts, unapproved or private assets, internal documents, editorial-preview output or test fixtures into production search indexes.
+- Keep scientific synonym groups in `src/lib/search-synonyms.ts` as language/spelling/abbreviation aliases only. Never merge distinct technologies as equivalents (for example VH2O2/VHP vs gas plasma, Bowie-Dick vs PCD vs helix, chemical vs biological indicators); show related concepts as separate searches with a non-equivalence notice.
+- Keep the scientific navigation taxonomy extensible in `src/lib/search-navigation.ts`; do not hardcode subject areas in components or client code. Navigation keywords are aids, not scientific classifications.
+- Keep search controls accessible (labels, live status, keyboard navigation) and Persian RTL/English LTR in parity; build client UI with DOM text APIs, never raw HTML injection.
+- Do not add paid search services, backend servers or mandatory search dependencies; keep the static JSON index approach unless an evaluation justifies a change.
 - Do not leave local CMS test edits behind.

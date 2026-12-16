@@ -94,7 +94,7 @@ These preview pages are for layout and behavior review only and must not be depl
 
 - No real scientific content, author identities, references or media are published; collections remain empty until approved content exists.
 - In production, empty article/standards/glossary/tools directory pages are `noindex` and excluded from the sitemap as before; the Knowledge Center home remains an indexable overview page.
-- Client-side search/filtering runs only on the public records embedded at build time. No search index or server search is added.
+- Client-side Knowledge Center search/filtering runs only on public records embedded at build time; the site-wide unified search index (`/search-index/*.json`, `docs/SEARCH.md`) is built only from the same approved public loaders and includes approved articles, standards, glossary terms and tools.
 - Topic cluster labels are displayed as recorded in content metadata; the site does not invent localized labels for arbitrary topic identifiers.
 - Print layout was verified by stylesheet rules and markup; a real print-to-PDF visual pass is recommended before production.
 - Sveltia CMS now exposes the optional article `figures` field (added in PROMPT-011) with localized alt text/caption, scientific illustration provenance, rights and publication approval; the CMS configuration is validated against the content schemas in `tests/cms-config.test.ts`.

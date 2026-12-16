@@ -90,5 +90,5 @@ Singleton `src/content/settings/site.yml` (top-level `site:` map) for site names
 
 - Unknown information stays unknown; never fill gaps with plausible guesses.
 - Commercial availability and publication approval are separate.
-- No public search index is generated in this repository. If one is added later, it must consume only the centralized publication helpers.
+- The unified search index (`/search-index/fa.json`, `/search-index/en.json`) is generated at build time only through the centralized public helpers (`src/lib/search-content.ts`); it indexes approved public records and never drafts, unapproved translations, private assets, editorial-preview output or production fixtures. See `docs/SEARCH.md`.
 - Preserve existing IDs and fields; new fields are additive with defaults where safe.

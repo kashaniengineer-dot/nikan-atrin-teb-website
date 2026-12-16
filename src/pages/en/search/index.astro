@@ -1,0 +1,50 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import SearchExperience from "../../../components/SearchExperience.astro";
+import { breadcrumbList } from "../../../lib/structured-data";
+import { buildSearchIndexForLocale } from "../../../lib/search-content";
+
+const locale = "en" as const;
+const index = await buildSearchIndexForLocale(locale);
+
+const title = "Unified search";
+const description =
+  "Fast bilingual search across approved Nikan products, categories, brands, scientific articles, standards, glossary terms and documents with scientific navigation.";
+const crumbs = [{ label: "Home", href: "/en/" }, { label: title }];
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/search" })));
+const alternates = [
+  { locale: "fa" as const, href: "/search" },
+  { locale: "en" as const, href: "/en/search" },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  noindex={index.total === 0}
+  canonicalPath="/en/search"
+  alternates={alternates}
+  languageSwitchHref="/search"
+>
+  <section class="knowledge-masthead knowledge-masthead--compact">
+    <div class="container">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <span class="section-eyebrow">Search</span>
+      <h1>{title}</h1>
+      <p class="knowledge-deck">{description}</p>
+    </div>
+  </section>
+
+  <section class="section knowledge-section">
+    <div class="container">
+      <SearchExperience locale={locale} index={index} />
+      <p class="editorial-fineprint">
+        The search index is generated at build time from approved public content only. Search runs in your
+        browser and your query is not sent to a server.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

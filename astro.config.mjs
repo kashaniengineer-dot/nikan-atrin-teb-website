@@ -39,6 +39,8 @@ function hasApprovedContent(collection) {
 
 const collections = ["products", "categories", "brands", "standards", "authors", "articles", "glossary", "tools", "downloads"];
 const emptyCollections = new Set(collections.filter((name) => !hasApprovedContent(name)));
+const searchableCollections = ["products", "categories", "brands", "standards", "articles", "glossary", "tools", "downloads"];
+const emptySearchIndex = searchableCollections.every((name) => emptyCollections.has(name));
 
 const collectionListPaths = {
   products: ["/products", "/en/products"],
@@ -106,6 +108,9 @@ if (isProduction && configuredSite) {
             if (emptyCollections.has(collection) && paths.includes(pathname)) {
               return false;
             }
+          }
+          if (emptySearchIndex && (pathname === "/search" || pathname === "/en/search")) {
+            return false;
           }
         } catch {
           // Keep unknown pages in the sitemap.

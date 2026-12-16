@@ -8,6 +8,7 @@ International scientific knowledge platform and professional B2B medical product
 - Astro Content Collections with Zod validation
 - Bilingual product catalogue with pure model helpers and minimal client-side JavaScript
 - Sveltia CMS prototype with pinned, self-hosted 5.8.0 bundle (local, no production auth yet)
+- Dependency-free bilingual static site-wide search with build-time JSON index (no backend or paid service)
 
 ## Development
 
@@ -76,6 +77,14 @@ python3 -m http.server 3000 --directory tests/.tmp/knowledge-preview
 
 Open `http://localhost:3000/knowledge/` (Persian RTL), `http://localhost:3000/en/knowledge/` (English LTR) or an isolated test article such as `http://localhost:3000/articles/fixture-sterilization-workflow-fa/`.
 
+## Unified search and scientific navigation
+- Bilingual search pages `/search/` (Persian RTL) and `/en/search/` (English LTR), backed by static indexes `/search-index/fa.json` and `/search-index/en.json` generated at build time only from approved public content (products, categories, brands, articles, standards, glossary terms, downloads/documents and tools).
+- Supports Persian/Arabic spelling normalization, Persian and Latin digits, technical abbreviations, REF identifiers and standard numbers.
+- Configurable scientific synonyms live in `src/lib/search-synonyms.ts`; distinct technologies (for example VH2O2/VHP vs gas plasma, Bowie-Dick vs PCD vs helix) are never merged and appear as separate related searches with a non-equivalence notice.
+- Extensible scientific navigation taxonomy lives in `src/lib/search-navigation.ts` (sterilization methods, monitoring methods, cleaning, sterile packaging, device reprocessing, standards).
+- Accessible controls: labels, content-type chips, live result count, `/` shortcut, Arrow/Home/End/Escape keyboard navigation and URL state. No backend, paid service or new dependency.
+- Architecture, evaluation, safety rules, tests and fixture preview: `docs/SEARCH.md`.
+
 ## CMS (local prototype)
 - Admin UI: `/admin/index.html`, config: `public/admin/config.yml` (Sveltia CMS, schema-validated).
 - The pinned Sveltia CMS 5.8.0 bundle is self-hosted at `/admin/vendor/sveltia-cms-5.8.0.js` with its MIT license and SHA-256 provenance in `public/admin/vendor/README.md`; the matching official schema is copied to `tests/schemas/` for CI validation.
@@ -96,4 +105,4 @@ Target: ordinary static shared hosting (for example Netafraz). No serverless fun
 - Owner instructions, safety notes and limitations: `docs/CONTENT_PILOT.md`.
 
 ## Status
-PROMPT-011 complete on `dev/content-pilot` (not merged to `main`). Real product and scientific records are drafts only; no approved product specifications, credentials or medical articles are published yet. See `docs/CONTENT_PILOT.md`, `docs/CATALOGUE.md`, `docs/KNOWLEDGE.md` and `docs/TEST_PLAN.md`.
+PROMPT-012 complete on `dev/unified-search` (not merged to `main`). Unified bilingual search and scientific navigation are implemented over approved public content; the current production search index is empty because all real product/scientific records remain drafts. See `docs/SEARCH.md`, `docs/CONTENT_PILOT.md`, `docs/CATALOGUE.md`, `docs/KNOWLEDGE.md` and `docs/TEST_PLAN.md`.

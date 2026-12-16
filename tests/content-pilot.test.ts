@@ -259,6 +259,35 @@ describe("real content pilot drafts", () => {
     expect(ignore).toContain(".editorial-preview/");
   });
 
+  it("keeps real draft records out of the production search index and search pages", () => {
+    for (const locale of ["fa", "en"] as const) {
+      const raw = readDist(`search-index/${locale}.json`);
+      const index = JSON.parse(raw) as { total: number; records: unknown[]; locale: string };
+      expect(index.locale).toBe(locale);
+      expect(index.total).toBe(0);
+      expect(index.records).toEqual([]);
+      for (const expected of [...MARGAL_PRODUCTS, ...EDITORIAL_ARTICLES]) {
+        expect(raw).not.toContain(expected.contentId);
+        expect(raw).not.toContain(expected.fa);
+        expect(raw).not.toContain(expected.en);
+      }
+      expect(raw).not.toContain("پیش‌نویس محصول خانواده");
+      expect(raw).not.toContain("Draft product record for the MARGAL");
+      expect(raw).not.toContain("طرح تحریریه برای مقاله علمی");
+      expect(raw).not.toContain("Editorial plan for a scientific article");
+    }
+
+    for (const pathName of ["search/index.html", "en/search/index.html"]) {
+      const page = readDist(pathName);
+      expect(page).toContain("data-search-experience");
+      expect(page).toContain('role="search"');
+      expect(page).toMatch(/<meta name="robots" content="noindex, nofollow"/);
+      for (const expected of [...MARGAL_PRODUCTS, ...EDITORIAL_ARTICLES]) {
+        expect(page).not.toContain(expected.contentId);
+      }
+    }
+  });
+
   beforeAll(() => {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
     const astroBin = path.resolve(root, "node_modules/astro/bin/astro.mjs");

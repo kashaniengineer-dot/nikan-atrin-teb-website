@@ -1,0 +1,215 @@
+---
+import {
+  SEARCH_TYPES,
+  type SearchIndex,
+  type SearchLocale,
+} from "../lib/search";
+import { SCIENTIFIC_NAVIGATION } from "../lib/search-navigation";
+
+interface Props {
+  locale: SearchLocale;
+  index: SearchIndex;
+}
+const { locale, index } = Astro.props;
+const isFa = locale === "fa";
+const base = isFa ? "" : "/en";
+const inputId = `site-search-input-${locale}`;
+const statusId = `site-search-status-${locale}`;
+const hintId = `site-search-hint-${locale}`;
+const resultsId = `site-search-results-${locale}`;
+const indexUrl = isFa ? "/search-index/fa.json" : "/search-index/en.json";
+const domainCounts = new Map<string, number>();
+for (const category of SCIENTIFIC_NAVIGATION) {
+  domainCounts.set(
+    category.id,
+    index.records.filter((record) => record.domains.includes(category.id)).length,
+  );
+}
+const initialStatus =
+  index.total === 0
+    ? isFa
+      ? "هنوز محتوای تأییدشده‌ای برای جست‌وجو وجود ندارد."
+      : "No approved content is available for search yet."
+    : isFa
+      ? `${index.total} مورد تأییدشده آماده جست‌وجو است.`
+      : `${index.total} approved items are ready to search.`;
+---
+
+<div
+  class="search-experience"
+  data-search-experience
+  data-locale={locale}
+  data-index-url={indexUrl}
+>
+  <div class="search-layout">
+    <div class="search-main">
+      <form
+        class="search-form"
+        role="search"
+        data-search-form
+        aria-label={isFa ? "جست‌وجوی یکپارچه در سایت" : "Site-wide unified search"}
+      >
+        <label class="search-label" for={inputId}>
+          {isFa ? "چه چیزی را جست‌وجو می‌کنید؟" : "What are you looking for?"}
+        </label>
+        <div class="search-input-row">
+          <input
+            id={inputId}
+            class="search-input"
+            type="search"
+            name="q"
+            data-search-input
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={
+              isFa
+                ? "محصول، REF، استاندارد، مقاله، واژه یا روش استریلیزاسیون"
+                : "Product, REF, standard, article, term or sterilization method"
+            }
+            aria-describedby={`${hintId} ${statusId}`}
+            aria-controls={resultsId}
+          />
+          <button class="btn btn--primary search-submit" type="submit">
+            {isFa ? "جست‌وجو" : "Search"}
+          </button>
+        </div>
+        <p id={hintId} class="search-hint">
+          {isFa
+            ? "حروف عربی و فارسی، ارقام فارسی و لاتین و اختصارهای فنی نرمال می‌شوند. برای فوکوس روی جست‌وجو کلید / را بزنید."
+            : "Arabic/Persian letters, Persian and Latin digits and technical abbreviations are normalized. Press / to focus search."}
+        </p>
+      </form>
+
+      <div
+        class="search-filters"
+        role="group"
+        aria-label={isFa ? "فیلتر نوع محتوا" : "Content type filter"}
+      >
+        <span class="search-filter-label">{isFa ? "نوع محتوا" : "Content type"}</span>
+        <div class="search-type-chips">
+          <button
+            class="search-chip is-active"
+            type="button"
+            data-search-type=""
+            aria-pressed="true"
+          >
+            {isFa ? "همه" : "All"}
+            <span class="search-chip-count">{index.total}</span>
+          </button>
+          {SEARCH_TYPES.map((type) => (
+            <button
+              class="search-chip"
+              type="button"
+              data-search-type={type.id}
+              aria-pressed="false"
+            >
+              {isFa ? type.labelFa : type.labelEn}
+              <span class="search-chip-count">{index.counts[type.id] ?? 0}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div
+        class="search-synonyms"
+        data-search-synonyms
+        aria-live="polite"
+        hidden
+      ></div>
+
+      <p
+        id={statusId}
+        class="search-status"
+        role="status"
+        aria-live="polite"
+        data-search-status
+      >
+        {initialStatus}
+      </p>
+
+      <div class="search-initial" data-search-initial>
+        <p>
+          {isFa
+            ? "عبارت موردنظر را بنویسید یا از «ناوبری علمی» یک موضوع را انتخاب کنید. نتایج بر اساس نوع محتوا دسته‌بندی می‌شوند."
+            : "Type a query or choose a topic from “Scientific navigation”. Results are grouped by content type."}
+        </p>
+        <p class="search-keyboard-hint">
+          {isFa
+            ? "با کلیدهای جهت بالا و پایین بین نتایج جابه‌جا شوید و با Enter باز کنید."
+            : "Use Up and Down arrow keys to move between results and Enter to open."}
+        </p>
+      </div>
+
+      <div id={resultsId} class="search-results" data-search-results></div>
+
+      <div class="search-empty" data-search-empty hidden>
+        <p data-search-empty-text></p>
+      </div>
+
+      <noscript>
+        <p class="notice">
+          {isFa
+            ? "جست‌وجوی زنده به JavaScript نیاز دارد. می‌توانید از فهرست محصولات، مرکز دانش یا کتابخانه استانداردها استفاده کنید."
+            : "Live search needs JavaScript. You can browse the product catalogue, Knowledge Center or standards library instead."}
+          <a href={`${base}/products`}>{isFa ? "محصولات" : "Products"}</a> ·
+          <a href={`${base}/knowledge`}>{isFa ? "مرکز دانش" : "Knowledge Center"}</a> ·
+          <a href={`${base}/standards`}>{isFa ? "استانداردها" : "Standards"}</a>
+        </p>
+      </noscript>
+    </div>
+
+    <aside class="search-nav">
+      <h2 class="search-nav-title">{isFa ? "ناوبری علمی" : "Scientific navigation"}</h2>
+      <p class="search-nav-intro">
+        {isFa
+          ? "موضوع‌های علمی را مرور کنید. فهرست موضوع‌ها قابل گسترش است و فقط راهنمای ناوبری است."
+          : "Browse scientific subject areas. The taxonomy is extensible and is a navigation aid only."}
+      </p>
+      <nav aria-label={isFa ? "ناوبری علمی جست‌وجو" : "Search scientific navigation"}>
+        <ol class="search-nav-list">
+          {SCIENTIFIC_NAVIGATION.map((category) => (
+            <li class="search-nav-group">
+              <a
+                class="search-nav-link"
+                href={`${base}/search?domain=${category.id}`}
+                data-search-domain={category.id}
+              >
+                <span class="search-nav-name">
+                  {isFa ? category.labelFa : category.labelEn}
+                </span>
+                <span class="search-nav-count">{domainCounts.get(category.id) ?? 0}</span>
+              </a>
+              <p class="search-nav-desc">
+                {isFa ? category.descriptionFa : category.descriptionEn}
+              </p>
+              {category.children.length > 0 && (
+                <ul class="search-nav-children">
+                  {category.children.map((child) => (
+                    <li>
+                      <button
+                        class="search-topic-btn"
+                        type="button"
+                        data-search-topic-query={isFa ? child.queryFa : child.queryEn}
+                      >
+                        {isFa ? child.labelFa : child.labelEn}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <p class="search-nav-note">
+        {isFa
+          ? "این موضوع‌ها فقط برای ناوبری جست‌وجو هستند و جایگزین طبقه‌بندی علمی یا استاندارد رسمی نمی‌شوند."
+          : "These subject areas are search navigation aids only. They do not replace scientific classification or official standards."}
+      </p>
+    </aside>
+  </div>
+</div>
+
+<script>
+  import "../scripts/search-client";
+</script>

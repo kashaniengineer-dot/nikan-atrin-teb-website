@@ -31,7 +31,7 @@
 - Scientific collections (`articles`, `standards`, `glossary`, `tools`) require approved editorial status + approval record, identity-verified author, independent approved reviewers, verified/classified references, COI disclosure, and review dates; standards also require edition, organization, code and official URL.
 - Translations require approved translation review and a matching approval record; there is no fallback to a weaker filter or to the other locale.
 - Related links, counterparts and downloads use the same strict policy.
-- No public search index exists in this repository. Any future index must consume only the strict helpers.
+- Unified search (`docs/SEARCH.md`) builds static JSON indexes at build time from the same strict public loaders (`getPublicCollection`, `getCatalogue`, Knowledge Center loaders). It never indexes drafts, unapproved/private assets, editorial-preview output or production fixtures. Search runs entirely in the browser with no server or paid service.
 
 ## Rendering and media
 
@@ -54,6 +54,16 @@
 - Optional article `figures` use the existing image rights/approval schema and are included in the build-time media manifest when approved.
 - See `docs/KNOWLEDGE.md` for routes, behavior and fixture preview steps.
 
+## Unified search
+
+- `src/lib/search-text.ts`: normalization, tokenization, compact forms and keyword matching.
+- `src/lib/search.ts`: pure record/index builder, synonym expansion, matching, ranking, grouping and keyboard helpers.
+- `src/lib/search-synonyms.ts`: configurable scientific synonym groups and related concepts; distinct technologies are never merged as equivalents.
+- `src/lib/search-navigation.ts`: extensible scientific navigation taxonomy (sterilization methods, monitoring methods, cleaning, sterile packaging, device reprocessing, standards) and domain classification.
+- `src/lib/search-content.ts`: build-time locale index from approved public content only; consumed by `/search/`, `/en/search/` and `/search-index/{fa,en}.json`.
+- `src/components/SearchExperience.astro` + `src/scripts/search-client.ts`: accessible search controls, grouped results, synonym notes, related separate searches, keyboard navigation and URL state.
+- Empty production search pages are `noindex` and filtered from the sitemap. See `docs/SEARCH.md`.
+
 ## CMS
 
 - Sveltia CMS prototype at `public/admin/index.html` + `public/admin/config.yml` (validated against the official schema).
@@ -69,7 +79,7 @@
 
 ## Build and CI
 
-- `npm run check`, `npm test` (unit + catalogue/CMS schema tests + real-draft content-pilot tests + fixture integration build), preview build/scan, production-mode test build/scan (`https://ci-test.invalid`), and both audits run in GitHub Actions. Test files run sequentially to protect the shared `.astro` content store during build-based tests.
+- `npm run check`, `npm test` (unit + catalogue/CMS schema tests + search tests + real-draft content-pilot tests + fixture integration build), preview build/scan, production-mode test build/scan (`https://ci-test.invalid`), and both audits run in GitHub Actions. Test files run sequentially to protect the shared `.astro` content store during build-based tests.
 - Output scanning is mode-aware and fails on forbidden paths/tokens, broken links, missing canonicals, bad hreflang/x-default, sitemap mismatch/leaks, or preview indexability.
 
 ## Hosting

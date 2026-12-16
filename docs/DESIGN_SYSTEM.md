@@ -98,3 +98,11 @@ Scale based on 0.25rem increments: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32.
 - Standards and glossary directories use filter bars, hairline result rows, status chips with text labels, alphabet buttons with `aria-pressed` state and clear empty states.
 - Print stylesheet hides site chrome/aside/buttons and expands the article to a single column.
 - New components: `ArticleReader.astro`, `TableOfContents.astro`, `ReferenceList.astro`, `ArticleDirectory.astro`, `StandardsBrowser.astro`, `GlossaryBrowser.astro`.
+
+## Unified search
+- Keeps the navy/teal/bronze editorial identity: masthead, hairline rules, restrained borders and generous whitespace rather than a new visual theme.
+- Search page uses a two-column desktop layout (search controls/results + sticky scientific navigation aside) and a single-column mobile layout; all spacing and borders use logical properties for Persian RTL and English LTR parity.
+- Search icon in the header uses the existing `.icon-btn` style; footer and mobile navigation include a plain text search link.
+- Controls: large labeled search input with primary submit button, pill-like content-type chips with active navy state and `aria-pressed`, bronze-accented synonym panel with muted notes, grouped result sections with hairline headers and focus-visible outlines.
+- Results are links with title, description and mono identifier; no cards, gradients or heavy shadows are added. Related concepts use the same small topic-button style as taxonomy child searches.
+- New components: `SearchExperience.astro`; new styles are the `/* Unified site-wide search */` section in `src/styles/global.css`.

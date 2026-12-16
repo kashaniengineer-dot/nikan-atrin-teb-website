@@ -101,3 +101,16 @@
 - Add real approved product/scientific content and media only after review; keep fixtures out of normal content.
 - Add end-to-end tests after a stable preview URL exists.
 - Future hardening if required: CSP/reverse-proxy allowlist for Sveltia's ancillary runtime font/version/status requests, and a local Chromium check of the CMS repository picker.
+
+## Phase 10 completed (PROMPT-012: unified search and scientific navigation)
+- Created `dev/unified-search` from `dev/content-pilot` at `f72424d`.
+- Added pure search modules: `src/lib/search-text.ts` (normalization/tokenization/compact forms), `src/lib/search.ts` (records, index, synonym expansion, ranking, grouping, keyboard helpers), `src/lib/search-synonyms.ts` (configurable scientific terms and related concepts), `src/lib/search-navigation.ts` (extensible six-area scientific taxonomy) and `src/lib/search-content.ts` (build-time index from centralized public loaders only).
+- Added bilingual pages `/search/` and `/en/search/`, static JSON endpoints `/search-index/fa.json` and `/search-index/en.json`, reusable `SearchExperience.astro`, `src/scripts/search-client.ts`, header/footer/mobile links and responsive RTL/LTR styles.
+- Evaluated Pagefind vs a lightweight custom static index; chose the dependency-free static index built from the centralized publication helpers, documented in `docs/SEARCH.md`.
+- Implemented Persian/Arabic/digit normalization, Persian/Latin digits, technical abbreviations, REF identifiers and standard numbers; synonym groups cover Steam/بخار, chemical/biological indicators (fa/en), hydrogen peroxide (fa/en), VH2O2/VHP, gas plasma/پلاسما, ethylene oxide/EO/EtO/fa, formaldehyde/LTSF, Bowie-Dick, PCD and Helix. Distinct technologies are never merged: VHP vs plasma, Bowie-Dick vs PCD vs helix and chemical vs biological indicators are shown as separate related searches with a non-equivalence notice.
+- Added accessible controls: labeled search form, type chips with `aria-pressed`, subject areas with `aria-current`, live status region, `/` focus shortcut, Arrow/Home/End result navigation, Escape clear, URL state sync and no-JS browse links.
+- Preserved centralized publication policy: index records come only from `getPublicCollection`/`getCatalogue`/Knowledge Center loaders; drafts, unapproved translations, private assets and real content-pilot drafts are excluded. Empty production search pages are noindex and filtered from the sitemap.
+- Added `tests/search.test.ts` and extended `tests/publication-integration.test.ts` and `tests/content-pilot.test.ts` for bilingual search, synonyms/non-equivalence, taxonomy, keyboard helpers, index integrity, draft exclusion and accessible markup.
+- Browser-checked fixture search at Persian RTL and English LTR, desktop 1440px and mobile 390px: synonym panel/disclaimer, separate related concepts, content-type and domain filters, topic quick searches, keyboard movement/wrap/Escape/`/`, URL restore and no horizontal overflow.
+- No paid service, backend, new dependency, public deploy, merge to `main`, CMS/OAuth change, logo change or real content publication. Provisional NIKAN wordmark preserved.
+
