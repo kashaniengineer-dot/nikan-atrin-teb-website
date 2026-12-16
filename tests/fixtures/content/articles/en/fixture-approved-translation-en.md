@@ -32,6 +32,17 @@ relatedGlossary:
   - fixture-glossary
 relatedStandards:
   - fixture-standard
+figures:
+  - url: "/media/fixture-approved-image-2.svg"
+    alt: "Approved fixture figure"
+    caption: "Fixture figure for the scientific layout test."
+    provenance: "Fixture company-owned test asset"
+    publicationApproved: true
+    rights:
+      holder: "Nikan Atrin Teb"
+      license: "company-owned"
+      classification: company_owned
+      verifiedAt: "2026-11-01"
 safetyNotice: "Fixture safety notice."
 educationalLimitations: "Fixture educational limitation."
 status: published
@@ -49,3 +60,16 @@ translationApproval:
 # Fixture translation
 
 This Markdown body proves the supported Astro 7 render(entry) API works.
+
+## Fixture introduction
+
+This fixture paragraph supports the table-of-contents and reading-time tests. It makes no real scientific claim.
+
+## Second fixture section
+
+### Fixture subsection
+
+| Fixture parameter | Fixture value |
+| --- | --- |
+| Temperature | Value A |
+| Time | Value B |

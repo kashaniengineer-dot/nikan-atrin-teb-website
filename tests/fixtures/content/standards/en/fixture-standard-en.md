@@ -32,6 +32,8 @@ editorialApproval:
 conflictsOfInterest: "none declared"
 lastReviewedAt: "2026-11-20"
 nextReviewAt: "2027-11-20"
+topicClusters:
+  - sterilization
 relatedArticles:
   - fixture-approved-original
 relatedProducts:

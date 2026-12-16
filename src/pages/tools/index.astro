@@ -3,39 +3,71 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import EmptyState from "../../components/EmptyState.astro";
 import { breadcrumbList } from "../../lib/structured-data";
-import { getPublicCollection } from "../../lib/public-content";
+import { getToolSummaries } from "../../lib/knowledge-content";
 
 const locale = "fa" as const;
-const tools = await getPublicCollection("tools", locale);
+const tools = await getToolSummaries(locale);
 
 const title = "ابزارهای علمی";
-const description = "ابزارهای آموزشی و محاسباتی.";
+const description = "فهرست ابزارهای آموزشی و محاسباتی تأییدشده برای متخصصان استریلیزاسیون و اعتبارسنجی.";
 const crumbs = [{ label: "خانه", href: "/" }, { label: "مرکز دانش", href: "/knowledge" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/tools" })));
+const alternates = [
+  { locale: "fa" as const, href: "/tools" },
+  { locale: "en" as const, href: "/en/tools" },
+];
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex={tools.length === 0}>
-  <section class="section">
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  noindex={tools.length === 0}
+  canonicalPath="/tools"
+  alternates={alternates}
+  languageSwitchHref="/en/tools"
+>
+  <section class="knowledge-masthead knowledge-masthead--compact">
     <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
-      <div class="section-header">
-        <span class="section-eyebrow">ابزارها</span>
-        <h1>{title}</h1>
-        <p class="section-lead">{description}</p>
-      </div>
+      <span class="section-eyebrow">ابزارها</span>
+      <h1>{title}</h1>
+      <p class="knowledge-deck">{description}</p>
+    </div>
+  </section>
 
+  <section class="section knowledge-section">
+    <div class="container">
       {tools.length === 0 ? (
         <EmptyState locale={locale} />
       ) : (
-        <div class="grid grid-2">
-          {tools.map((t) => (
-            <div class="card">
-              <h3>{t.data.title}</h3>
-              <p>{t.data.description}</p>
-              <p style="font-size:var(--text-xs);color:var(--color-text-subtle);margin-top:var(--space-3);">نوع: {t.data.toolType}</p>
-            </div>
+        <div class="editorial-list">
+          {tools.map((tool, index) => (
+            <article class="editorial-row">
+              <span class="editorial-num mono">{String(index + 1).padStart(2, "0")}</span>
+              <div class="editorial-body">
+                <div class="article-kicker">
+                  <span>{tool.toolType}</span>
+                  {tool.topics.map((topic) => (
+                    <a href={`/knowledge/topics/${topic.slug}`}>{topic.label}</a>
+                  ))}
+                </div>
+                <h2 class="editorial-title">{tool.title}</h2>
+                <p class="editorial-desc">{tool.description}</p>
+                <div class="editorial-meta">
+                  {tool.lastReviewedAt && <span>آخرین بازنگری علمی: {tool.lastReviewedAt}</span>}
+                  {tool.referenceCount > 0 && <span>{tool.referenceCount} منبع تأییدشده</span>}
+                </div>
+              </div>
+            </article>
           ))}
         </div>
       )}
+      <p class="editorial-fineprint">
+        ابزارهای علمی پس از تأیید تحریریه و با ذکر منابع منتشر می‌شوند. خروجی ابزارها آموزشی است و جایگزین
+        دستورالعمل سازنده یا استاندارد رسمی نیست.
+      </p>
     </div>
   </section>
 </BaseLayout>

@@ -47,6 +47,13 @@
 - Browser storage is product-only: comparison IDs under `nikan.catalogue.compare.v1` and quotation lines under `nikan.catalogue.quotation.v1`. No catalogue data is sent to a server and no personal information is stored.
 - See `docs/CATALOGUE.md` for behavior, limits and fixture preview steps.
 
+## Scientific Knowledge Center
+- `src/lib/knowledge.ts` holds pure helpers: TOC from rendered headings, reading-time estimate, citation builder, topic clusters, standards status/search/facets, glossary normalization/alphabet/related-term resolution and article/tool summaries.
+- `src/lib/knowledge-content.ts` maps public articles, standards, glossary and tools through the centralized policy; author/reviewer profiles require approved, published, identity-verified records.
+- Reusable components render the editorial hub, topic clusters, article directory/reader (TOC, citation copy, references, figures, related resources), standards library/detail and glossary directory/detail; `src/scripts/knowledge-client.ts` adds minimal search/filter/copy/TOC enhancement on public data only.
+- Optional article `figures` use the existing image rights/approval schema and are included in the build-time media manifest when approved.
+- See `docs/KNOWLEDGE.md` for routes, behavior and fixture preview steps.
+
 ## CMS
 
 - Sveltia CMS prototype at `public/admin/index.html` + `public/admin/config.yml` (validated against the official schema).

@@ -1,0 +1,27 @@
+---
+import type { KnowledgeLocale, TocItem } from "../lib/knowledge";
+
+interface Props {
+  items: TocItem[];
+  locale: KnowledgeLocale;
+}
+const { items, locale } = Astro.props;
+const isFa = locale === "fa";
+---
+
+{items.length > 0 && (
+  <nav class="article-toc" aria-labelledby="toc-heading" data-article-toc>
+    <h2 id="toc-heading" class="article-aside-title">
+      {isFa ? "در این مقاله" : "On this page"}
+    </h2>
+    <ol class="toc-list">
+      {items.map((item) => (
+        <li class={`toc-item toc-item--level-${item.level}`}>
+          <a href={`#${item.id}`} data-toc-link={item.id}>
+            {item.text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 - PROMPT-010 scientific Knowledge Center
+- Transformed the Knowledge Center into a bilingual editorial scientific portal: Knowledge Center home, topic cluster pages, article directory, article detail pages, standards library, standard detail pages, glossary, glossary detail pages and tools directory for Persian RTL and English LTR.
+- Added a reusable article reading experience: automatic table of contents with accessible heading navigation and scroll highlighting, reading-time estimate, approved author/reviewer profiles, publication/revision/review dates, references with verification dates, related standards/articles/glossary/products, COI disclosure, educational limitations, safety notice, approved figures, copyable citation and print-friendly layout.
+- Added pure knowledge helpers (`src/lib/knowledge.ts`) and public loaders (`src/lib/knowledge-content.ts`): standards search by number/title/organization, organization/topic/status filters, derived publication status, amendment/status history, verification dates; glossary Persian normalization, alphabetical navigation, related-term resolution; topic cluster aggregation; article/tool summaries.
+- Added client-side progressive enhancement for standards filters, glossary search/alphabet navigation, article search/topic filter, citation copy and TOC highlight using public build-time data only.
+- Added additive optional article `figures` schema using existing rights/publication approval; approved article figures are included in the media manifest.
+- Added fixture-only article, standard, glossary and tool records to demonstrate scientific layouts, topic clusters, filters and alphabetical navigation; fixtures remain excluded from normal and production builds.
+- Added `tests/knowledge.test.ts` and extended `tests/publication-integration.test.ts` for knowledge navigation, search, standards filters, glossary search, article rendering/TOC/figures/citation and draft/publication integrity.
+- Updated `docs/KNOWLEDGE.md`, README, AGENTS.md, TASKS.md, architecture/content model/design/test/security/deployment docs. No real scientific content, credentials, public deploy or merge to `main` was added.
+
 ## 0.5.0 - PROMPT-009 catalogue experience and CMS hardening
 - Added a bilingual, RTL/LTR product catalogue experience with reusable components for listing, product details, galleries, technical specification tables, comparison, approved documents, related products/resources and category pages.
 - Added pure catalogue helpers for Persian/Arabic spelling normalization, name/REF/identifier search, brand/category/sterilization filters, facets, localized availability and regulatory states, comparison selection and quotation basket sanitization.

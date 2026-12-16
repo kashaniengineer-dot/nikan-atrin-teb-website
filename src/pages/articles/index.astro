@@ -1,40 +1,49 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
-import EmptyState from "../../components/EmptyState.astro";
+import ArticleDirectory from "../../components/ArticleDirectory.astro";
 import { breadcrumbList } from "../../lib/structured-data";
-import { entrySlug, getPublicCollection } from "../../lib/public-content";
+import { getArticleSummaries } from "../../lib/knowledge-content";
 
 const locale = "fa" as const;
-const articles = await getPublicCollection("articles", locale);
+const articles = await getArticleSummaries(locale);
 
 const title = "مقالات علمی";
-const description = "مقالات مستقل و مبتنی بر شواهد.";
+const description = "مقالات مستقل، داوری‌شده و مبتنی بر شواهد درباره استریلیزاسیون، پیشگیری از عفونت و تجهیزات پزشکی.";
 const crumbs = [{ label: "خانه", href: "/" }, { label: "مرکز دانش", href: "/knowledge" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/articles" })));
+const alternates = [
+  { locale: "fa" as const, href: "/articles" },
+  { locale: "en" as const, href: "/en/articles" },
+];
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex={articles.length === 0}>
-  <section class="section">
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  noindex={articles.length === 0}
+  canonicalPath="/articles"
+  alternates={alternates}
+  languageSwitchHref="/en/articles"
+>
+  <section class="knowledge-masthead knowledge-masthead--compact">
     <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
-      <div class="section-header">
-        <span class="section-eyebrow">مقالات</span>
-        <h1>{title}</h1>
-        <p class="section-lead">{description}</p>
-      </div>
+      <span class="section-eyebrow">مقالات</span>
+      <h1>{title}</h1>
+      <p class="knowledge-deck">{description}</p>
+    </div>
+  </section>
 
-      {articles.length === 0 ? (
-        <EmptyState locale={locale} />
-      ) : (
-        <div class="grid grid-3">
-          {articles.map((a) => (
-            <a class="card" href={`/articles/${entrySlug(a)}`}>
-              <h3>{a.data.title}</h3>
-              <p>{a.data.description}</p>
-            </a>
-          ))}
-        </div>
-      )}
+  <section class="section knowledge-section">
+    <div class="container">
+      <ArticleDirectory locale={locale} articles={articles} />
+      <p class="editorial-fineprint">
+        هر مقاله پیش از انتشار بازنگری علمی مستقل، تأیید تحریریه و تأیید صریح انتشار را طی می‌کند.
+        محتوای مقالات آموزشی است و جایگزین دستورالعمل سازنده یا استاندارد رسمی نیست.
+      </p>
     </div>
   </section>
 </BaseLayout>

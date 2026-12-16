@@ -90,3 +90,11 @@ Scale based on 0.25rem increments: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32.
 - Quotation basket dialog: product-only lines, quantity stepper, copyable request text, clear action and status message; no pricing or personal-information fields.
 - Approved image placeholders and fixture media are clearly labelled test content; no generated or unrelated image is presented as a product photo.
 - Catalogue components keep logical properties and mirrored arrows so Persian RTL and English LTR share the same layout rules.
+
+## Scientific Knowledge Center
+- Editorial publication character using the existing navy/teal/bronze palette, hairline rules, numbered editorial lists, generous whitespace and readable measure (no repetitive card grids, gradients, heavy shadows or continuous animation).
+- Mastheads pair a section eyebrow, display heading, deck and numeric summary; section sub-heads use a hairline rule and text link.
+- Article page: wide masthead with byline facts, two-column desktop layout with sticky table-of-contents/citation/review aside and readable article column; mobile stacks to one column.
+- Standards and glossary directories use filter bars, hairline result rows, status chips with text labels, alphabet buttons with `aria-pressed` state and clear empty states.
+- Print stylesheet hides site chrome/aside/buttons and expands the article to a single column.
+- New components: `ArticleReader.astro`, `TableOfContents.astro`, `ReferenceList.astro`, `ArticleDirectory.astro`, `StandardsBrowser.astro`, `GlossaryBrowser.astro`.

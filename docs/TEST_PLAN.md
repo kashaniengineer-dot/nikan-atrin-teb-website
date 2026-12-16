@@ -19,6 +19,8 @@ Run in CI and before committing:
     - `dist/media` contains only approved media, no unpublished files, and `public-media.json` is removed;
     - related links contain only public entries;
     - bilingual catalogue listing/category/product pages include search/filter/compare/basket controls, galleries, variants, technical specs, approved documents, related links, localized expired/verified states and no draft product or unapproved media.
+  - `tests/knowledge.test.ts`: TOC generation, reading-time estimate, citation builder, standards status derivation/search/facets/verification dates, glossary Persian normalization/alphabet buckets/related-term resolution, article summaries/search/topic filtering, topic cluster aggregation and tool summaries.
+  - Fixture integration also asserts Knowledge Center hubs and topic pages (with reciprocal hreflang), article directory/reader (TOC, citation, figures, references, notices, print note, no raw HTML), standards library/detail (search, filters, amendments, status history, verification dates, legal/copyright notes), glossary directory/detail (alphabet navigation, normalized search data, related-term links) and tools directories, with no draft/unapproved entries or figures.
   - Fixture build output is cleaned after the suite.
 - Preview build + scan: `npm run build:preview && npm run scan:dist:preview`.
 - Production-mode test build + scan with explicit test domain:
@@ -61,6 +63,10 @@ Observed in the chat preview browser during PROMPT-009:
 - No document-level horizontal overflow was measured at 1440px or 390px for listing/product pages (except the intended inner table scroll).
 
 Manual catalogue visual checks still recommended before production: real approved media/content, native mobile process, keyboard traversal of dialogs/filters, and a final visual pass with a production domain.
+
+## Knowledge Center fixture preview and checks
+
+Fixture preview command and routes are in `docs/KNOWLEDGE.md`. Checks cover Persian RTL and English LTR editorial layouts, article TOC/citation/print rules, standards filtering and status display, glossary search/alphabet navigation, topic clusters and draft publication integrity.
 
 ## CMS prototype checks
 

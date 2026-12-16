@@ -33,6 +33,17 @@ relatedGlossary:
   - fixture-glossary
 relatedStandards:
   - fixture-standard
+figures:
+  - url: "/media/fixture-approved-image-3.svg"
+    alt: "شکل آزمایشی تأییدشده"
+    caption: "شکل آزمایشی برای آزمون چیدمان علمی."
+    provenance: "Fixture company-owned test asset"
+    publicationApproved: true
+    rights:
+      holder: "Nikan Atrin Teb"
+      license: "company-owned"
+      classification: company_owned
+      verifiedAt: "2026-11-01"
 safetyNotice: "آزمون ایمنی."
 educationalLimitations: "آزمون محدودیت آموزشی."
 status: published
@@ -45,5 +56,18 @@ translationReviewStatus: not_started
 # آزمون رندر
 
 این یک مقاله آزمایشی برای آزمون یکپارچه است.
+
+## مقدمه آزمایشی
+
+این بند آزمایشی برای آزمون فهرست مطالب و زمان مطالعه است. هیچ ادعای علمی واقعی در اینجا وجود ندارد.
+
+## بخش آزمایشی دوم
+
+### زیربخش آزمایشی
+
+| پارامتر آزمایشی | مقدار آزمایشی |
+| --- | --- |
+| دما | مقدار الف |
+| زمان | مقدار ب |
 
 <script>window.__fixtureXss = true;</script>

@@ -1,0 +1,100 @@
+# Scientific Knowledge Center
+
+## Overview
+
+The bilingual Knowledge Center is an editorial scientific portal built on the existing content collections and the centralized fail-closed publication policy. It uses a refined publication layout (hairline rules, editorial lists, readable measure, restrained colour) rather than generic blog cards. All Persian pages are RTL and all English pages are LTR.
+
+Public routes:
+
+- Knowledge Center home: `/knowledge/`, `/en/knowledge/`
+- Topic clusters: `/knowledge/topics/[slug]/`, `/en/knowledge/topics/[slug]/`
+- Article directory: `/articles/`, `/en/articles/`
+- Article detail: `/articles/[slug]/`, `/en/articles/[slug]/`
+- Standards library: `/standards/`, `/en/standards/`
+- Standard detail: `/standards/[slug]/`, `/en/standards/[slug]/`
+- Technical glossary: `/glossary/`, `/en/glossary/`
+- Glossary detail: `/glossary/[slug]/`, `/en/glossary/[slug]/`
+- Scientific tools directory: `/tools/`, `/en/tools/`
+
+Encouraged flow: Knowledge Center → topic cluster → article → related standards/glossary → topic cluster. Every page links back to the Knowledge Center sections.
+
+## Architecture
+
+- `src/lib/knowledge.ts`: pure helpers with no Astro runtime dependency:
+  - table-of-contents building from rendered headings (`buildToc`), reading-time estimate (`estimateReadingMinutes`, `readingTimeLabel`) and copyable citation (`buildArticleCitation`). No fabricated authors, dates or identifiers are added.
+  - topic slug/extraction and topic cluster aggregation (`topicSlug`, `extractTopics`, `buildTopicClusters`).
+  - standards model (`buildKnowledgeStandard`): latest-history publication status, localized status labels, amendment/status history, reference verification dates, organization/topic/status filtering (`filterStandards`, `standardFacets`) and reference type/classification labels.
+  - glossary model (`buildGlossaryTerm`, `glossaryBucket`, `glossaryAlphabet`, `sortGlossaryEntries`, `filterGlossaryTerms`, `findGlossaryTerm`): Persian/Arabic spelling normalization, Persian and Latin alphabetical buckets, related-term resolution to public entries only.
+  - article directory summaries and tools (`buildArticleSummary`, `filterArticleSummaries`, `buildKnowledgeTool`).
+- `src/lib/knowledge-content.ts`: public loaders built only on `getPublicCollection` and the approved-author gate. Author/reviewer profiles are shown only when the author record is published, publication-approved and identity-verified; missing fields stay hidden.
+- `src/components/`:
+  - `ArticleReader.astro`: article reading experience (byline, author/reviewer profiles, dates, reading time, sticky TOC, citation copy, safety notice, educational limitations, COI disclosure, figures, references, related resources, print note).
+  - `TableOfContents.astro`: accessible heading navigation with `aria-current="location"` scroll highlighting.
+  - `ReferenceList.astro`: reusable reference list with localized type/classification labels and source verification dates.
+  - `ArticleDirectory.astro`, `StandardsBrowser.astro`, `GlossaryBrowser.astro`: progressive-enhancement directories using build-time public data only.
+- `src/scripts/knowledge-client.ts`: minimal client JavaScript for citation copying, TOC highlighting, article search/topic filtering, standards search/filters and glossary normalized search/alphabet navigation.
+- `src/content-schemas.ts`: article `figures` is an additive optional array using the existing image rights/approval schema. Approved article figures are included in the build-time media manifest (`src/lib/public-content.ts`).
+- `src/styles/global.css`: knowledge styles and `@media print` rules for a print-friendly article layout.
+
+## Article reading experience
+
+- TOC is generated from the rendered Markdown headings (h2–h4) using Astro's built-in heading IDs, so anchors always match.
+- Reading time is an estimate based on Markdown words (180 wpm Persian, 200 wpm English); it is presented as an estimate, not a scientific claim.
+- Author/reviewer names, credentials, affiliation and ORCID appear only when recorded on approved author entries. No credentials are invented.
+- Publication/revision dates, last/next scientific review, editorial approval record and COI disclosure come from the content entry.
+- References show source title, organization, type/classification labels, source ID and source verification date.
+- Related standards, articles, glossary terms and products are resolved only from public collections.
+- Copy citation button copies a plain-text citation built from the article metadata and canonical URL; a status message confirms success or fallback instructions.
+- Print layout hides site chrome, aside tools, related links and buttons, expands the article to one column and avoids page breaks inside figures.
+- Markdown tables scroll inside the article without page overflow; figures are rendered only when the figure asset is publication-approved with valid rights.
+
+## Standards library
+
+- Search covers standard number/code, title, organization, edition, summary, localized status and topic labels.
+- Filters: organization, topic category (`topicClusters`) and publication status (derived from the latest recorded `statusHistory` entry; not recorded when absent).
+- Standard pages show edition, amendment history, status history, official source link, reference verification dates, last/next review dates and related scientific resources.
+- Library and detail pages state that presence in the library does not mean a standard is a legal requirement in every country, and that copyrighted standard text is not reproduced.
+
+## Glossary
+
+- Search uses the shared Persian/Arabic normalization (`normalizeSearchText`): Arabic/Persian yeh/kaf variants, diacritics, tatweel, ZWNJ and Persian/Arabic digits, plus compact matching without spaces.
+- Alphabetical navigation shows only letters present in public terms: Persian alphabet then Latin letters (for Persian pages), A–Z then digits (for English pages), then `#`.
+- Related terms resolve to public glossary entries when a matching normalized term exists; otherwise they stay plain text. No page is invented.
+- Detail pages include technical definition, author/reviewer, review dates, COI, references and related articles/standards/products.
+
+## Publication safety
+
+- Every listing, directory, topic cluster, related link and media entry uses only `getPublicCollection`/`filterRelated`/`publicAssets` from the centralized policy.
+- Drafts, unapproved translations, missing-reviewer or invalid-reference entries, unapproved standards/tools/glossary terms and unapproved figures are excluded from output, search data scripts and topic counts.
+- Fixtures live only under `tests/fixtures/content` and load only with `CONTENT_TEST_FIXTURES=1`. They are clearly labelled as fixtures and are rejected in production mode.
+- The Knowledge Center never renders unapproved scientific content in production builds.
+
+## Fixture preview
+
+Test-only fixture preview:
+
+```bash
+CONTENT_TEST_FIXTURES=1 BUILD_MODE=preview BUILD_OUT_DIR=tests/.tmp/knowledge-preview node node_modules/astro/bin/astro.mjs build
+python3 -m http.server 3000 --directory tests/.tmp/knowledge-preview
+```
+
+Open:
+
+- `http://localhost:3000/knowledge/` and `/en/knowledge/`
+- `http://localhost:3000/articles/` and `/en/articles/`
+- `http://localhost:3000/articles/fixture-approved-original-fa/` and `/en/articles/fixture-approved-translation-en/`
+- `http://localhost:3000/articles/fixture-sterilization-workflow-fa/`
+- `http://localhost:3000/standards/` and `/standards/fixture-standard-amended-fa/`
+- `http://localhost:3000/glossary/` and `/glossary/fixture-glossary-autoclave-fa/`
+- `http://localhost:3000/tools/` and `/en/tools/`
+
+These preview pages are for layout and behavior review only and must not be deployed.
+
+## Limitations
+
+- No real scientific content, author identities, references or media are published; collections remain empty until approved content exists.
+- In production, empty article/standards/glossary/tools directory pages are `noindex` and excluded from the sitemap as before; the Knowledge Center home remains an indexable overview page.
+- Client-side search/filtering runs only on the public records embedded at build time. No search index or server search is added.
+- Topic cluster labels are displayed as recorded in content metadata; the site does not invent localized labels for arbitrary topic identifiers.
+- Print layout was verified by stylesheet rules and markup; a real print-to-PDF visual pass is recommended before production.
+- Sveltia CMS does not yet expose the optional article `figures` field in its form; it can be added in a later CMS update.

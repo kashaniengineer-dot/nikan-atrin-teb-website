@@ -1,0 +1,115 @@
+---
+import EmptyState from "./EmptyState.astro";
+import { serializeJsonForScript } from "../lib/catalogue";
+import type { KnowledgeArticleSummary, KnowledgeLocale, TopicRef } from "../lib/knowledge";
+
+interface Props {
+  locale: KnowledgeLocale;
+  articles: KnowledgeArticleSummary[];
+}
+const { locale, articles } = Astro.props;
+const isFa = locale === "fa";
+const topicMap = new Map<string, TopicRef>();
+for (const article of articles) {
+  for (const topic of article.topics) topicMap.set(topic.slug, topic);
+}
+const topics = [...topicMap.values()].sort((a, b) => a.label.localeCompare(b.label));
+const countLabel = (visible: number, total: number) =>
+  isFa ? `${visible} از ${total} مقاله` : `${visible} of ${total} articles`;
+---
+
+{articles.length === 0 ? (
+  <EmptyState locale={locale} />
+) : (
+  <div class="knowledge-directory" data-article-directory data-locale={locale}>
+    <form class="catalogue-filters knowledge-filters" role="search" data-article-filters>
+      <div class="filter-field filter-field--search">
+        <label for="article-search">{isFa ? "جست‌وجوی مقاله" : "Search articles"}</label>
+        <input
+          id="article-search"
+          type="search"
+          data-article-search
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={isFa ? "عنوان، موضوع یا نویسنده" : "Title, topic or author"}
+        />
+      </div>
+      {topics.length > 0 && (
+        <div class="filter-field">
+          <label for="article-topic">{isFa ? "موضوع" : "Topic"}</label>
+          <select id="article-topic" data-article-topic>
+            <option value="">{isFa ? "همه موضوع‌ها" : "All topics"}</option>
+            {topics.map((topic) => (
+              <option value={topic.slug}>{topic.label}</option>
+            ))}
+          </select>
+        </div>
+      )}
+      <div class="filter-actions">
+        <button class="btn btn--small btn--secondary" type="button" data-article-reset>
+          {isFa ? "پاک کردن فیلترها" : "Clear filters"}
+        </button>
+      </div>
+    </form>
+
+    <p class="knowledge-result-count" data-article-count aria-live="polite">
+      {countLabel(articles.length, articles.length)}
+    </p>
+
+    <div class="editorial-list" data-article-list>
+      {articles.map((article, index) => (
+        <article
+          class="editorial-row"
+          data-article-row
+          data-article-id={article.contentId}
+          data-topics={article.topics.map((topic) => topic.slug).join(" ")}
+          data-search-text={article.searchText}
+        >
+          <span class="editorial-num mono">{String(index + 1).padStart(2, "0")}</span>
+          <div class="editorial-body">
+            {article.topics.length > 0 && (
+              <div class="article-kicker">
+                {article.topics.map((topic) => (
+                  <a href={`${isFa ? "" : "/en"}/knowledge/topics/${topic.slug}`}>{topic.label}</a>
+                ))}
+              </div>
+            )}
+            <h2 class="editorial-title">
+              <a href={article.url}>{article.title}</a>
+            </h2>
+            <p class="editorial-desc">{article.description}</p>
+            <div class="editorial-meta">
+              {article.authorNames.length > 0 && (
+                <span>
+                  {isFa ? "نویسنده: " : "By "}
+                  {article.authorNames.join(isFa ? "، " : ", ")}
+                </span>
+              )}
+              <span>{article.readingLabel}</span>
+              {article.publishedAt && (
+                <span>
+                  {article.publishedLabel}: <span class="date-ltr">{article.publishedAt}</span>
+                </span>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="knowledge-no-match" data-article-empty hidden>
+      <p>{isFa ? "مقاله‌ای با فیلترهای انتخابی پیدا نشد." : "No article matches the selected filters."}</p>
+    </div>
+
+    <script
+      is:inline
+      type="application/json"
+      data-article-data
+      set:html={serializeJsonForScript({ locale, articles })}
+    ></script>
+  </div>
+)}
+
+<script>
+  import "../scripts/knowledge-client";
+</script>

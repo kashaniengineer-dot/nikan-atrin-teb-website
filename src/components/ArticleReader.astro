@@ -1,0 +1,271 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import { publicAssets } from "../lib/publication";
+import {
+  buildToc,
+  estimateReadingMinutes,
+  readingTimeLabel,
+  type KnowledgeLocale,
+  type PersonProfile,
+} from "../lib/knowledge";
+import TableOfContents from "./TableOfContents.astro";
+import ReferenceList from "./ReferenceList.astro";
+
+interface Props {
+  locale: KnowledgeLocale;
+  entry: CollectionEntry<"articles">;
+  authorProfiles: PersonProfile[];
+  reviewerProfiles: PersonProfile[];
+  relatedArticles: { title: string; url: string }[];
+  relatedStandards: { code: string; title: string; url: string }[];
+  relatedGlossary: { term: string; url: string }[];
+  relatedProducts: { title: string; url: string }[];
+  citation: string;
+  siteName: string;
+}
+
+const {
+  locale,
+  entry,
+  authorProfiles,
+  reviewerProfiles,
+  relatedArticles,
+  relatedStandards,
+  relatedGlossary,
+  relatedProducts,
+  citation,
+  siteName,
+} = Astro.props;
+const isFa = locale === "fa";
+void siteName;
+
+const { Content, headings } = await render(entry);
+const toc = buildToc(headings);
+const data = entry.data as any;
+const references = Array.isArray(data.references) ? data.references : [];
+const figures = publicAssets<{
+  url?: string;
+  alt?: string;
+  caption?: string;
+  provenance?: string;
+}>(data.figures).filter((figure) => typeof figure.url === "string");
+const readingMinutes = estimateReadingMinutes(
+  typeof (entry as { body?: string }).body === "string" ? (entry as { body?: string }).body ?? "" : "",
+  locale,
+);
+---
+
+<article class="article-reader" data-article-reader data-article-locale={locale}>
+  <header class="article-header">
+    {data.topicClusters?.length > 0 && (
+      <div class="article-kicker">
+        {(data.topicClusters as string[]).map((topic) => (
+          <span>{topic}</span>
+        ))}
+      </div>
+    )}
+    <h1>{data.title}</h1>
+    <p class="article-deck">{data.description}</p>
+
+    <dl class="article-byline">
+      {authorProfiles.length > 0 && (
+        <div>
+          <dt>{isFa ? "نویسنده" : "Author"}</dt>
+          <dd>
+            {authorProfiles.map((person) => (
+              <span class="person-line">
+                <span class="person-name">{person.name}</span>
+                {person.credentials && <span class="person-detail">{person.credentials}</span>}
+                {person.affiliation && <span class="person-detail">{person.affiliation}</span>}
+                {person.orcid && (
+                  <a class="person-orcid mono" href={`https://orcid.org/${person.orcid}`} target="_blank" rel="noopener noreferrer">
+                    ORCID {person.orcid}
+                  </a>
+                )}
+              </span>
+            ))}
+          </dd>
+        </div>
+      )}
+      {reviewerProfiles.length > 0 && (
+        <div>
+          <dt>{isFa ? "بازنگری علمی" : "Scientific review"}</dt>
+          <dd>
+            {reviewerProfiles.map((person) => (
+              <span class="person-line">
+                <span class="person-name">{person.name}</span>
+                {person.credentials && <span class="person-detail">{person.credentials}</span>}
+                {person.affiliation && <span class="person-detail">{person.affiliation}</span>}
+              </span>
+            ))}
+          </dd>
+        </div>
+      )}
+      <div>
+        <dt>{isFa ? "انتشار" : "Published"}</dt>
+        <dd>{data.publishedAt ? <span class="date-ltr">{data.publishedAt}</span> : isFa ? "ثبت نشده" : "Not recorded"}</dd>
+      </div>
+      {data.updatedAt && (
+        <div>
+          <dt>{isFa ? "آخرین بازنگری محتوا" : "Revised"}</dt>
+          <dd><span class="date-ltr">{data.updatedAt}</span></dd>
+        </div>
+      )}
+      <div>
+        <dt>{isFa ? "زمان مطالعه" : "Reading time"}</dt>
+        <dd>{readingTimeLabel(readingMinutes, locale)}</dd>
+      </div>
+    </dl>
+  </header>
+
+  <div class="article-layout">
+    <aside class="article-aside" aria-label={isFa ? "ابزارهای مقاله" : "Article tools"}>
+      <TableOfContents items={toc} locale={locale} />
+
+      <div class="article-tools">
+        <h2 class="article-aside-title">{isFa ? "ارجاع به این مقاله" : "Cite this article"}</h2>
+        <p class="citation-text" data-citation-text>{citation}</p>
+        <button class="btn btn--small btn--secondary" type="button" data-citation-copy>
+          {isFa ? "کپی ارجاع" : "Copy citation"}
+        </button>
+        <span class="citation-status" role="status" aria-live="polite" data-citation-status></span>
+      </div>
+
+      <dl class="article-review-facts">
+        {data.lastReviewedAt && (
+          <div>
+            <dt>{isFa ? "آخرین بازنگری علمی" : "Last scientific review"}</dt>
+            <dd><span class="date-ltr">{data.lastReviewedAt}</span></dd>
+          </div>
+        )}
+        {data.nextReviewAt && (
+          <div>
+            <dt>{isFa ? "بازنگری بعدی" : "Next review"}</dt>
+            <dd><span class="date-ltr">{data.nextReviewAt}</span></dd>
+          </div>
+        )}
+        {data.editorialApproval?.approvedBy && (
+          <div>
+            <dt>{isFa ? "تأیید تحریریه" : "Editorial approval"}</dt>
+            <dd>
+              {data.editorialApproval.approvedBy}
+              {data.editorialApproval.approvedAt ? <> · <span class="date-ltr">{data.editorialApproval.approvedAt}</span></> : ""}
+            </dd>
+          </div>
+        )}
+        {data.conflictsOfInterest && (
+          <div>
+            <dt>{isFa ? "افشای تضاد منافع" : "Conflict-of-interest disclosure"}</dt>
+            <dd>{data.conflictsOfInterest}</dd>
+          </div>
+        )}
+      </dl>
+    </aside>
+
+    <div class="article-main">
+      {data.safetyNotice && (
+        <div class="notice article-notice">
+          <strong>{isFa ? "هشدار ایمنی:" : "Safety notice:"}</strong> {data.safetyNotice}
+        </div>
+      )}
+
+      <div class="article-body">
+        <Content />
+      </div>
+
+      {figures.length > 0 && (
+        <div class="article-figures">
+          {figures.map((figure, index) => (
+            <figure class="article-figure">
+              <img src={figure.url} alt={figure.alt ?? ""} loading={index === 0 ? "eager" : "lazy"} />
+              {(figure.caption || figure.alt) && (
+                <figcaption>
+                  {figure.caption ?? figure.alt}
+                  {figure.provenance && <span class="figure-provenance">{figure.provenance}</span>}
+                </figcaption>
+              )}
+            </figure>
+          ))}
+        </div>
+      )}
+
+      {data.educationalLimitations && (
+        <div class="notice article-limitations">
+          <strong>{isFa ? "محدودیت آموزشی:" : "Educational limitations:"}</strong>{" "}
+          {data.educationalLimitations}
+        </div>
+      )}
+
+      <ReferenceList references={references} locale={locale} />
+
+      {(relatedStandards.length > 0 || relatedArticles.length > 0 || relatedGlossary.length > 0 || relatedProducts.length > 0) && (
+        <section class="related-section" aria-labelledby="related-heading">
+          <h2 id="related-heading">{isFa ? "منابع مرتبط" : "Related resources"}</h2>
+          <div class="related-groups">
+            {relatedStandards.length > 0 && (
+              <div class="related-group">
+                <h3>{isFa ? "استانداردهای مرتبط" : "Related standards"}</h3>
+                <ul class="related-list">
+                  {relatedStandards.map((standard) => (
+                    <li>
+                      <a href={standard.url}>
+                        <span class="mono">{standard.code}</span>
+                        <span>{standard.title}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {relatedArticles.length > 0 && (
+              <div class="related-group">
+                <h3>{isFa ? "مقالات مرتبط" : "Related articles"}</h3>
+                <ul class="related-list">
+                  {relatedArticles.map((article) => (
+                    <li>
+                      <a href={article.url}>{article.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {relatedGlossary.length > 0 && (
+              <div class="related-group">
+                <h3>{isFa ? "اصطلاحات مرتبط" : "Related glossary terms"}</h3>
+                <ul class="related-list">
+                  {relatedGlossary.map((term) => (
+                    <li>
+                      <a href={term.url}>{term.term}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {relatedProducts.length > 0 && (
+              <div class="related-group">
+                <h3>{isFa ? "محصولات مرتبط" : "Related products"}</h3>
+                <ul class="related-list">
+                  {relatedProducts.map((product) => (
+                    <li>
+                      <a href={product.url}>{product.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      <p class="article-print-note">
+        {isFa
+          ? "این مقاله برای مطالعه آموزشی تدوین شده است و جایگزین دستورالعمل سازنده یا مشاوره بالینی نیست."
+          : "This article is educational and does not replace manufacturer instructions or clinical advice."}
+      </p>
+    </div>
+  </div>
+</article>
+
+<script>
+  import "../scripts/knowledge-client";
+</script>

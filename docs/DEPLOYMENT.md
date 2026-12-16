@@ -34,6 +34,7 @@ CI uses the designated test domain `https://ci-test.invalid` for production-mode
 - Production: indexable pages emit absolute self-referencing canonicals, reciprocal absolute hreflang, a page-local `x-default`, sitemap and allow-all robots. Noindex pages emit no hreflang and are excluded from the sitemap.
 - Media: source files live in `media/` (not `public/`). A build-time manifest lists only approved referenced assets; the post-build hook copies them to `dist/media` and deletes the manifest. Unreferenced or unapproved files never enter `dist`.
 - CMS: `/admin/index.html`, `/admin/config.yml` and the pinned self-hosted bundle under `/admin/vendor/` are copied from `public/admin` and are `noindex`. They contain no secrets, but production authentication is not finalized yet (see `docs/CMS_EVALUATION.md`).
+- Knowledge Center: static pages with client-side search/filter/alphabet/citation-copy enhancement on public build-time data; no server search, external API or form submission. Approved article figures are copied via the media manifest.
 - Catalogue: static client-side search/filter/compare/basket only. Quotation basket data stays in the visitor's browser localStorage and is not submitted to any server; there is no pricing, order or payment endpoint.
 
 ## Hosting notes

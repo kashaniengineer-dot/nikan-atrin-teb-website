@@ -280,6 +280,194 @@ describe("temporary publication fixtures (integration build)", () => {
     expect(verifiedEn).toContain("2030-12-31");
   });
 
+  it("renders bilingual Knowledge Center hubs and topic cluster pages with reciprocal hreflang", () => {
+    for (const page of [output("knowledge/index.html"), output("en/knowledge/index.html")]) {
+      expect(page).toContain("knowledge-masthead");
+      expect(page).toContain("knowledge-nav");
+    }
+    for (const href of ["/articles", "/standards", "/glossary", "/tools"]) {
+      expect(output("knowledge/index.html")).toContain(`href="${href}"`);
+      expect(output("en/knowledge/index.html")).toContain(`href="/en${href}"`);
+    }
+    expect(output("knowledge/index.html")).toContain("مقاله آزمایشی چرخه استریلیزاسیون");
+    expect(output("en/knowledge/index.html")).toContain("Fixture sterilization workflow article");
+
+    const faTopic = output("knowledge/topics/sterilization/index.html");
+    const enTopic = output("en/knowledge/topics/sterilization/index.html");
+    expect(faTopic).toContain("مقاله آزمایشی چرخه استریلیزاسیون");
+    expect(faTopic).toContain("FIXTURE-STD-1");
+    expect(faTopic).toContain('hreflang="en"');
+    expect(faTopic).toContain("/en/knowledge/topics/sterilization");
+    expect(enTopic).toContain('hreflang="fa"');
+    expect(enTopic).toContain("/knowledge/topics/sterilization");
+    expect(enTopic).toContain("Fixture sterilization workflow article");
+
+    const infectionTopic = output("knowledge/topics/infection-prevention/index.html");
+    expect(infectionTopic).toContain("مقاله آزمایشی پیشگیری از عفونت");
+    expect(infectionTopic).toContain("FIXTURE-STD-3");
+    expect(infectionTopic).not.toContain('/en/knowledge/topics/infection-prevention');
+    expect(exists("en/knowledge/topics/infection-prevention/index.html")).toBe(false);
+  });
+
+  it("renders the bilingual article directory with search and topic controls only for public entries", () => {
+    const fa = output("articles/index.html");
+    const en = output("en/articles/index.html");
+    for (const page of [fa, en]) {
+      expect(page).toContain("data-article-directory");
+      expect(page).toContain("data-article-search");
+      expect(page).toContain("data-article-row");
+      expect(page).not.toContain("fixture-private-draft");
+      expect(page).not.toContain("fixture-unapproved-translation-en");
+      expect(page).not.toContain("fixture-missing-reviewer");
+      expect(page).not.toContain("fixture-invalid-reference");
+    }
+    expect(fa).toContain("data-article-topic");
+    expect(fa).toContain("مقاله آزمایشی اصلی تأییدشده");
+    expect(fa).toContain("مقاله آزمایشی چرخه استریلیزاسیون");
+    expect(fa).toContain("مقاله آزمایشی پیشگیری از عفونت");
+    expect(fa).toContain("دقیقه مطالعه");
+    expect(fa).not.toContain("PRIVATE_DRAFT_MARKER");
+    expect(en).toContain("Approved fixture translation");
+    expect(en).toContain("Fixture sterilization workflow article");
+    expect(en).not.toContain("Unapproved fixture translation");
+  });
+
+  it("renders the scientific article reading experience with TOC, citation, figures and metadata", () => {
+    const fa = output("articles/fixture-approved-original-fa/index.html");
+    const en = output("en/articles/fixture-approved-translation-en/index.html");
+    for (const page of [fa, en]) {
+      expect(page).toContain("data-article-reader");
+      expect(page).toContain("data-article-toc");
+      expect(page).toContain("data-toc-link=\"");
+      expect(page).toContain("data-citation-text");
+      expect(page).toContain("data-citation-copy");
+      expect(page).toContain("data-citation-status");
+      expect(page).toContain("article-figure");
+      expect(page).toContain("article-print-note");
+    }
+    expect(fa).toContain("در این مقاله");
+    expect(fa).toContain("Fixture Author");
+    expect(fa).toContain("Fixture Reviewer");
+    expect(fa).toContain("دقیقه مطالعه");
+    expect(fa).toContain("کپی ارجاع");
+    expect(fa).toContain("مقدمه آزمایشی");
+    expect(fa).toContain("زیربخش آزمایشی");
+    expect(fa).toContain("هشدار ایمنی:");
+    expect(fa).toContain("محدودیت آموزشی:");
+    expect(fa).toContain("افشای تضاد منافع");
+    expect(fa).toContain("Fixture official reference");
+    expect(fa).toContain("/media/fixture-approved-image-3.svg");
+    expect(fa).toContain("شکل آزمایشی برای آزمون چیدمان علمی.");
+    expect(fa).toContain("<table>");
+    expect(fa).not.toContain("__fixtureXss");
+    expect(en).toContain("On this page");
+    expect(en).toContain("Fixture introduction");
+    expect(en).toContain("Copy citation");
+    expect(en).toContain("Fixture safety notice.");
+    expect(en).toContain("Fixture educational limitation.");
+    expect(en).toContain("Conflict-of-interest disclosure");
+    expect(en).toContain("/media/fixture-approved-image-2.svg");
+    expect(en).toContain("hreflang=\"fa\"");
+    expect(fa).toContain("/en/articles/fixture-approved-translation-en");
+  });
+
+  it("renders bilingual standards library pages with search, filters and legal disclaimer", () => {
+    const fa = output("standards/index.html");
+    const en = output("en/standards/index.html");
+    for (const page of [fa, en]) {
+      expect(page).toContain("data-standards-browser");
+      expect(page).toContain("data-standards-search");
+      expect(page).toContain("data-standards-organization");
+      expect(page).toContain("data-standards-topic");
+      expect(page).toContain("data-standards-status");
+      expect(page).toContain("data-standard-row");
+      expect(page).toContain("FIXTURE-STD-1");
+      expect(page).toContain("FIXTURE-STD-2");
+      expect(page).not.toContain("FIXTURE-STD-HIDDEN");
+      expect(page).toContain("Fixture Standards Body");
+    }
+    expect(fa).toContain("FIXTURE-STD-3");
+    expect(fa).toContain("Fixture Second Body");
+    expect(fa).toContain("الزام قانونی آن در همه کشورها نیست");
+    expect(fa).toContain("منتشرکننده");
+    expect(fa).toContain("اصلاح‌شده");
+    expect(fa).toContain("جایگزین‌شده");
+    expect(en).toContain("legal requirement in");
+    expect(en).toContain("every country");
+    expect(en).toContain("Amended");
+  });
+
+  it("renders standard details with edition, amendments, status history, source and verification dates", () => {
+    const faAmended = output("standards/fixture-standard-amended-fa/index.html");
+    const enAmended = output("en/standards/fixture-standard-amended-en/index.html");
+    const faSuperseded = output("standards/fixture-standard-superseded-fa/index.html");
+    for (const page of [faAmended, enAmended]) {
+      expect(page).toContain("FIXTURE-STD-2");
+      expect(page).toContain('href="https://example.org/standards/fixture-2"');
+      expect(page).toContain("2022");
+      expect(page).toContain("A1");
+      expect(page).toContain("2024-06-01");
+      expect(page).toContain("2026-11-01");
+      expect(page).toContain("Fixture official reference");
+    }
+    expect(faAmended).toContain("اصلاح‌شده");
+    expect(faAmended).toContain("تاریخچه اصلاحیه‌ها");
+    expect(faAmended).toContain("تاریخچه وضعیت انتشار");
+    expect(faAmended).toContain("الزام قانونی آن در همه کشورها نیست");
+    expect(faAmended).toContain("منابع علمی مرتبط");
+    expect(faAmended).toContain("/articles/fixture-sterilization-workflow-fa");
+    expect(faAmended).toContain("/glossary/fixture-glossary-fa");
+    expect(enAmended).toContain("Amendment history");
+    expect(enAmended).toContain("Publication status history");
+    expect(enAmended).toContain("Amended");
+    expect(enAmended).toContain("does not mean the standard is a legal requirement in every country");
+    expect(faSuperseded).toContain("جایگزین‌شده");
+    expect(faSuperseded).toContain("Fixture Second Body");
+  });
+
+  it("renders bilingual glossary pages with alphabetical navigation, normalized search and linked related terms", () => {
+    const fa = output("glossary/index.html");
+    const en = output("en/glossary/index.html");
+    for (const page of [fa, en]) {
+      expect(page).toContain("data-glossary-browser");
+      expect(page).toContain("data-glossary-search");
+      expect(page).toContain("data-glossary-letter");
+      expect(page).toContain("data-glossary-row");
+      expect(page).not.toContain("fixture-unapproved-translation");
+    }
+    expect(fa).toContain('data-glossary-letter="ا"');
+    expect(fa).toContain('data-glossary-letter="پ"');
+    expect(fa).toContain('data-glossary-letter="و"');
+    expect(fa).toContain("اتوکلاو آزمایشی");
+    expect(fa).toContain("پایش آزمایشی");
+    expect(fa).toContain("واژه آزمایشی");
+    expect(en).toContain('data-glossary-letter="A"');
+    expect(en).toContain('data-glossary-letter="F"');
+    expect(en).toContain("Autoclave fixture term");
+    expect(en).toContain("Fixture term");
+
+    const detailFa = output("glossary/fixture-glossary-autoclave-fa/index.html");
+    const detailEn = output("en/glossary/fixture-glossary-en/index.html");
+    expect(detailFa).toContain("اتوکلاو آزمایشی");
+    expect(detailFa).toContain("/glossary/fixture-glossary-fa");
+    expect(detailFa).toContain("Fixture Author");
+    expect(detailFa).toContain("Fixture Reviewer");
+    expect(detailFa).toContain("Fixture official reference");
+    expect(detailFa).toContain("/articles/fixture-approved-original-fa");
+    expect(detailFa).toContain("/standards/fixture-standard-fa");
+    expect(detailEn).toContain("Fixture term");
+    expect(detailEn).toContain("Fixture official reference");
+  });
+
+  it("renders bilingual scientific tools directories without unapproved entries", () => {
+    const fa = output("tools/index.html");
+    const en = output("en/tools/index.html");
+    expect(fa).toContain("ابزار آزمایشی");
+    expect(fa).not.toContain("ابزار آزمایشی تأییدنشده");
+    expect(en).toContain("Fixture scientific tool");
+    expect(en).toContain("verified references");
+  });
+
   it("renders category pages with localized names, relevant products and catalogue controls", () => {
     const fa = output("categories/fixture-category-monitoring-fa/index.html");
     const en = output("en/categories/fixture-category-monitoring-en/index.html");

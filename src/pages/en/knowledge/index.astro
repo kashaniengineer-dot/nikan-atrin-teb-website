@@ -2,62 +2,217 @@
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import { breadcrumbList } from "../../../lib/structured-data";
-import { entrySlug, getPublicCollection } from "../../../lib/public-content";
+import {
+  getArticleSummaries,
+  getGlossaryEntries,
+  getStandardSummaries,
+  getToolSummaries,
+  getTopicClusters,
+} from "../../../lib/knowledge-content";
 
 const locale = "en" as const;
-const articles = await getPublicCollection("articles", locale);
+const [articles, standards, glossary, tools, clusters] = await Promise.all([
+  getArticleSummaries(locale),
+  getStandardSummaries(locale),
+  getGlossaryEntries(locale),
+  getToolSummaries(locale),
+  getTopicClusters(locale),
+]);
+const latestArticles = articles.slice(0, 4);
+const highlightedStandards = standards.slice(0, 4);
 
 const title = "Knowledge Center";
-const description = "Nikan Knowledge Center: scientific articles, standards, tools and technical glossary.";
+const description = "Nikan scientific Knowledge Center: reviewed articles, international standards library, technical glossary and scientific tools.";
 const crumbs = [{ label: "Home", href: "/en/" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/knowledge" })));
 ---
+
 <BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
-  <section class="section">
+  <section class="knowledge-masthead">
     <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
-      <div class="section-header">
-        <span class="section-eyebrow">Knowledge</span>
-        <h1>{title}</h1>
-        <p class="section-lead">{description}</p>
+      <div class="knowledge-masthead-grid">
+        <div>
+          <span class="section-eyebrow">NIKAN Scientific Publications</span>
+          <h1>Scientific Knowledge Center</h1>
+          <p class="knowledge-deck">
+            Independent, evidence-based articles, a reference library of international standards, a technical
+            glossary and educational tools for sterilization, infection prevention and medical equipment professionals.
+          </p>
+        </div>
+        <dl class="knowledge-stats">
+          <div><dt>Articles</dt><dd>{articles.length}</dd></div>
+          <div><dt>Standards</dt><dd>{standards.length}</dd></div>
+          <div><dt>Terms</dt><dd>{glossary.length}</dd></div>
+          <div><dt>Tools</dt><dd>{tools.length}</dd></div>
+        </dl>
       </div>
+      <nav class="knowledge-nav" aria-label="Knowledge Center sections">
+        <a href="/en/articles">Scientific articles</a>
+        <a href="/en/standards">Standards library</a>
+        <a href="/en/glossary">Technical glossary</a>
+        <a href="/en/tools">Scientific tools</a>
+      </nav>
+    </div>
+  </section>
 
-      <div class="grid grid-4">
-        <a class="card card--flat" href="/en/articles">
-          <h3>Scientific articles</h3>
-          <p>Independent, evidence-based articles.</p>
-          <span class="card-link">View</span>
-        </a>
-        <a class="card card--flat" href="/en/standards">
-          <h3>Standards library</h3>
-          <p>ISO, EN and AAMI standards.</p>
-          <span class="card-link">View</span>
-        </a>
-        <a class="card card--flat" href="/en/tools">
-          <h3>Scientific tools</h3>
-          <p>Educational and computational tools.</p>
-          <span class="card-link">View</span>
-        </a>
-        <a class="card card--flat" href="/en/glossary">
-          <h3>Technical glossary</h3>
-          <p>Definitions of technical terms.</p>
-          <span class="card-link">View</span>
-        </a>
+  <section class="section knowledge-section" aria-labelledby="latest-articles-heading">
+    <div class="container">
+      <div class="section-subhead">
+        <div>
+          <span class="section-eyebrow">Articles</span>
+          <h2 id="latest-articles-heading">Latest articles</h2>
+        </div>
+        <a class="text-link" href="/en/articles">All articles</a>
       </div>
+      {latestArticles.length > 0 ? (
+        <div class="editorial-list">
+          {latestArticles.map((article, index) => (
+            <article class="editorial-row">
+              <span class="editorial-num mono">{String(index + 1).padStart(2, "0")}</span>
+              <div class="editorial-body">
+                {article.topics.length > 0 && (
+                  <div class="article-kicker">
+                    {article.topics.map((topic) => (
+                      <a href={`/en/knowledge/topics/${topic.slug}`}>{topic.label}</a>
+                    ))}
+                  </div>
+                )}
+                <h3 class="editorial-title"><a href={article.url}>{article.title}</a></h3>
+                <p class="editorial-desc">{article.description}</p>
+                <div class="editorial-meta">
+                  {article.authorNames.length > 0 && <span>By {article.authorNames.join(", ")}</span>}
+                  <span>{article.readingLabel}</span>
+                  {article.publishedAt && <span>Published: <span class="date-ltr">{article.publishedAt}</span></span>}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p class="knowledge-empty-note">
+          Scientific articles appear here after independent scientific review, translation approval where required,
+          and explicit publication approval. No approved article is available for publication yet.
+        </p>
+      )}
+    </div>
+  </section>
 
-      {articles.length > 0 && (
-        <div style="margin-top:var(--space-12);">
-          <h2>Latest articles</h2>
-          <div class="grid grid-3">
-            {articles.map((a) => (
-              <a class="card" href={`/en/articles/${entrySlug(a)}`}>
-                <h3>{a.data.title}</h3>
-                <p>{a.data.description}</p>
-              </a>
-            ))}
+  {clusters.length > 0 && (
+    <section class="section section--surface knowledge-section" aria-labelledby="topics-heading">
+      <div class="container">
+        <div class="section-subhead">
+          <div>
+            <span class="section-eyebrow">Topic clusters</span>
+            <h2 id="topics-heading">Scientific topics</h2>
           </div>
         </div>
+        <ul class="topic-index">
+          {clusters.map((cluster) => (
+            <li>
+              <a href={`/en/knowledge/topics/${cluster.slug}`}>
+                <span class="topic-name">{cluster.label}</span>
+                <span class="topic-count">
+                  {cluster.articleCount} articles · {cluster.standardCount} standards · {cluster.total} resources
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section knowledge-section" aria-labelledby="standards-preview-heading">
+    <div class="container">
+      <div class="section-subhead">
+        <div>
+          <span class="section-eyebrow">Standards</span>
+          <h2 id="standards-preview-heading">International standards library</h2>
+        </div>
+        <a class="text-link" href="/en/standards">Browse the library</a>
+      </div>
+      {highlightedStandards.length > 0 ? (
+        <ul class="standard-preview-list">
+          {highlightedStandards.map((standard) => (
+            <li>
+              <a href={standard.url}>
+                <span class="mono standard-preview-code">{standard.code}</span>
+                <span class="standard-preview-title">{standard.title}</span>
+                <span class="standard-preview-meta">{standard.organization}{standard.edition ? ` · ${standard.edition}` : ""}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="knowledge-empty-note">
+          Standards appear here after editorial approval and official source recording.
+          Full text of copyrighted standards is not reproduced.
+        </p>
       )}
+    </div>
+  </section>
+
+  <section class="section section--surface knowledge-section" aria-labelledby="glossary-tools-heading">
+    <div class="container">
+      <div class="knowledge-columns">
+        <div>
+          <div class="section-subhead">
+            <div>
+              <span class="section-eyebrow">Glossary</span>
+              <h2 id="glossary-tools-heading">Technical glossary</h2>
+            </div>
+            <a class="text-link" href="/en/glossary">All terms</a>
+          </div>
+          {glossary.length > 0 ? (
+            <ul class="compact-term-list">
+              {glossary.slice(0, 6).map((term) => (
+                <li>
+                  <a href={term.url}><span class="term-letter">{term.letter}</span>{term.term}</a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="knowledge-empty-note">Approved terms with technical definitions and references are listed here.</p>
+          )}
+        </div>
+        <div>
+          <div class="section-subhead">
+            <div>
+              <span class="section-eyebrow">Tools</span>
+              <h2>Scientific tools</h2>
+            </div>
+            <a class="text-link" href="/en/tools">All tools</a>
+          </div>
+          {tools.length > 0 ? (
+            <ul class="compact-term-list">
+              {tools.slice(0, 6).map((tool) => (
+                <li>
+                  <a href="/en/tools">{tool.title}</a>
+                  <span class="compact-term-meta">{tool.description}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="knowledge-empty-note">Educational and computational tools are listed here after scientific approval.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section knowledge-section">
+    <div class="container">
+      <div class="editorial-statement">
+        <span class="section-eyebrow">Publication principles</span>
+        <h2>Scientific independence and transparency</h2>
+        <p>
+          Every scientific article and entry is published only after independent scientific review, verified references,
+          conflict-of-interest disclosure and explicit publication approval. The Knowledge Center is separate from the
+          commercial catalogue and covers educational topics even without a related product. Content is educational and
+          does not replace manufacturer instructions, official standards or clinical advice.
+        </p>
+      </div>
     </div>
   </section>
 </BaseLayout>

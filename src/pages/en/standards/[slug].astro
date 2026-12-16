@@ -1,8 +1,15 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import ReferenceList from "../../../components/ReferenceList.astro";
 import { entrySlug, filterRelated, getCollectionContext, getPublicCollection } from "../../../lib/public-content";
 import { breadcrumbList } from "../../../lib/structured-data";
+import {
+  deriveStandardStatus,
+  extractTopics,
+  normalizeReferenceList,
+  standardStatusLabel,
+} from "../../../lib/knowledge";
 
 export async function getStaticPaths() {
   const { publicEntries } = await getCollectionContext("standards", "en");
@@ -17,13 +24,33 @@ const locale = "en" as const;
 const ctx = await getCollectionContext("standards", locale);
 const counterpart = ctx.counterpart(entry, "fa");
 const entryUrl = `/en/standards/${entrySlug(entry)}`;
-const otherLocaleUrl = counterpart ? `/standards/${entrySlug(counterpart)}` : "/";
-const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "en" as const, href: entryUrl }];
-if (counterpart) alternates.push({ locale: "fa" as const, href: `/standards/${entrySlug(counterpart)}` });
-const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles);
-const relatedProducts = filterRelated(await getPublicCollection("products", locale), entry.data.relatedProducts);
-const relatedGlossary = filterRelated(await getPublicCollection("glossary", locale), entry.data.relatedGlossary);
+const otherLocaleUrl = counterpart ? `/standards/${entrySlug(counterpart)}` : "/knowledge";
+const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale, href: entryUrl }];
+if (counterpart) alternates.push({ locale: "fa", href: `/standards/${entrySlug(counterpart)}` });
+
+const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles).map(
+  (item) => ({ title: item.data.title, url: `/en/articles/${entrySlug(item)}` }),
+);
+const relatedGlossary = filterRelated(await getPublicCollection("glossary", locale), entry.data.relatedGlossary).map(
+  (item) => ({ term: item.data.term, url: `/en/glossary/${entrySlug(item)}` }),
+);
+const relatedProducts = filterRelated(await getPublicCollection("products", locale), entry.data.relatedProducts).map(
+  (item) => ({ title: item.data.title, url: `/en/products/${entrySlug(item)}` }),
+);
+
 const officialUrl = entry.data.officialUrl ?? entry.data.url;
+const status = deriveStandardStatus(entry.data.statusHistory);
+const statusLabel = standardStatusLabel(status, locale);
+const references = normalizeReferenceList(entry.data.references);
+const verificationDates = [
+  ...new Set(
+    references
+      .map((reference) => reference.verifiedAt)
+      .filter((value): value is string => typeof value === "string" && value.length > 0),
+  ),
+].sort();
+const topics = extractTopics(entry.data.topicClusters);
+
 const title = `${entry.data.code} — ${entry.data.title}`;
 const description = entry.data.summary ?? entry.data.title;
 const crumbs = [
@@ -34,84 +61,198 @@ const crumbs = [
 ];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? entryUrl })));
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} canonicalPath={entryUrl} alternates={alternates} languageSwitchHref={otherLocaleUrl}>
-  <section class="section">
-    <div class="container container--narrow">
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  canonicalPath={entryUrl}
+  alternates={alternates}
+  languageSwitchHref={otherLocaleUrl}
+>
+  <section class="section article-page">
+    <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
-      <h1>{entry.data.code}</h1>
-      <p class="section-lead">{entry.data.title}</p>
-
-      <div class="card" style="margin-top:var(--space-8);">
-        <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
-          <li>Organization: {entry.data.organization}</li>
-          {entry.data.edition && <li>Edition: {entry.data.edition}</li>}
-          {officialUrl && <li>Official source: <a href={officialUrl} rel="noopener noreferrer">{officialUrl}</a></li>}
-          {entry.data.lastReviewedAt && <li>Last reviewed: {entry.data.lastReviewedAt}</li>}
-          {entry.data.nextReviewAt && <li>Next review: {entry.data.nextReviewAt}</li>}
-          {entry.data.conflictsOfInterest && <li>Conflicts of interest: {entry.data.conflictsOfInterest}</li>}
-        </ul>
-        {entry.data.summary && <p style="margin-top:var(--space-4);">{entry.data.summary}</p>}
-      </div>
-
-      {entry.data.amendments.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>Amendments</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {entry.data.amendments.map((a) => (
-              <li>{a.id}: {a.title}{a.date ? ` (${a.date})` : ""}{a.url ? <> — <a href={a.url} rel="noopener noreferrer">Source</a></> : null}</li>
+      <article class="standard-detail">
+        <header class="standard-header">
+          <div class="article-kicker">
+            <span>{entry.data.organization}</span>
+            {topics.map((topic) => (
+              <a href={`/en/knowledge/topics/${topic.slug}`}>{topic.label}</a>
             ))}
-          </ul>
-        </div>
-      )}
+          </div>
+          <h1 class="mono">{entry.data.code}</h1>
+          <p class="article-deck">{entry.data.title}</p>
+          <dl class="article-byline">
+            <div>
+              <dt>Publication status</dt>
+              <dd><span class="status-chip" data-state={status}>{statusLabel}</span></dd>
+            </div>
+            <div>
+              <dt>Organization</dt>
+              <dd>{entry.data.organization}</dd>
+            </div>
+            {entry.data.edition && (
+              <div>
+                <dt>Edition</dt>
+                <dd>{entry.data.edition}</dd>
+              </div>
+            )}
+            {entry.data.lastReviewedAt && (
+              <div>
+                <dt>Last editorial review</dt>
+                <dd><span class="date-ltr">{entry.data.lastReviewedAt}</span></dd>
+              </div>
+            )}
+            {entry.data.nextReviewAt && (
+              <div>
+                <dt>Next review</dt>
+                <dd><span class="date-ltr">{entry.data.nextReviewAt}</span></dd>
+              </div>
+            )}
+          </dl>
+        </header>
 
-      {entry.data.statusHistory.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>Status history</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {entry.data.statusHistory.map((h) => (
-              <li>{h.date}: {h.status}{h.note ? ` — ${h.note}` : ""}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+        <div class="standard-layout">
+          <div class="standard-main">
+            {entry.data.summary && (
+              <section aria-labelledby="summary-heading">
+                <h2 id="summary-heading">Summary</h2>
+                <p class="standard-summary">{entry.data.summary}</p>
+              </section>
+            )}
 
-      {entry.data.references.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>References</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {entry.data.references.map((r: any) => (
-              <li><a href={r.url} rel="noopener noreferrer">{r.title}</a> ({r.type})</li>
-            ))}
-          </ul>
-        </div>
-      )}
+            <section aria-labelledby="official-heading">
+              <h2 id="official-heading">Official source</h2>
+              {officialUrl ? (
+                <p class="official-source">
+                  <a href={officialUrl} target="_blank" rel="noopener noreferrer">{officialUrl}</a>
+                </p>
+              ) : (
+                <p class="muted-note">No official source link is recorded.</p>
+              )}
+              <p class="editorial-fineprint">
+                This page provides a summary and bibliographic information and does not reproduce the full standard text.
+                Presence in this library does not mean the standard is a legal requirement in every country.
+              </p>
+            </section>
 
-      {relatedArticles.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>Related articles</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedArticles.map((a) => <li><a href={`/en/articles/${entrySlug(a)}`}>{a.data.title}</a></li>)}
-          </ul>
-        </div>
-      )}
+            {entry.data.amendments.length > 0 && (
+              <section aria-labelledby="amendments-heading">
+                <h2 id="amendments-heading">Amendment history</h2>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Source</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {entry.data.amendments.map((amendment) => (
+                        <tr>
+                          <td class="mono">{amendment.id}</td>
+                          <td>{amendment.title}</td>
+                          <td>{amendment.date ?? "—"}</td>
+                          <td>
+                            {amendment.url ? (
+                              <a href={amendment.url} target="_blank" rel="noopener noreferrer">Official source</a>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
 
-      {relatedProducts.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>Related products</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedProducts.map((p) => <li><a href={`/en/products/${entrySlug(p)}`}>{p.data.title}</a></li>)}
-          </ul>
-        </div>
-      )}
+            {entry.data.statusHistory.length > 0 && (
+              <section aria-labelledby="status-heading">
+                <h2 id="status-heading">Publication status history</h2>
+                <ol class="status-timeline">
+                  {[...entry.data.statusHistory]
+                    .sort((a, b) => Date.parse(b.date ?? "") - Date.parse(a.date ?? ""))
+                    .map((event) => (
+                      <li>
+                        <span class="status-chip" data-state={event.status}>
+                          {standardStatusLabel(event.status as any, locale)}
+                        </span>
+                        <span class="mono timeline-date date-ltr">{event.date ?? "—"}</span>
+                        {event.note && <span class="timeline-note">{event.note}</span>}
+                      </li>
+                    ))}
+                </ol>
+              </section>
+            )}
 
-      {relatedGlossary.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>Related glossary terms</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedGlossary.map((g) => <li><a href={`/en/glossary/${entrySlug(g)}`}>{g.data.term}</a></li>)}
-          </ul>
+            <ReferenceList references={references} locale={locale} />
+          </div>
+
+          <aside class="standard-aside">
+            <div class="article-tools">
+              <h2 class="article-aside-title">Verification and review</h2>
+              <dl class="article-review-facts">
+                <div>
+                  <dt>Reference verification dates</dt>
+                  <dd>
+                    {verificationDates.length > 0 ? <span class="date-ltr">{verificationDates.join(", ")}</span> : "Not recorded"}
+                  </dd>
+                </div>
+                {entry.data.lastReviewedAt && (
+                  <div>
+                    <dt>Last scientific review</dt>
+                    <dd><span class="date-ltr">{entry.data.lastReviewedAt}</span></dd>
+                  </div>
+                )}
+                {entry.data.nextReviewAt && (
+                  <div>
+                    <dt>Next review</dt>
+                    <dd><span class="date-ltr">{entry.data.nextReviewAt}</span></dd>
+                  </div>
+                )}
+                {entry.data.editorialApproval?.approvedBy && (
+                  <div>
+                    <dt>Editorial approval</dt>
+                    <dd>
+                      {entry.data.editorialApproval.approvedBy}
+                      {entry.data.editorialApproval.approvedAt ? ` · ${entry.data.editorialApproval.approvedAt}` : ""}
+                    </dd>
+                  </div>
+                )}
+                {entry.data.conflictsOfInterest && (
+                  <div>
+                    <dt>Conflict-of-interest disclosure</dt>
+                    <dd>{entry.data.conflictsOfInterest}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+
+            {(relatedArticles.length > 0 || relatedGlossary.length > 0 || relatedProducts.length > 0) && (
+              <div class="article-tools">
+                <h2 class="article-aside-title">Related scientific resources</h2>
+                <ul class="related-list">
+                  {relatedArticles.map((article) => (
+                    <li><a href={article.url}>{article.title}</a></li>
+                  ))}
+                  {relatedGlossary.map((term) => (
+                    <li><a href={term.url}>{term.term}</a></li>
+                  ))}
+                  {relatedProducts.map((product) => (
+                    <li><a href={product.url}>{product.title}</a></li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
         </div>
-      )}
+      </article>
     </div>
   </section>
 </BaseLayout>

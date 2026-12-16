@@ -286,6 +286,9 @@ export const articleSchema = z.object({
   standards: z
     .array(z.object({ id: z.string().min(1), edition: z.string().optional() }))
     .default([]),
+  figures: z
+    .array(imageSchema.extend({ caption: z.string().optional() }))
+    .default([]),
   safetyNotice: z.string().optional(),
   educationalLimitations: z.string().optional(),
   seo: seoSchema,

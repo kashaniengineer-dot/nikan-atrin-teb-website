@@ -1,8 +1,15 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ReferenceList from "../../components/ReferenceList.astro";
 import { entrySlug, filterRelated, getCollectionContext, getPublicCollection } from "../../lib/public-content";
 import { breadcrumbList } from "../../lib/structured-data";
+import {
+  deriveStandardStatus,
+  extractTopics,
+  normalizeReferenceList,
+  standardStatusLabel,
+} from "../../lib/knowledge";
 
 export async function getStaticPaths() {
   const { publicEntries } = await getCollectionContext("standards", "fa");
@@ -17,13 +24,33 @@ const locale = "fa" as const;
 const ctx = await getCollectionContext("standards", locale);
 const counterpart = ctx.counterpart(entry, "en");
 const entryUrl = `/standards/${entrySlug(entry)}`;
-const otherLocaleUrl = counterpart ? `/en/standards/${entrySlug(counterpart)}` : "/en/";
-const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "fa" as const, href: entryUrl }];
-if (counterpart) alternates.push({ locale: "en" as const, href: `/en/standards/${entrySlug(counterpart)}` });
-const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles);
-const relatedProducts = filterRelated(await getPublicCollection("products", locale), entry.data.relatedProducts);
-const relatedGlossary = filterRelated(await getPublicCollection("glossary", locale), entry.data.relatedGlossary);
+const otherLocaleUrl = counterpart ? `/en/standards/${entrySlug(counterpart)}` : "/en/knowledge";
+const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale, href: entryUrl }];
+if (counterpart) alternates.push({ locale: "en", href: `/en/standards/${entrySlug(counterpart)}` });
+
+const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles).map(
+  (item) => ({ title: item.data.title, url: `/articles/${entrySlug(item)}` }),
+);
+const relatedGlossary = filterRelated(await getPublicCollection("glossary", locale), entry.data.relatedGlossary).map(
+  (item) => ({ term: item.data.term, url: `/glossary/${entrySlug(item)}` }),
+);
+const relatedProducts = filterRelated(await getPublicCollection("products", locale), entry.data.relatedProducts).map(
+  (item) => ({ title: item.data.title, url: `/products/${entrySlug(item)}` }),
+);
+
 const officialUrl = entry.data.officialUrl ?? entry.data.url;
+const status = deriveStandardStatus(entry.data.statusHistory);
+const statusLabel = standardStatusLabel(status, locale);
+const references = normalizeReferenceList(entry.data.references);
+const verificationDates = [
+  ...new Set(
+    references
+      .map((reference) => reference.verifiedAt)
+      .filter((value): value is string => typeof value === "string" && value.length > 0),
+  ),
+].sort();
+const topics = extractTopics(entry.data.topicClusters);
+
 const title = `${entry.data.code} — ${entry.data.title}`;
 const description = entry.data.summary ?? entry.data.title;
 const crumbs = [
@@ -34,84 +61,198 @@ const crumbs = [
 ];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? entryUrl })));
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} canonicalPath={entryUrl} alternates={alternates} languageSwitchHref={otherLocaleUrl}>
-  <section class="section">
-    <div class="container container--narrow">
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  canonicalPath={entryUrl}
+  alternates={alternates}
+  languageSwitchHref={otherLocaleUrl}
+>
+  <section class="section article-page">
+    <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
-      <h1>{entry.data.code}</h1>
-      <p class="section-lead">{entry.data.title}</p>
-
-      <div class="card" style="margin-top:var(--space-8);">
-        <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
-          <li>سازمان: {entry.data.organization}</li>
-          {entry.data.edition && <li>نسخه: {entry.data.edition}</li>}
-          {officialUrl && <li>منبع رسمی: <a href={officialUrl} rel="noopener noreferrer">{officialUrl}</a></li>}
-          {entry.data.lastReviewedAt && <li>آخرین بازنگری: {entry.data.lastReviewedAt}</li>}
-          {entry.data.nextReviewAt && <li>بازنگری بعدی: {entry.data.nextReviewAt}</li>}
-          {entry.data.conflictsOfInterest && <li>تضاد منافع: {entry.data.conflictsOfInterest}</li>}
-        </ul>
-        {entry.data.summary && <p style="margin-top:var(--space-4);">{entry.data.summary}</p>}
-      </div>
-
-      {entry.data.amendments.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>اصلاحیه‌ها</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {entry.data.amendments.map((a) => (
-              <li>{a.id}: {a.title}{a.date ? ` (${a.date})` : ""}{a.url ? <> — <a href={a.url} rel="noopener noreferrer">منبع</a></> : null}</li>
+      <article class="standard-detail">
+        <header class="standard-header">
+          <div class="article-kicker">
+            <span>{entry.data.organization}</span>
+            {topics.map((topic) => (
+              <a href={`/knowledge/topics/${topic.slug}`}>{topic.label}</a>
             ))}
-          </ul>
-        </div>
-      )}
+          </div>
+          <h1 class="mono">{entry.data.code}</h1>
+          <p class="article-deck">{entry.data.title}</p>
+          <dl class="article-byline">
+            <div>
+              <dt>وضعیت انتشار</dt>
+              <dd><span class="status-chip" data-state={status}>{statusLabel}</span></dd>
+            </div>
+            <div>
+              <dt>سازمان</dt>
+              <dd>{entry.data.organization}</dd>
+            </div>
+            {entry.data.edition && (
+              <div>
+                <dt>نسخه</dt>
+                <dd>{entry.data.edition}</dd>
+              </div>
+            )}
+            {entry.data.lastReviewedAt && (
+              <div>
+                <dt>آخرین بازنگری تحریریه</dt>
+                <dd><span class="date-ltr">{entry.data.lastReviewedAt}</span></dd>
+              </div>
+            )}
+            {entry.data.nextReviewAt && (
+              <div>
+                <dt>بازنگری بعدی</dt>
+                <dd><span class="date-ltr">{entry.data.nextReviewAt}</span></dd>
+              </div>
+            )}
+          </dl>
+        </header>
 
-      {entry.data.statusHistory.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>تاریخچه وضعیت</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {entry.data.statusHistory.map((h) => (
-              <li>{h.date}: {h.status}{h.note ? ` — ${h.note}` : ""}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+        <div class="standard-layout">
+          <div class="standard-main">
+            {entry.data.summary && (
+              <section aria-labelledby="summary-heading">
+                <h2 id="summary-heading">خلاصه</h2>
+                <p class="standard-summary">{entry.data.summary}</p>
+              </section>
+            )}
 
-      {entry.data.references.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>منابع</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {entry.data.references.map((r: any) => (
-              <li><a href={r.url} rel="noopener noreferrer">{r.title}</a> ({r.type})</li>
-            ))}
-          </ul>
-        </div>
-      )}
+            <section aria-labelledby="official-heading">
+              <h2 id="official-heading">منبع رسمی</h2>
+              {officialUrl ? (
+                <p class="official-source">
+                  <a href={officialUrl} target="_blank" rel="noopener noreferrer">{officialUrl}</a>
+                </p>
+              ) : (
+                <p class="muted-note">پیوند منبع رسمی ثبت نشده است.</p>
+              )}
+              <p class="editorial-fineprint">
+                این صفحه خلاصه و اطلاعات کتاب‌شناختی را ارائه می‌کند و متن کامل استاندارد را بازتولید نمی‌کند.
+                حضور استاندارد در این کتابخانه به معنای الزام قانونی آن در همه کشورها نیست.
+              </p>
+            </section>
 
-      {relatedArticles.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>مقالات مرتبط</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedArticles.map((a) => <li><a href={`/articles/${entrySlug(a)}`}>{a.data.title}</a></li>)}
-          </ul>
-        </div>
-      )}
+            {entry.data.amendments.length > 0 && (
+              <section aria-labelledby="amendments-heading">
+                <h2 id="amendments-heading">تاریخچه اصلاحیه‌ها</h2>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">شناسه</th>
+                        <th scope="col">عنوان</th>
+                        <th scope="col">تاریخ</th>
+                        <th scope="col">منبع</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {entry.data.amendments.map((amendment) => (
+                        <tr>
+                          <td class="mono">{amendment.id}</td>
+                          <td>{amendment.title}</td>
+                          <td>{amendment.date ?? "—"}</td>
+                          <td>
+                            {amendment.url ? (
+                              <a href={amendment.url} target="_blank" rel="noopener noreferrer">منبع رسمی</a>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
 
-      {relatedProducts.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>محصولات مرتبط</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedProducts.map((p) => <li><a href={`/products/${entrySlug(p)}`}>{p.data.title}</a></li>)}
-          </ul>
-        </div>
-      )}
+            {entry.data.statusHistory.length > 0 && (
+              <section aria-labelledby="status-heading">
+                <h2 id="status-heading">تاریخچه وضعیت انتشار</h2>
+                <ol class="status-timeline">
+                  {[...entry.data.statusHistory]
+                    .sort((a, b) => Date.parse(b.date ?? "") - Date.parse(a.date ?? ""))
+                    .map((event) => (
+                      <li>
+                        <span class="status-chip" data-state={event.status}>
+                          {standardStatusLabel(event.status as any, locale)}
+                        </span>
+                        <span class="mono timeline-date date-ltr">{event.date ?? "—"}</span>
+                        {event.note && <span class="timeline-note">{event.note}</span>}
+                      </li>
+                    ))}
+                </ol>
+              </section>
+            )}
 
-      {relatedGlossary.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>اصطلاحات مرتبط</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedGlossary.map((g) => <li><a href={`/glossary/${entrySlug(g)}`}>{g.data.term}</a></li>)}
-          </ul>
+            <ReferenceList references={references} locale={locale} />
+          </div>
+
+          <aside class="standard-aside">
+            <div class="article-tools">
+              <h2 class="article-aside-title">تأیید و بازنگری</h2>
+              <dl class="article-review-facts">
+                <div>
+                  <dt>تاریخ تأیید منابع</dt>
+                  <dd>
+                    {verificationDates.length > 0 ? <span class="date-ltr">{verificationDates.join("، ")}</span> : "ثبت نشده"}
+                  </dd>
+                </div>
+                {entry.data.lastReviewedAt && (
+                  <div>
+                    <dt>آخرین بازنگری علمی</dt>
+                    <dd><span class="date-ltr">{entry.data.lastReviewedAt}</span></dd>
+                  </div>
+                )}
+                {entry.data.nextReviewAt && (
+                  <div>
+                    <dt>بازنگری بعدی</dt>
+                    <dd><span class="date-ltr">{entry.data.nextReviewAt}</span></dd>
+                  </div>
+                )}
+                {entry.data.editorialApproval?.approvedBy && (
+                  <div>
+                    <dt>تأیید تحریریه</dt>
+                    <dd>
+                      {entry.data.editorialApproval.approvedBy}
+                      {entry.data.editorialApproval.approvedAt ? ` · ${entry.data.editorialApproval.approvedAt}` : ""}
+                    </dd>
+                  </div>
+                )}
+                {entry.data.conflictsOfInterest && (
+                  <div>
+                    <dt>افشای تضاد منافع</dt>
+                    <dd>{entry.data.conflictsOfInterest}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+
+            {(relatedArticles.length > 0 || relatedGlossary.length > 0 || relatedProducts.length > 0) && (
+              <div class="article-tools">
+                <h2 class="article-aside-title">منابع علمی مرتبط</h2>
+                <ul class="related-list">
+                  {relatedArticles.map((article) => (
+                    <li><a href={article.url}>{article.title}</a></li>
+                  ))}
+                  {relatedGlossary.map((term) => (
+                    <li><a href={term.url}>{term.term}</a></li>
+                  ))}
+                  {relatedProducts.map((product) => (
+                    <li><a href={product.url}>{product.title}</a></li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
         </div>
-      )}
+      </article>
     </div>
   </section>
 </BaseLayout>

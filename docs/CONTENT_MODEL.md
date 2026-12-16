@@ -54,7 +54,7 @@ Localized name, precise relationship type (`current_nonexclusive`, `current_excl
 
 ### Articles
 
-Localized title, description, Markdown body (compact `body` field), publication/update dates, standards cited, safety notice, educational limitations, SEO, scientific governance fields and publication fields. Markdown renders through Astro 7's Sätteri `render(entry)` and raw HTML nodes are dropped by a HAST plugin.
+Localized title, description, Markdown body (compact `body` field), publication/update dates, standards cited, optional `figures` (approved image array with optional caption and rights), safety notice, educational limitations, SEO, scientific governance fields and publication fields. Markdown renders through Astro 7's Sätteri `render(entry)` and raw HTML nodes are dropped by a HAST plugin. Only publication-approved figures with valid rights are shown and copied into `dist/media`. Reading time and TOC are derived from the Markdown body/headings at build time and are not stored fields.
 
 ### Standards
 

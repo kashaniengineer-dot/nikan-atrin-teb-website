@@ -69,6 +69,17 @@
 - Documented architecture, components, storage keys, CMS provenance, checks and limitations in `docs/CATALOGUE.md`, README and supporting docs.
 - Not done: no production OAuth/accounts/credentials, no public deploy, no merge to `main`, no real product/scientific content. Local `Work with Local Repository` picker remains a manual Chromium check.
 
+## Phase 8 completed (PROMPT-010: scientific Knowledge Center)
+- Created `dev/knowledge-experience` from `dev/catalogue-experience` at `9945a89`.
+- Built bilingual editorial Knowledge Center home, topic cluster pages, article directory/detail, standards library/detail, glossary index/detail and tools directory; preserved navigation, SEO, catalogue and CMS behavior.
+- Added `src/lib/knowledge.ts`, `src/lib/knowledge-content.ts`, reusable components (`ArticleReader`, `TableOfContents`, `ReferenceList`, `ArticleDirectory`, `StandardsBrowser`, `GlossaryBrowser`) and minimal `src/scripts/knowledge-client.ts`.
+- Added article reading experience: automatic TOC, reading estimate, approved author/reviewer profiles, dates, references with verification dates, related resources, COI/limitations/safety notice, approved figures, copyable citation and print styles.
+- Added standards search/filters (number/title/organization, organization, topic category, publication status), amendment/status history, official source and verification dates with explicit legal/copyright disclaimers; never implies a standard is a legal requirement in every country and does not reproduce copyrighted text.
+- Added glossary Persian normalization, alphabetical navigation, related-term linking to public entries only and related references/articles.
+- Added additive article `figures` schema and included approved article figures in the media manifest; added fixture-only scientific records for layout/search/filter tests.
+- Added `tests/knowledge.test.ts` and extended `tests/publication-integration.test.ts`; updated `docs/KNOWLEDGE.md` and project docs/CHANGELOG.
+- No real scientific content, credentials, public deploy or merge to `main`; CMS `figures` form field remains a documented follow-up.
+
 ## Next proposed tasks / owner actions
 - Company approval of Sveltia CMS and the proposed editorial roles.
 - Set final production domain and update `SITE_URL`/`site`.

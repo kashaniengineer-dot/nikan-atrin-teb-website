@@ -1,0 +1,140 @@
+---
+import EmptyState from "./EmptyState.astro";
+import { serializeJsonForScript } from "../lib/catalogue";
+import {
+  standardFacets,
+  standardStatusLabel,
+  type KnowledgeLocale,
+  type KnowledgeStandard,
+} from "../lib/knowledge";
+
+interface Props {
+  locale: KnowledgeLocale;
+  standards: KnowledgeStandard[];
+}
+const { locale, standards } = Astro.props;
+const isFa = locale === "fa";
+const facets = standardFacets(standards);
+const countLabel = (visible: number, total: number) =>
+  isFa ? `${visible} از ${total} استاندارد` : `${visible} of ${total} standards`;
+---
+
+{standards.length === 0 ? (
+  <EmptyState locale={locale} />
+) : (
+  <div class="knowledge-directory" data-standards-browser data-locale={locale}>
+    <form class="catalogue-filters knowledge-filters" role="search" data-standards-filters>
+      <div class="filter-field filter-field--search">
+        <label for="standards-search">{isFa ? "جست‌وجوی استاندارد" : "Search standards"}</label>
+        <input
+          id="standards-search"
+          type="search"
+          data-standards-search
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={isFa ? "شماره استاندارد، عنوان یا سازمان" : "Standard number, title or organization"}
+        />
+      </div>
+      <div class="filter-field">
+        <label for="standards-organization">{isFa ? "سازمان" : "Organization"}</label>
+        <select id="standards-organization" data-standards-organization>
+          <option value="">{isFa ? "همه سازمان‌ها" : "All organizations"}</option>
+          {facets.organizations.map((organization) => (
+            <option value={organization}>{organization}</option>
+          ))}
+        </select>
+      </div>
+      {facets.topics.length > 0 && (
+        <div class="filter-field">
+          <label for="standards-topic">{isFa ? "دسته موضوعی" : "Topic category"}</label>
+          <select id="standards-topic" data-standards-topic>
+            <option value="">{isFa ? "همه دسته‌ها" : "All categories"}</option>
+            {facets.topics.map((topic) => (
+              <option value={topic.slug}>{topic.label}</option>
+            ))}
+          </select>
+        </div>
+      )}
+      {facets.statuses.length > 0 && (
+        <div class="filter-field">
+          <label for="standards-status">{isFa ? "وضعیت انتشار" : "Publication status"}</label>
+          <select id="standards-status" data-standards-status>
+            <option value="">{isFa ? "همه وضعیت‌ها" : "All statuses"}</option>
+            {facets.statuses.map((status) => (
+              <option value={status.value}>{standardStatusLabel(status.value, locale)}</option>
+            ))}
+          </select>
+        </div>
+      )}
+      <div class="filter-actions">
+        <button class="btn btn--small btn--secondary" type="button" data-standards-reset>
+          {isFa ? "پاک کردن فیلترها" : "Clear filters"}
+        </button>
+      </div>
+    </form>
+
+    <p class="knowledge-result-count" data-standards-count aria-live="polite">
+      {countLabel(standards.length, standards.length)}
+    </p>
+
+    <div class="standards-list" data-standards-list>
+      {standards.map((standard) => (
+        <article class="standard-row" data-standard-row data-standard-id={standard.contentId}>
+          <div class="standard-row-head">
+            <a class="standard-code mono" href={standard.url}>{standard.code}</a>
+            <span class="status-chip" data-state={standard.status}>{standard.statusLabel}</span>
+          </div>
+          <h2 class="standard-row-title">
+            <a href={standard.url}>{standard.title}</a>
+          </h2>
+          {standard.summary && <p class="standard-row-summary">{standard.summary}</p>}
+          <dl class="standard-row-facts">
+            <div>
+              <dt>{isFa ? "سازمان" : "Organization"}</dt>
+              <dd>{standard.organization}</dd>
+            </div>
+            {standard.edition && (
+              <div>
+                <dt>{isFa ? "نسخه" : "Edition"}</dt>
+                <dd>{standard.edition}</dd>
+              </div>
+            )}
+            {standard.lastReviewedAt && (
+              <div>
+                <dt>{isFa ? "آخرین بازنگری" : "Last reviewed"}</dt>
+                <dd><span class="date-ltr">{standard.lastReviewedAt}</span></dd>
+              </div>
+            )}
+            {standard.topics.length > 0 && (
+              <div>
+                <dt>{isFa ? "موضوع" : "Topic"}</dt>
+                <dd>{standard.topics.map((topic) => topic.label).join(isFa ? "، " : ", ")}</dd>
+              </div>
+            )}
+            {standard.amendments.length > 0 && (
+              <div>
+                <dt>{isFa ? "اصلاحیه‌ها" : "Amendments"}</dt>
+                <dd>{standard.amendments.length}</dd>
+              </div>
+            )}
+          </dl>
+        </article>
+      ))}
+    </div>
+
+    <div class="knowledge-no-match" data-standards-empty hidden>
+      <p>{isFa ? "استانداردی با فیلترهای انتخابی پیدا نشد." : "No standard matches the selected filters."}</p>
+    </div>
+
+    <script
+      is:inline
+      type="application/json"
+      data-standards-data
+      set:html={serializeJsonForScript({ locale, standards })}
+    ></script>
+  </div>
+)}
+
+<script>
+  import "../scripts/knowledge-client";
+</script>

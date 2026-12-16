@@ -70,6 +70,15 @@ export async function getPublicMediaPaths(): Promise<string[]> {
   const productsEn = await getPublicCollection("products", "en");
   const downloads = await getPublicCollection("downloads", "fa");
   const downloadsEn = await getPublicCollection("downloads", "en");
+  const articles = await getPublicCollection("articles", "fa");
+  const articlesEn = await getPublicCollection("articles", "en");
+
+  for (const entry of [...articles, ...articlesEn]) {
+    const data = entry.data as any;
+    for (const figure of publicAssets<{ url?: string }>(data.figures)) {
+      if (typeof figure.url === "string" && figure.url.startsWith("/media/")) paths.add(figure.url);
+    }
+  }
 
   for (const entry of [...products, ...productsEn]) {
     const data = entry.data as any;

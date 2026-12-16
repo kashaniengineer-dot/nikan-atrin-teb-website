@@ -1,0 +1,48 @@
+---
+import {
+  referenceClassificationLabel,
+  referenceTypeLabel,
+  type KnowledgeLocale,
+  type ReferenceItem,
+} from "../lib/knowledge";
+
+interface Props {
+  references: ReferenceItem[];
+  locale: KnowledgeLocale;
+  heading?: string;
+  headingId?: string;
+}
+const { references, locale, heading, headingId } = Astro.props;
+const isFa = locale === "fa";
+const resolvedHeading = heading ?? (isFa ? "منابع" : "References");
+const resolvedId = headingId ?? "references-heading";
+---
+
+{references.length > 0 && (
+  <section class="reference-section" aria-labelledby={resolvedId}>
+    <h2 id={resolvedId}>{resolvedHeading}</h2>
+    <ol class="reference-list">
+      {references.map((reference) => (
+        <li class="reference-item">
+          <a class="reference-title" href={reference.url} target="_blank" rel="noopener noreferrer">
+            {reference.title}
+          </a>
+          <span class="reference-meta">
+            {reference.organization && <span>{reference.organization}</span>}
+            <span>{referenceTypeLabel(reference.type, locale)}</span>
+            {reference.classification && (
+              <span>{referenceClassificationLabel(reference.classification, locale)}</span>
+            )}
+            {reference.sourceId && <span class="mono">{reference.sourceId}</span>}
+            {reference.verifiedAt && (
+              <span>
+                {isFa ? "تأیید منبع: " : "Source verified: "}
+                {reference.verifiedAt}
+              </span>
+            )}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}

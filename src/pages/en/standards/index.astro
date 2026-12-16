@@ -1,41 +1,52 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
-import EmptyState from "../../../components/EmptyState.astro";
+import StandardsBrowser from "../../../components/StandardsBrowser.astro";
 import { breadcrumbList } from "../../../lib/structured-data";
-import { entrySlug, getPublicCollection } from "../../../lib/public-content";
+import { getStandardSummaries } from "../../../lib/knowledge-content";
 
 const locale = "en" as const;
-const standards = await getPublicCollection("standards", locale);
+const standards = await getStandardSummaries(locale);
 
 const title = "Standards library";
-const description = "Reference library of international standards.";
+const description = "Reference library of international standards with search, topic categories, edition and amendment history and official source links.";
 const crumbs = [{ label: "Home", href: "/en/" }, { label: "Knowledge Center", href: "/en/knowledge" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/standards" })));
+const alternates = [
+  { locale: "fa" as const, href: "/standards" },
+  { locale: "en" as const, href: "/en/standards" },
+];
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex={standards.length === 0}>
-  <section class="section">
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  noindex={standards.length === 0}
+  canonicalPath="/en/standards"
+  alternates={alternates}
+  languageSwitchHref="/standards"
+>
+  <section class="knowledge-masthead knowledge-masthead--compact">
     <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
-      <div class="section-header">
-        <span class="section-eyebrow">Standards</span>
-        <h1>{title}</h1>
-        <p class="section-lead">{description}</p>
-      </div>
+      <span class="section-eyebrow">Standards</span>
+      <h1>{title}</h1>
+      <p class="knowledge-deck">{description}</p>
+    </div>
+  </section>
 
-      {standards.length === 0 ? (
-        <EmptyState locale={locale} />
-      ) : (
-        <div class="grid grid-3">
-          {standards.map((s) => (
-            <a class="card" href={`/en/standards/${entrySlug(s)}`}>
-              <h3>{s.data.code}</h3>
-              <p>{s.data.title}</p>
-              {s.data.edition && <p style="font-size:var(--text-xs);color:var(--color-text-subtle);">Edition: {s.data.edition}</p>}
-            </a>
-          ))}
-        </div>
-      )}
+  <section class="section knowledge-section">
+    <div class="container">
+      <p class="notice standards-disclaimer">
+        <strong>Legal note:</strong> presence of a standard in this library does not mean it is a legal requirement in
+        every country. Full text of copyrighted standards is not reproduced; use the official source link for the
+        authoritative document. Status shown here reflects the latest recorded history and should be checked against the
+        official source.
+      </p>
+
+      <StandardsBrowser locale={locale} standards={standards} />
     </div>
   </section>
 </BaseLayout>

@@ -12,6 +12,8 @@
 - No real patient data. No unapproved products or business development information.
 - No public search index is generated. A future index must use the publication helpers.
 - Catalogue search/filter/compare run only on already-public data. Expired regulatory verification is never rendered as current; unapproved documents/images are absent from public models and `dist/media`.
+- Knowledge Center directories, topic counts, search data scripts and related links are built only from public entries; unapproved author/reviewer profiles and figures are excluded. Copy-citation and search/filter scripts run locally in the browser and send nothing to a server.
+- Copyrighted standard text is not reproduced; pages link to official sources and state that presence is not a legal requirement in every country.
 - The catalogue quotation basket and comparison store product-only data in browser localStorage (`nikan.catalogue.quotation.v1`, `nikan.catalogue.compare.v1`): no personal information, no server submission and no order/payment flow. Stored basket data is sanitized and capped (30 items, quantity 1–999).
 
 ## CMS and authentication security

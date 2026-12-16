@@ -13,6 +13,10 @@
 - [x] PROMPT-009: keep expired regulatory verification non-current and commercial availability separate; resolve brand/category names; add fixture-only catalogue cases.
 - [x] PROMPT-009: harden Sveltia prototype with pinned self-hosted 5.8.0 bundle/license/schema copy; validate CMS payload compatibility, publication gate and draft asset exclusion; review role limits.
 - [x] PROMPT-009: add catalogue and CMS tests, browser-check Persian/English desktop and mobile layouts, update docs, pass checks/builds/scans/audits.
+- [x] PROMPT-010: build bilingual scientific Knowledge Center (home, topic clusters, article directory/detail, standards library/detail, glossary, tools directory) with reusable editorial components and minimal client JS.
+- [x] PROMPT-010: add article reading experience (TOC, reading time, approved author/reviewer profiles, dates, references, related resources, COI, limitations, figures, copyable citation, print layout).
+- [x] PROMPT-010: add standards search/filters, edition/amendment/status history, official source and verification dates with legal/copyright notes; glossary normalization, alphabet navigation and related terms.
+- [x] PROMPT-010: add fixture-only scientific records, knowledge tests and integration assertions; update docs/CHANGELOG; pass checks/builds/scans/audits.
 - [ ] Owner: approve Sveltia CMS and editorial roles.
 - [ ] Owner: provide final domain, production auth/App registration and branch protection settings.
 - [ ] Owner/reviewers: provide real approved content, identities, references and media rights evidence.

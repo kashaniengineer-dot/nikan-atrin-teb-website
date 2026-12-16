@@ -61,6 +61,21 @@ python3 -m http.server 3000 --directory tests/.tmp/catalogue-preview
 
 Open `http://localhost:3000/products/` (Persian RTL) or `http://localhost:3000/en/products/` (English LTR). Fixture products and images are clearly labelled as not real.
 
+## Scientific Knowledge Center
+- Bilingual editorial pages: `/knowledge/`, `/knowledge/topics/[slug]/`, `/articles/`, `/articles/[slug]/`, `/standards/`, `/standards/[slug]/`, `/glossary/`, `/glossary/[slug]/`, `/tools/` and `/en/` equivalents.
+- Article reading experience: automatic TOC, reading-time estimate, approved author/reviewer profiles, publication/revision/review dates, references, related resources, COI/educational limitation notices, approved figures, copyable citation and print-friendly layout.
+- Standards library: search by standard number, title and organization; organization/topic/status filters; edition, amendment and status history; official source links; verification dates; legal/copyright disclaimers.
+- Glossary: normalized Persian/English search, alphabetical navigation, related terms, references and related articles.
+- Use only public entries through the centralized policy; fixtures demonstrate the layouts only in isolated test builds. See `docs/KNOWLEDGE.md`.
+- Knowledge fixture preview:
+
+```bash
+CONTENT_TEST_FIXTURES=1 BUILD_MODE=preview BUILD_OUT_DIR=tests/.tmp/knowledge-preview node node_modules/astro/bin/astro.mjs build
+python3 -m http.server 3000 --directory tests/.tmp/knowledge-preview
+```
+
+Open `http://localhost:3000/knowledge/` (Persian RTL), `http://localhost:3000/en/knowledge/` (English LTR) or an isolated test article such as `http://localhost:3000/articles/fixture-sterilization-workflow-fa/`.
+
 ## CMS (local prototype)
 - Admin UI: `/admin/index.html`, config: `public/admin/config.yml` (Sveltia CMS, schema-validated).
 - The pinned Sveltia CMS 5.8.0 bundle is self-hosted at `/admin/vendor/sveltia-cms-5.8.0.js` with its MIT license and SHA-256 provenance in `public/admin/vendor/README.md`; the matching official schema is copied to `tests/schemas/` for CI validation.
@@ -74,4 +89,4 @@ Open `http://localhost:3000/products/` (Persian RTL) or `http://localhost:3000/e
 Target: ordinary static shared hosting (for example Netafraz). No serverless functions or paid services are required. Production build requires `SITE_URL`; see `docs/DEPLOYMENT.md`.
 
 ## Status
-PROMPT-009 complete on `dev/catalogue-experience` (not merged to `main`). No real product specifications, credentials or medical articles are published yet; collections remain empty until approved content exists. See `docs/CATALOGUE.md` and `docs/TEST_PLAN.md`.
+PROMPT-010 complete on `dev/knowledge-experience` (not merged to `main`). No real product specifications, credentials or medical articles are published yet; collections remain empty until approved content exists. See `docs/CATALOGUE.md`, `docs/KNOWLEDGE.md` and `docs/TEST_PLAN.md`.

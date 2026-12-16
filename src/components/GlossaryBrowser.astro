@@ -1,0 +1,100 @@
+---
+import EmptyState from "./EmptyState.astro";
+import { serializeJsonForScript } from "../lib/catalogue";
+import {
+  glossaryAlphabet,
+  type KnowledgeGlossaryTerm,
+  type KnowledgeLocale,
+} from "../lib/knowledge";
+
+interface Props {
+  locale: KnowledgeLocale;
+  terms: KnowledgeGlossaryTerm[];
+}
+const { locale, terms } = Astro.props;
+const isFa = locale === "fa";
+const alphabet = glossaryAlphabet(terms, locale);
+const countLabel = (visible: number, total: number) =>
+  isFa ? `${visible} از ${total} واژه` : `${visible} of ${total} terms`;
+---
+
+{terms.length === 0 ? (
+  <EmptyState locale={locale} />
+) : (
+  <div class="knowledge-directory" data-glossary-browser data-locale={locale}>
+    <form class="catalogue-filters knowledge-filters" role="search" data-glossary-filters>
+      <div class="filter-field filter-field--search">
+        <label for="glossary-search">{isFa ? "جست‌وجوی واژه" : "Search terms"}</label>
+        <input
+          id="glossary-search"
+          type="search"
+          data-glossary-search
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={isFa ? "واژه یا بخشی از تعریف" : "Term or part of a definition"}
+        />
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn--small btn--secondary" type="button" data-glossary-reset>
+          {isFa ? "پاک کردن جست‌وجو" : "Clear search"}
+        </button>
+      </div>
+    </form>
+
+    <nav class="glossary-alphabet" aria-label={isFa ? "ناوبری الفبایی" : "Alphabetical navigation"}>
+      <button class="glossary-letter is-active" type="button" data-glossary-letter="" aria-pressed="true">
+        {isFa ? "همه" : "All"}
+      </button>
+      {alphabet.map((letter) => (
+        <button
+          class="glossary-letter"
+          type="button"
+          data-glossary-letter={letter}
+          aria-pressed="false"
+        >
+          {letter}
+        </button>
+      ))}
+    </nav>
+
+    <p class="knowledge-result-count" data-glossary-count aria-live="polite">
+      {countLabel(terms.length, terms.length)}
+    </p>
+
+    <div class="glossary-list" data-glossary-list>
+      {terms.map((term) => (
+        <article class="glossary-row" data-glossary-row data-glossary-id={term.contentId}>
+          <span class="glossary-letter-mark" aria-hidden="true">{term.letter}</span>
+          <div class="glossary-row-body">
+            <h2 class="glossary-term">
+              <a href={term.url}>{term.term}</a>
+            </h2>
+            <p class="glossary-definition">{term.definition}</p>
+            {term.topics.length > 0 && (
+              <div class="article-kicker">
+                {term.topics.map((topic) => (
+                  <a href={`${isFa ? "" : "/en"}/knowledge/topics/${topic.slug}`}>{topic.label}</a>
+                ))}
+              </div>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="knowledge-no-match" data-glossary-empty hidden>
+      <p>{isFa ? "واژه‌ای با جست‌وجوی انتخابی پیدا نشد." : "No term matches the search."}</p>
+    </div>
+
+    <script
+      is:inline
+      type="application/json"
+      data-glossary-data
+      set:html={serializeJsonForScript({ locale, terms })}
+    ></script>
+  </div>
+)}
+
+<script>
+  import "../scripts/knowledge-client";
+</script>

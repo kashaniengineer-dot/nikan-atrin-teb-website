@@ -21,6 +21,9 @@ Nikan Atrin Teb international medical equipment and sterilization knowledge plat
 - Keep the quotation basket free of personal information and limited to the documented product-only browser storage fields; comparison is limited to 3 unique products.
 - Keep Persian RTL and English LTR catalogue behavior in parity, with reusable components and minimal client JavaScript.
 - Keep source media in `media/`, not `public/`; only approved referenced assets may be published.
+- Use the pure Knowledge Center helpers in `src/lib/knowledge.ts` and public loaders in `src/lib/knowledge-content.ts`; never show unapproved articles, standards, glossary terms, tools, author/reviewer profiles or figures.
+- Do not invent author credentials, reading claims, references, standard statuses, localized topic labels or legal-requirement claims. Do not reproduce copyrighted standard text; always keep the not-a-legal-requirement-in-every-country and educational-limitations notes where applicable.
+- Keep Persian RTL and English LTR Knowledge Center pages in parity with reusable components and minimal client JavaScript; approved article figures must pass the media manifest.
 - Do not add raw HTML rendering back into Markdown without sanitization.
 - Preserve existing content IDs and fields; add fields compatibly.
 - The Sveltia prototype must stay credential-free. Production auth is a documented blocker; do not insert `base_url`, tokens or OAuth secrets.

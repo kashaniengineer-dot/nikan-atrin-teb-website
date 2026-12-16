@@ -1,0 +1,162 @@
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../../components/Breadcrumbs.astro";
+import { breadcrumbList } from "../../../../lib/structured-data";
+import {
+  getArticleSummaries,
+  getGlossaryEntries,
+  getStandardSummaries,
+  getToolSummaries,
+  getTopicClusters,
+  type TopicCluster,
+} from "../../../../lib/knowledge-content";
+
+export async function getStaticPaths() {
+  const clusters = await getTopicClusters("en");
+  return clusters.map((cluster) => ({
+    params: { slug: cluster.slug },
+    props: { cluster },
+  }));
+}
+
+interface Props {
+  cluster: TopicCluster;
+}
+const { cluster } = Astro.props;
+const locale = "en" as const;
+const [articles, standards, glossary, tools, otherClusters] = await Promise.all([
+  getArticleSummaries(locale),
+  getStandardSummaries(locale),
+  getGlossaryEntries(locale),
+  getToolSummaries(locale),
+  getTopicClusters("fa"),
+]);
+const clusterArticles = articles.filter((item) => item.topics.some((topic) => topic.slug === cluster.slug));
+const clusterStandards = standards.filter((item) => item.topics.some((topic) => topic.slug === cluster.slug));
+const clusterGlossary = glossary.filter((item) => item.topics.some((topic) => topic.slug === cluster.slug));
+const clusterTools = tools.filter((item) => item.topics.some((topic) => topic.slug === cluster.slug));
+const counterpart = otherClusters.find((item) => item.slug === cluster.slug);
+
+const entryUrl = `/en/knowledge/topics/${cluster.slug}`;
+const otherLocaleUrl = counterpart ? `/knowledge/topics/${cluster.slug}` : "/knowledge";
+const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale, href: entryUrl }];
+if (counterpart) alternates.push({ locale: "fa", href: `/knowledge/topics/${cluster.slug}` });
+
+const title = `Topic: ${cluster.label}`;
+const description = `Topic cluster ${cluster.label} in the Nikan scientific Knowledge Center: related articles, standards, glossary terms and tools.`;
+const crumbs = [
+  { label: "Home", href: "/en/" },
+  { label: "Knowledge Center", href: "/en/knowledge" },
+  { label: cluster.label, href: entryUrl },
+];
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? entryUrl })));
+---
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  canonicalPath={entryUrl}
+  alternates={alternates}
+  languageSwitchHref={otherLocaleUrl}
+  jsonLd={jsonLd}
+>
+  <section class="knowledge-masthead knowledge-masthead--compact">
+    <div class="container">
+      <Breadcrumbs items={crumbs} locale={locale} />
+      <span class="section-eyebrow">Topic cluster</span>
+      <h1>{cluster.label}</h1>
+      <p class="knowledge-deck">
+        Approved resources in this topic: {cluster.articleCount} articles, {cluster.standardCount} standards,
+        {cluster.glossaryCount} glossary terms and {cluster.toolCount} tools.
+      </p>
+      <nav class="knowledge-nav" aria-label="Topic navigation">
+        <a href="/en/knowledge">Knowledge Center</a>
+        <a href="/en/articles">Scientific articles</a>
+        <a href="/en/standards">Standards library</a>
+        <a href="/en/glossary">Glossary</a>
+      </nav>
+    </div>
+  </section>
+
+  {clusterArticles.length > 0 && (
+    <section class="section knowledge-section" aria-labelledby="cluster-articles-heading">
+      <div class="container">
+        <div class="section-subhead">
+          <h2 id="cluster-articles-heading">Articles in this topic</h2>
+        </div>
+        <div class="editorial-list">
+          {clusterArticles.map((article, index) => (
+            <article class="editorial-row">
+              <span class="editorial-num mono">{String(index + 1).padStart(2, "0")}</span>
+              <div class="editorial-body">
+                <h3 class="editorial-title"><a href={article.url}>{article.title}</a></h3>
+                <p class="editorial-desc">{article.description}</p>
+                <div class="editorial-meta">
+                  {article.authorNames.length > 0 && <span>By {article.authorNames.join(", ")}</span>}
+                  <span>{article.readingLabel}</span>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {clusterStandards.length > 0 && (
+    <section class="section section--surface knowledge-section" aria-labelledby="cluster-standards-heading">
+      <div class="container">
+        <div class="section-subhead">
+          <h2 id="cluster-standards-heading">Standards in this topic</h2>
+        </div>
+        <ul class="standard-preview-list">
+          {clusterStandards.map((standard) => (
+            <li>
+              <a href={standard.url}>
+                <span class="mono standard-preview-code">{standard.code}</span>
+                <span class="standard-preview-title">{standard.title}</span>
+                <span class="standard-preview-meta">{standard.organization} · {standard.statusLabel}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {(clusterGlossary.length > 0 || clusterTools.length > 0) && (
+    <section class="section knowledge-section">
+      <div class="container">
+        <div class="knowledge-columns">
+          {clusterGlossary.length > 0 && (
+            <div>
+              <div class="section-subhead"><h2>Related glossary terms</h2></div>
+              <ul class="compact-term-list">
+                {clusterGlossary.map((term) => (
+                  <li>
+                    <a href={term.url}><span class="term-letter">{term.letter}</span>{term.term}</a>
+                    <span class="compact-term-meta">{term.definition}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {clusterTools.length > 0 && (
+            <div>
+              <div class="section-subhead"><h2>Related tools</h2></div>
+              <ul class="compact-term-list">
+                {clusterTools.map((tool) => (
+                  <li>
+                    <a href="/en/tools">{tool.title}</a>
+                    <span class="compact-term-meta">{tool.description}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>

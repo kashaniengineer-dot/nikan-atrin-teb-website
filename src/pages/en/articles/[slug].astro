@@ -1,10 +1,18 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
-import { render } from "astro:content";
-import { entrySlug, filterRelated, getCollectionContext, getPublicCollection } from "../../../lib/public-content";
+import ArticleReader from "../../../components/ArticleReader.astro";
+import {
+  entrySlug,
+  filterRelated,
+  getCollectionContext,
+  getPublicCollection,
+} from "../../../lib/public-content";
+import { getApprovedAuthorProfiles, resolvePeople } from "../../../lib/knowledge-content";
+import { buildArticleCitation } from "../../../lib/knowledge";
 import { breadcrumbList, articleSchema } from "../../../lib/structured-data";
 import { canonicalUrl } from "../../../lib/seo";
+import { brand } from "../../../lib/brand";
 
 export async function getStaticPaths() {
   const { publicEntries } = await getCollectionContext("articles", "en");
@@ -19,21 +27,29 @@ const locale = "en" as const;
 
 const ctx = await getCollectionContext("articles", locale);
 const counterpart = ctx.counterpart(entry, "fa");
-const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles).filter(
-  (item) => item.id !== entry.id,
-);
-const relatedProducts = filterRelated(await getPublicCollection("products", locale), entry.data.relatedProducts);
-const relatedGlossary = filterRelated(await getPublicCollection("glossary", locale), entry.data.relatedGlossary);
-const publicStandards = await getPublicCollection("standards", locale);
-const relatedStandards = filterRelated(publicStandards, [
-  ...entry.data.relatedStandards,
-  ...entry.data.standards.map((s) => s.id),
-]);
+const profiles = await getApprovedAuthorProfiles();
+const authorProfiles = resolvePeople([entry.data.author], profiles);
+const reviewerProfiles = resolvePeople(entry.data.reviewers, profiles);
 
-function authorName(id: string): string {
-  const author = ctx.authors.find((item) => (item.data.contentId ?? item.id) === id);
-  return author?.data.name ?? id;
-}
+const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles)
+  .filter((item) => item.id !== entry.id)
+  .map((item) => ({ title: item.data.title, url: `/en/articles/${entrySlug(item)}` }));
+const relatedStandards = filterRelated(await getPublicCollection("standards", locale), [
+  ...entry.data.relatedStandards,
+  ...entry.data.standards.map((standard) => standard.id),
+]).map((item) => ({
+  code: item.data.code,
+  title: item.data.title,
+  url: `/en/standards/${entrySlug(item)}`,
+}));
+const relatedGlossary = filterRelated(
+  await getPublicCollection("glossary", locale),
+  entry.data.relatedGlossary,
+).map((item) => ({ term: item.data.term, url: `/en/glossary/${entrySlug(item)}` }));
+const relatedProducts = filterRelated(
+  await getPublicCollection("products", locale),
+  entry.data.relatedProducts,
+).map((item) => ({ title: item.data.title, url: `/en/products/${entrySlug(item)}` }));
 
 const title = entry.data.title;
 const description = entry.data.description;
@@ -45,11 +61,19 @@ const crumbs = [
 ];
 const slug = entrySlug(entry);
 const articleUrl = `/en/articles/${slug}`;
-const otherLocaleUrl = counterpart ? `/articles/${entrySlug(counterpart)}` : "/";
-const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "en" as const, href: articleUrl }];
-if (counterpart) alternates.push({ locale: "fa" as const, href: `/articles/${entrySlug(counterpart)}` });
+const otherLocaleUrl = counterpart ? `/articles/${entrySlug(counterpart)}` : "/knowledge";
+const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale, href: articleUrl }];
+if (counterpart) alternates.push({ locale: "fa", href: `/articles/${entrySlug(counterpart)}` });
 
-const { Content } = await render(entry);
+const citation = buildArticleCitation({
+  authorNames: authorProfiles.map((person) => person.name),
+  title,
+  siteName: brand.legal,
+  url: canonicalUrl(Astro.site, articleUrl) ?? new URL(articleUrl, Astro.site ?? Astro.url.origin).href,
+  publishedAt: entry.data.publishedAt,
+  updatedAt: entry.data.updatedAt,
+  locale,
+});
 
 const jsonLd = [
   articleSchema({
@@ -58,7 +82,7 @@ const jsonLd = [
     url: canonicalUrl(Astro.site, articleUrl) ?? articleUrl,
     datePublished: entry.data.publishedAt,
     dateModified: entry.data.updatedAt,
-    author: entry.data.author ? authorName(entry.data.author) : undefined,
+    author: authorProfiles[0]?.name,
     locale,
   }),
   breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? articleUrl }))),
@@ -75,94 +99,21 @@ const jsonLd = [
   alternates={alternates}
   languageSwitchHref={otherLocaleUrl}
 >
-  <section class="section">
-    <div class="container container--narrow">
+  <section class="section article-page">
+    <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
-      <h1>{title}</h1>
-      <p class="section-lead">{description}</p>
-
-      <div class="card" style="margin-top:var(--space-8);">
-        <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
-          {entry.data.author && <li>Author: {authorName(entry.data.author)}</li>}
-          {entry.data.reviewers.length > 0 && <li>Reviewers: {entry.data.reviewers.map((id) => authorName(id)).join(", ")}</li>}
-          {entry.data.publishedAt && <li>Published: {entry.data.publishedAt}</li>}
-          {entry.data.updatedAt && <li>Updated: {entry.data.updatedAt}</li>}
-          {entry.data.lastReviewedAt && <li>Last reviewed: {entry.data.lastReviewedAt}</li>}
-          {entry.data.nextReviewAt && <li>Next review: {entry.data.nextReviewAt}</li>}
-          {entry.data.conflictsOfInterest && <li>Conflicts of interest: {entry.data.conflictsOfInterest}</li>}
-        </ul>
-      </div>
-
-      {entry.data.safetyNotice && (
-        <div class="notice" style="margin-top:var(--space-8);">
-          <strong>Safety notice:</strong> {entry.data.safetyNotice}
-        </div>
-      )}
-
-      {entry.data.educationalLimitations && (
-        <div class="notice" style="margin-top:var(--space-4);border-inline-start-color:var(--color-text-subtle);">
-          <strong>Educational limitations:</strong> {entry.data.educationalLimitations}
-        </div>
-      )}
-
-      <div class="article-body" style="margin-top:var(--space-8);">
-        <Content />
-      </div>
-
-      {entry.data.references.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>References</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {entry.data.references.map((r: any) => (
-              <li><a href={r.url} rel="noopener noreferrer">{r.title}</a> ({r.type})</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {relatedStandards.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>Related standards</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedStandards.map((s) => (
-              <li><a href={`/en/standards/${entrySlug(s)}`}>{s.data.code}</a>{s.data.edition ? ` (${s.data.edition})` : ""}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {relatedArticles.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>Related articles</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedArticles.map((a) => (
-              <li><a href={`/en/articles/${entrySlug(a)}`}>{a.data.title}</a></li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {relatedGlossary.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>Related glossary terms</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedGlossary.map((g) => (
-              <li><a href={`/en/glossary/${entrySlug(g)}`}>{g.data.term}</a></li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {relatedProducts.length > 0 && (
-        <div style="margin-top:var(--space-8);">
-          <h2>Related products</h2>
-          <ul style="padding-inline-start:var(--space-5);">
-            {relatedProducts.map((p) => (
-              <li><a href={`/en/products/${entrySlug(p)}`}>{p.data.title}</a></li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <ArticleReader
+        locale={locale}
+        entry={entry}
+        authorProfiles={authorProfiles}
+        reviewerProfiles={reviewerProfiles}
+        relatedArticles={relatedArticles}
+        relatedStandards={relatedStandards}
+        relatedGlossary={relatedGlossary}
+        relatedProducts={relatedProducts}
+        citation={citation}
+        siteName={brand.legal}
+      />
     </div>
   </section>
 </BaseLayout>
