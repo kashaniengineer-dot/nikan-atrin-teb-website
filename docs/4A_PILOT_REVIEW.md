@@ -1,10 +1,14 @@
-# 4A Catalogue Pilot — Owner Review Table (PROMPT-014)
+# 4A Catalogue Pilot and Chemical Indicator Expansion — Owner Review Table (PROMPT-014 / PROMPT-015)
 
-Source: `4A Medical Product Catalogue` (official PDF; supplied copy). Page numbers below are the printed catalogue pages. The photos were extracted from the official 58-page edition at `https://4amedical.com/4A_MedicalCatalogue.pdf` (SHA-256 `edbd4706...f5263`); its printed pages 8, 9, 13 and 28 match the supplied catalogue facts. Raw files stay under `media/source/4A/` and are not public.
+Source: `4A Medical Product Catalogue` (official PDF; supplied copy). Page numbers below are the printed catalogue pages. The photos were extracted from the official 58-page edition at `https://4amedical.com/4A_MedicalCatalogue.pdf` (SHA-256 `edbd4706...f5263`); its printed pages 8, 9, 13, 20, 21, 22, 28, 30 and 31 match the supplied catalogue facts. Raw files stay under `media/source/4A/` and are not public. All records are drafts with `status: draft` and `publicationApproved: false`.
 
 Brand relationship: **current non-exclusive** representation within the confirmed CSSD scope. Do not describe NIKAN as the exclusive distributor of 4A.
 
-| # | Product family (English) | Product family (Persian) | Product group / variant | REF | Dimensions | Source page | Missing / unverified information | Discrepancies / owner checks |
+Regulatory note: the owner supplied an older IRC export with 24 DORT-A product records and five Interlock records. All recorded regulatory validity dates have passed. They are **not** treated as current approval or import permission. No regulatory identifier, GTIN, IRC or IMD was added to any product record. Add a regulatory identifier only after the owner supplies an approved, verified mapping for the exact product/model.
+
+## Product families and variants
+
+| # | Product family (English) | Product family (Persian) | Product group / variant | REF / catalogue code | Dimensions | Source page | Missing / unverified information | Discrepancies / owner checks |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 4A Sterilization Flat Reels | رول‌های تخت استریلیزاسیون 4A | Flat reels; custom production specification (no orderable REF given) | Catalogue code `4AFR` (not a complete REF) | Width 5–60 cm custom; 100 m on request; standard length not stated | p. 8 | Full REFs and orderable sizes, packaging quantity, standard length, legal manufacturer details, IRC/GTIN, country of manufacture, regulatory status, stock/availability, price, IFU, shelf life | Catalogue statements for ISO 11607 and ISO 11140-1 are not independently verified. All widths are custom-made, so no fixed variants were invented. |
 | 2 | 4A Sterilization Gusset Reels | رول‌های استریلیزاسیون گیست 4A | Gusset reels; custom production specification (no orderable REF given) | Catalogue code `4AGR` (not a complete REF) | Width 7.5–50 cm custom; length not stated | p. 9 | Sterilization methods, process indicator data, standards, full REFs and orderable sizes, packaging quantity, length, legal manufacturer, IRC/GTIN, country, regulatory status, availability, price, IFU | The catalogue page does not state sterilization methods or standard compliance for gusset reels. These fields were left empty and must not be copied from flat reels. |
@@ -14,6 +18,17 @@ Brand relationship: **current non-exclusive** representation within the confirme
 | 6 | 4A Autoclave Tapes | نوارهای اتوکلاو 4A | Formaldehyde autoclave tape | `4AFOT1950`; `4AFOT2550` | 19 mm × 50 m; 25 mm × 50 m | p. 28 | Same as row 4 | Keep this group separate from steam/EO/plasma. |
 | 7 | 4A Autoclave Tapes | نوارهای اتوکلاو 4A | Hydrogen peroxide (plasma) autoclave tape | `4APT` | 19 mm × 25 m | p. 28 | Packaging quantity, legal manufacturer, IRC/GTIN, country, regulatory status, availability, price, IFU | Supplied catalogue lists only `4APT` at 19 mm × 25 m. The current 4A website also lists `4APT1925` and `4APT2525`; the 25 mm size was **not** added because it is absent from the supplied catalogue. Confirm the correct code/size list. |
 | 8 | 4A Autoclave Tapes | نوارهای اتوکلاو 4A | Autoclave tape without indicators | `4AAT1950`; `4AAT2550` | 19 mm × 50 m; 25 mm × 50 m | p. 28 | Packaging quantity, legal manufacturer, IRC/GTIN, country, regulatory status, availability, price, IFU | No sterilization method was assigned. The catalogue does not state a method for this tape. |
+| 9 | 4A Type 4 Steam Chemical Indicators | شاخص‌های شیمیایی بخار نوع ۴ برند 4A | Steam Type 4; Standard / Self-adhesive / Perforated (3 variants) | Catalogue code `4AC4` (no variant REFs printed) | Not stated | p. 20 | Individual variant REFs, dimensions, pack counts, legal manufacturer, IRC/GTIN, country, regulatory status, availability, price, IFU | Catalogue states ISO 11140-1 conformity and water-based non-toxic paint; certificate and standard conformity are not independently verified. The three photos are not individually labelled by variant form, so one family photo is used. |
+| 10 | 4A Type 5 Steam Chemical Indicators | شاخص‌های شیمیایی بخار نوع ۵ برند 4A | Steam Type 5; Standard / Self-adhesive (2 variants) | Catalogue code `4AC5` (no variant REFs printed) | Not stated | p. 21 | Individual variant REFs, dimensions, pack counts, exposure times, legal manufacturer, IRC/GTIN, country, regulatory status, availability, price, IFU | Catalogue states design for 121°C and 134°C steam cycle conditions but gives no exposure times on this page. Do not copy Type 6 times or add ISO compliance from another page. |
+| 11 | 4A Type 5 Steam Chemical Integrator | انتگراتور شیمیایی بخار نوع ۵ برند 4A | Steam Type 5 integrator (1 variant) | Catalogue code `4AC5INT` (no variant REF printed) | Not stated | p. 21 | Individual REF, dimensions, pack counts, cycle temperature/time, standards, legal manufacturer, IRC/GTIN, country, regulatory status, availability, price, IFU | Separate from the Type 5 indicator family. The catalogue statement comparing its result to a biological indicator is a performance statement, not independent verification. No biological indicator product was added. |
+| 12 | 4A Type 6 Steam Chemical Indicators | شاخص‌های شیمیایی بخار نوع ۶ برند 4A | Steam Type 6; Standard / Self-adhesive / Perforated × 3.5-minute / 7-minute (6 variants) | No product code or variant REF printed on p. 22 | Not stated | p. 22 | Product code, variant REFs, dimensions, pack counts, standards, legal manufacturer, IRC/GTIN, country, regulatory status, availability, price, IFU | Catalogue states 3.5-minute variants operate up to 15 minutes at 121°C and up to 3.5 minutes at 134°C, and 7-minute variants up to 20 minutes at 121°C and up to 7 minutes at 134°C. These are catalogue statements, not verification. Four photos are not individually labelled by variant; one family photo is used. |
+| 13 | 4A Ethylene Oxide Chemical Indicators | شاخص‌های شیمیایی اکسید اتیلن برند 4A | Ethylene oxide Type 5 indicator (1 variant) | Catalogue code `4AEOI` (no variant REF printed) | Not stated | p. 30 | Individual REF, dimensions, pack counts, cycle temperature/time/concentration, standards, legal manufacturer, IRC/GTIN, country, regulatory status, availability, price, IFU | The catalogue classifies this product as Type 5. Keep separate from steam, formaldehyde and hydrogen peroxide indicators. |
+| 14 | 4A Formaldehyde Chemical Indicators | شاخص‌های شیمیایی فرمالدهید برند 4A | Formaldehyde Type 4 indicator (1 variant) | Catalogue code `4AFOI` (no variant REF printed) | Not stated | p. 30 | Individual REF, dimensions, pack counts, cycle temperature/time/concentration, legal manufacturer, IRC/GTIN, country, regulatory status, availability, price, IFU | Catalogue places the product in Type 4 according to ISO 11140-1; standard and claim are not independently verified. Keep separate from EO, steam and hydrogen peroxide indicators. |
+| 15 | 4A Hydrogen Peroxide (Plasma) Chemical Indicators | شاخص‌های شیمیایی هیدروژن پراکسید (پلاسما) برند 4A | Hydrogen peroxide (plasma) Type 4 indicator (1 variant) | Catalogue code `4API` (no variant REF printed) | Not stated | p. 31 | Individual REF, dimensions, pack counts, cycle temperature/time/concentration, standards, legal manufacturer, IRC/GTIN, country, regulatory status, availability, price, IFU | Catalogue classifies this product as Type 4. Keep separate from EO, formaldehyde and steam indicators. |
+
+Biological indicators (catalogue printed p. 29) are **excluded** from NIKAN's commercial catalogue because they are not confirmed as approved products offered by NIKAN. The biological-indicator photo on p. 29 was not added.
+
+For all new chemical-indicator families, the catalogue codes are recorded as family catalogue codes, not as complete orderable REFs. No dimensions, pack quantities, prices or regulatory identifiers were invented. All 15 new variants remain `status: draft` and `publicationApproved: false`.
 
 ## Image review
 
@@ -23,8 +38,24 @@ Brand relationship: **current non-exclusive** representation within the confirme
 | `media/products/4a/4a-sterilization-gusset-reel.webp` | Gusset reels | Photo from printed p. 9; 458×456 source | `publicationApproved: false` |
 | `media/products/4a/4a-tyvek-reel.webp` | Tyvek reels | Photo from printed p. 13; 458×430 source | `publicationApproved: false` |
 | `media/products/4a/4a-autoclave-tapes.webp` | Autoclave tapes family | 2×2 composite of the four p. 28 tape photos (460×460) | `publicationApproved: false` |
+| `media/products/4a/4a-steam-type4-indicator.webp` | Type 4 steam indicators | Photo from printed p. 20; 458×437 source | `publicationApproved: false` |
+| `media/products/4a/4a-steam-type5-indicator.webp` | Type 5 steam indicators | Photo from printed p. 21; 221×211 source | `publicationApproved: false` |
+| `media/products/4a/4a-steam-type5-integrator.webp` | Type 5 steam integrator | Photo from printed p. 21; 459×454 source | `publicationApproved: false` |
+| `media/products/4a/4a-steam-type6-indicator.webp` | Type 6 steam indicators | Photo from printed p. 22; 222×218 source | `publicationApproved: false` |
+| `media/products/4a/4a-ethylene-oxide-indicator.webp` | Ethylene oxide indicators | Photo from printed p. 30; 459×458 source | `publicationApproved: false` |
+| `media/products/4a/4a-formaldehyde-indicator.webp` | Formaldehyde indicators | Photo from printed p. 30; 458×456 source | `publicationApproved: false` |
+| `media/products/4a/4a-hydrogen-peroxide-indicator.webp` | Hydrogen peroxide (plasma) indicators | Photo from printed p. 31; 458×459 source | `publicationApproved: false` |
 
-The four tape photos are not individually labelled by tape type in the catalogue. They are therefore used only as a family-level image and are not assigned to individual variants.
+The p. 20, p. 22, p. 30 and p. 31 images show the product families; where the catalogue does not label individual variant photos, the prepared image is family-level only. Source images are kept under `media/source/4A/` and are not public.
+
+## Owner questions for PROMPT-015
+
+1. Confirm whether NIKAN offers all seven new chemical-indicator families, and which variant forms (standard, self-adhesive, perforated) are approved for offer.
+2. Provide orderable REFs, dimensions, pack quantities, IFU/shelf life and legal manufacturer details for each variant; p. 22 has no printed product code for Type 6.
+3. Confirm the correct cycle parameter claims for Type 5 and Type 6 indicators and whether NIKAN may publish them.
+4. Confirm Persian commercial names and approved image/publication rights for the seven family photos.
+5. Confirm whether any verified current regulatory mapping exists (the older IRC export with 24 DORT-A and five Interlock records has expired validity dates and was not used). Do not add identifiers until an approved mapping is supplied.
+6. Confirm that biological indicators remain excluded from NIKAN's commercial catalogue.
 
 ## Draft state
 

@@ -94,6 +94,62 @@ const FOUR_A_PRODUCTS = [
     page: 28,
     variantCount: 9,
   },
+  {
+    contentId: "4a-steam-type4-indicator",
+    category: "chemical-indicators",
+    fa: "شاخص‌های شیمیایی بخار نوع ۴ برند 4A",
+    en: "4A Type 4 Steam Chemical Indicators",
+    page: 20,
+    variantCount: 3,
+  },
+  {
+    contentId: "4a-steam-type5-indicator",
+    category: "chemical-indicators",
+    fa: "شاخص‌های شیمیایی بخار نوع ۵ برند 4A",
+    en: "4A Type 5 Steam Chemical Indicators",
+    page: 21,
+    variantCount: 2,
+  },
+  {
+    contentId: "4a-steam-type5-integrator",
+    category: "chemical-indicators",
+    fa: "انتگراتور شیمیایی بخار نوع ۵ برند 4A",
+    en: "4A Type 5 Steam Chemical Integrator",
+    page: 21,
+    variantCount: 1,
+  },
+  {
+    contentId: "4a-steam-type6-indicator",
+    category: "chemical-indicators",
+    fa: "شاخص‌های شیمیایی بخار نوع ۶ برند 4A",
+    en: "4A Type 6 Steam Chemical Indicators",
+    page: 22,
+    variantCount: 6,
+  },
+  {
+    contentId: "4a-ethylene-oxide-indicator",
+    category: "chemical-indicators",
+    fa: "شاخص‌های شیمیایی اکسید اتیلن برند 4A",
+    en: "4A Ethylene Oxide Chemical Indicators",
+    page: 30,
+    variantCount: 1,
+  },
+  {
+    contentId: "4a-formaldehyde-indicator",
+    category: "chemical-indicators",
+    fa: "شاخص‌های شیمیایی فرمالدهید برند 4A",
+    en: "4A Formaldehyde Chemical Indicators",
+    page: 30,
+    variantCount: 1,
+  },
+  {
+    contentId: "4a-hydrogen-peroxide-indicator",
+    category: "chemical-indicators",
+    fa: "شاخص‌های شیمیایی هیدروژن پراکسید (پلاسما) برند 4A",
+    en: "4A Hydrogen Peroxide (Plasma) Chemical Indicators",
+    page: 31,
+    variantCount: 1,
+  },
 ] as const;
 
 const FOUR_A_TAPE_REFS = [
@@ -108,7 +164,11 @@ const FOUR_A_TAPE_REFS = [
   "4AAT2550",
 ] as const;
 
-const FOUR_A_CATEGORIES = ["sterilization-packaging", "sterilization-indicator-tapes"] as const;
+const FOUR_A_CATEGORIES = [
+  "sterilization-packaging",
+  "sterilization-indicator-tapes",
+  "chemical-indicators",
+] as const;
 
 const EDITORIAL_ARTICLES = [
   { contentId: "A009", fa: "شاخص‌های شیمیایی انواع ۱ تا ۶", en: "Chemical indicators Types 1–6" },
@@ -317,6 +377,34 @@ describe("real content pilot drafts", () => {
     expect(gussetReel.variants[0].sterilizationMethods).toEqual([]);
     const tyvekReel = faProducts.get("4a-tyvek-reel")!.parsed;
     expect(tyvekReel.variants[0].sterilizationMethods).toEqual(["plasma", "ethylene_oxide", "gamma"]);
+
+    const type4 = faProducts.get("4a-steam-type4-indicator")!.parsed;
+    expect(type4.variants.every((v: { sterilizationMethods: string[] }) => v.sterilizationMethods.join() === "steam")).toBe(true);
+    expect(type4.variants).toHaveLength(3);
+    const type5 = faProducts.get("4a-steam-type5-indicator")!.parsed;
+    expect(type5.variants.every((v: { sterilizationMethods: string[] }) => v.sterilizationMethods.join() === "steam")).toBe(true);
+    const integrator = faProducts.get("4a-steam-type5-integrator")!.parsed;
+    expect(integrator.variants[0].sterilizationMethods).toEqual(["steam"]);
+    const type6 = faProducts.get("4a-steam-type6-indicator")!.parsed;
+    expect(type6.variants).toHaveLength(6);
+    expect(type6.variants.every((v: { sterilizationMethods: string[] }) => v.sterilizationMethods.join() === "steam")).toBe(true);
+    expect(faProducts.get("4a-ethylene-oxide-indicator")!.parsed.variants[0].sterilizationMethods).toEqual(["ethylene_oxide"]);
+    expect(faProducts.get("4a-formaldehyde-indicator")!.parsed.variants[0].sterilizationMethods).toEqual(["formaldehyde"]);
+    expect(faProducts.get("4a-hydrogen-peroxide-indicator")!.parsed.variants[0].sterilizationMethods).toEqual(["hydrogen_peroxide"]);
+    for (const expected of FOUR_A_PRODUCTS) {
+      const record = enProducts.get(expected.contentId)!.parsed;
+      expect(record.regulatory).toBeUndefined();
+      expect(record.category).toBe(expected.category);
+    }
+    const chemicalIds = FOUR_A_PRODUCTS.filter((p) => p.category === "chemical-indicators");
+    expect(chemicalIds).toHaveLength(7);
+    expect(chemicalIds.map((p) => p.page)).toEqual([20, 21, 21, 22, 30, 30, 31]);
+    expect(chemicalIds.every((p) => !/biological/i.test(p.contentId))).toBe(true);
+    expect(
+      fs
+        .readdirSync(path.join(contentRoot, "products/en"))
+        .filter((name) => /biological/i.test(name)),
+    ).toEqual([]);
     expect(fs.existsSync(path.join(root, "media/source/4A/4A_MedicalCatalogue_official.pdf"))).toBe(true);
   });
 
@@ -372,6 +460,13 @@ describe("real content pilot drafts", () => {
       "media/products/4a/4a-sterilization-gusset-reel.webp",
       "media/products/4a/4a-tyvek-reel.webp",
       "media/products/4a/4a-autoclave-tapes.webp",
+      "media/products/4a/4a-steam-type4-indicator.webp",
+      "media/products/4a/4a-steam-type5-indicator.webp",
+      "media/products/4a/4a-steam-type5-integrator.webp",
+      "media/products/4a/4a-steam-type6-indicator.webp",
+      "media/products/4a/4a-ethylene-oxide-indicator.webp",
+      "media/products/4a/4a-formaldehyde-indicator.webp",
+      "media/products/4a/4a-hydrogen-peroxide-indicator.webp",
       "media/source/4A/4A_MedicalCatalogue_official.pdf",
     ]) {
       expect(existsInDist(asset), `${asset} must not enter public output`).toBe(false);
@@ -397,6 +492,20 @@ describe("real content pilot drafts", () => {
       "4A Sterilization Gusset Reels",
       "4A Tyvek Reels",
       "4A Autoclave Tapes",
+      "4A Type 4 Steam Chemical Indicators",
+      "4A Type 5 Steam Chemical Indicators",
+      "4A Type 5 Steam Chemical Integrator",
+      "4A Type 6 Steam Chemical Indicators",
+      "4A Ethylene Oxide Chemical Indicators",
+      "4A Formaldehyde Chemical Indicators",
+      "4A Hydrogen Peroxide (Plasma) Chemical Indicators",
+      "شاخص‌های شیمیایی بخار نوع ۴ برند 4A",
+      "شاخص‌های شیمیایی بخار نوع ۵ برند 4A",
+      "انتگراتور شیمیایی بخار نوع ۵ برند 4A",
+      "شاخص‌های شیمیایی بخار نوع ۶ برند 4A",
+      "شاخص‌های شیمیایی اکسید اتیلن برند 4A",
+      "شاخص‌های شیمیایی فرمالدهید برند 4A",
+      "شاخص‌های شیمیایی هیدروژن پراکسید (پلاسما) برند 4A",
       ...FOUR_A_TAPE_REFS,
     ]) {
       expect(text).not.toContain(title);

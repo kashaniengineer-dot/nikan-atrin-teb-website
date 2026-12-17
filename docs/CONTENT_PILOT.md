@@ -20,16 +20,25 @@ The records contain only the confirmed family names, brand and category. No REF,
 
 ### 4A catalogue pilot drafts (Persian + English)
 
-The PROMPT-014 pilot adds the `4a` brand (`current_nonexclusive`), draft categories `sterilization-packaging` and `sterilization-indicator-tapes`, and four bilingual product families derived only from the supplied official 4A Medical Product Catalogue:
+The PROMPT-014 pilot and PROMPT-015 expansion add the `4a` brand (`current_nonexclusive`), draft categories `sterilization-packaging`, `sterilization-indicator-tapes` and `chemical-indicators`, and eleven bilingual product families derived only from the supplied official 4A Medical Product Catalogue:
 
 - `4a-sterilization-flat-reel` — 4A Sterilization Flat Reels (printed p. 8; code 4AFR; one non-REF custom-production specification; width 5–60 cm, 100 m on request)
 - `4a-sterilization-gusset-reel` — 4A Sterilization Gusset Reels (printed p. 9; code 4AGR; one non-REF custom-production specification; width 7.5–50 cm; sterilization methods not stated and left empty)
 - `4a-tyvek-reel` — 4A Tyvek Reels (printed p. 13; code 4ATR; one non-REF custom-production specification; width 5–50 cm, 100 m on request; catalogue states plasma, and EO/gamma if needed)
 - `4a-autoclave-tapes` — 4A Autoclave Tapes (printed p. 28; nine explicit REF variants: `4ASAT1950`, `4ASAT2550`, `4AEOT1950`, `4AEOT2550`, `4AFOT1950`, `4AFOT2550`, `4APT`, `4AAT1950`, `4AAT2550`)
+- `4a-steam-type4-indicator` — 4A Type 4 Steam Chemical Indicators (printed p. 20; code 4AC4; 3 non-REF variants: standard, self-adhesive, perforated)
+- `4a-steam-type5-indicator` — 4A Type 5 Steam Chemical Indicators (printed p. 21; code 4AC5; 2 non-REF variants: standard, self-adhesive)
+- `4a-steam-type5-integrator` — 4A Type 5 Steam Chemical Integrator (printed p. 21; code 4AC5INT; 1 non-REF variant)
+- `4a-steam-type6-indicator` — 4A Type 6 Steam Chemical Indicators (printed p. 22; no product code printed; 6 non-REF variants: standard/self-adhesive/perforated in 3.5-minute and 7-minute versions)
+- `4a-ethylene-oxide-indicator` — 4A Ethylene Oxide Chemical Indicators (printed p. 30; code 4AEOI; 1 non-REF variant; Type 5 per catalogue)
+- `4a-formaldehyde-indicator` — 4A Formaldehyde Chemical Indicators (printed p. 30; code 4AFOI; 1 non-REF variant; Type 4 per catalogue)
+- `4a-hydrogen-peroxide-indicator` — 4A Hydrogen Peroxide (Plasma) Chemical Indicators (printed p. 31; code 4API; 1 non-REF variant; Type 4 per catalogue)
 
-Each recorded field has source-page evidence in the new additive `sourceDocument` / `evidence` fields (and `evidence` on variants). Every 4A record is `status: draft` with `publicationApproved: false`, `regulatoryVerification.status: not_verified` and empty commercial availability. No GTIN, IRC, IMD, country of manufacture, price, certification, legal manufacturer details or performance guarantee was invented. See `docs/4A_PILOT_REVIEW.md` for the owner review table.
+Biological indicators are excluded from NIKAN's commercial catalogue. The older owner-supplied IRC export (24 DORT-A records and five Interlock records) has only expired validity dates; it is not treated as current approval or import permission, and no regulatory identifier is added without an approved, verified mapping.
 
-Images: the three reel photos and the 2×2 composite of the four tape photos come from the official catalogue and are prepared as WebP files under `media/products/4a/`. Raw extracted photos and the official 58-page PDF are stored under `media/source/4A/` (outside `public/`, not copied to `dist/`). Every image and document asset has `publicationApproved: false`; final rights/publication review is pending. The supplied PDF's printed pages 8, 9, 13 and 28 match the facts; source images were extracted from the official current edition whose printed numbering matches.
+Each recorded field has source-page evidence in the additive `sourceDocument` / `evidence` fields (and `evidence` on variants). Every 4A record is `status: draft` with `publicationApproved: false`, `regulatoryVerification.status: not_verified` and empty commercial availability. No GTIN, IRC, IMD, country of manufacture, price, certification, legal manufacturer details or performance guarantee was invented. See `docs/4A_PILOT_REVIEW.md` for the owner review table.
+
+Images: the three reel photos, the 2×2 composite of the four tape photos and seven chemical-indicator photos come from the official catalogue and are prepared as WebP files under `media/products/4a/`. Raw extracted photos and the official 58-page PDF are stored under `media/source/4A/` (outside `public/`, not copied to `dist/`). Every image and document asset has `publicationApproved: false`; final rights/publication review is pending. The supplied PDF's printed pages 8, 9, 13, 20, 21, 22, 28, 30 and 31 match the facts; source images were extracted from the official current edition whose printed numbering matches. The biological-indicator page 29 was not used.
 
 ### Scientific editorial planning drafts (Persian + English)
 
@@ -101,8 +110,8 @@ Production authentication is still not configured. Do not enter credentials or p
 
 ## Remaining limitations and owner actions
 
-- MARGAL product specifications (REF, dimensions, GTIN, IRC, country of manufacture, materials, sterilization methods, documents, images and regulatory verification) are not recorded yet. The 4A pilot records only catalogue-documented families/variants and source pages; full reel REFs, packaging, legal manufacturer details, identifiers and approvals still need owner confirmation.
+- MARGAL product specifications (REF, dimensions, GTIN, IRC, country of manufacture, materials, sterilization methods, documents, images and regulatory verification) are not recorded yet. The 4A pilot records only catalogue-documented families/variants and source pages; full family/variant REFs, packaging, legal manufacturer details, identifiers and approvals still need owner confirmation. No biological indicator was added.
 - Real scientific article content, real identity-verified authors/reviewers, references, editorial approvals and translation approvals are not recorded yet.
 - Authenticated remote review is not available; the owner reviews drafts locally with the private preview or the CMS local repository workflow.
 - No public deploy, merge to `main`, external account, paid service or production auth setup was done.
-- Owner actions: review the seven MARGAL product family names/categories and the brand relationship; review `docs/4A_PILOT_REVIEW.md` for the 4A pilot (including the `4APT` size/code discrepancy, reel REFs/packaging, legal manufacturer details and image rights); supply reviewed article content from ChatGPT and real reviewer/author records; approve remaining product/article media assets (the NIKAN logo is already approved and integrated); approve CMS roles, final domain and production auth/branch protection.
+- Owner actions: review the seven MARGAL product family names/categories and the brand relationship; review `docs/4A_PILOT_REVIEW.md` for the 4A pilot and chemical-indicator expansion (including the `4APT` size/code discrepancy, reel and indicator REFs/packaging, Type 6 missing code, legal manufacturer details, image rights, and the expired historical IRC export); supply reviewed article content from ChatGPT and real reviewer/author records; approve remaining product/article media assets (the NIKAN logo is already approved and integrated); approve CMS roles, final domain and production auth/branch protection.
