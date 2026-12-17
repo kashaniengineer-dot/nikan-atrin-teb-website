@@ -66,7 +66,7 @@ Open on the local computer:
 - Standards library: `http://localhost:3000/standards/` and `/en/standards/`
 - Admin CMS shell: `http://localhost:3000/admin/index.html` (the product editor is opened through the local CMS workflow below)
 
-All fixture pages are `noindex`; fixture build output must not be deployed. The provisional NIKAN wordmark is kept until a final approved logo asset exists.
+All fixture pages are `noindex`; fixture build output must not be deployed. The owner-approved NIKAN Logo Design 06 is integrated in the header, hero brand panel and footer, along with favicon and social-sharing assets.
 
 ## CMS product editor review
 
@@ -92,4 +92,4 @@ Production authentication is still not configured. Do not enter credentials or p
 - Real scientific article content, real identity-verified authors/reviewers, references, editorial approvals and translation approvals are not recorded yet.
 - Authenticated remote review is not available; the owner reviews drafts locally with the private preview or the CMS local repository workflow.
 - No public deploy, merge to `main`, external account, paid service or production auth setup was done.
-- Owner actions: review the seven product family names/categories and the brand relationship; provide approved product source data; supply reviewed article content from ChatGPT and real reviewer/author records; approve final logo/media assets; approve CMS roles, final domain and production auth/branch protection.
+- Owner actions: review the seven product family names/categories and the brand relationship; provide approved product source data; supply reviewed article content from ChatGPT and real reviewer/author records; approve remaining product/article media assets (the NIKAN logo is already approved and integrated); approve CMS roles, final domain and production auth/branch protection.

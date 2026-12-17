@@ -13,6 +13,7 @@ Nikan Atrin Teb international medical equipment and sterilization knowledge plat
 - Preserve Persian RTL and English LTR behavior.
 - Keep categories and brands data-driven through content collections.
 - Keep the visual identity consistent with `docs/DESIGN_SYSTEM.md`; do not redesign without approval.
+- Preserve the owner-approved NIKAN Logo Design 06 exactly. The unmodified master is `media/brand/NIKAN-Logo.png`; derived web/favicon/social assets in `public/brand/` and `public/favicon.ico` may only be cropped or proportionally resized. Never redraw, recolour, regenerate, mirror or substitute the logo, do not claim raster assets are vector, keep the logo on white/off-white backing, and never modify MARGAL's independent identity.
 - Use only the centralized publication helpers in `src/lib/publication.ts` and `src/lib/public-content.ts` for every public surface (listings, details, hreflang/counterparts, related links, downloads, media).
 - Do not weaken the fail-closed policy, translation rules or scientific governance checks to make content appear.
 - Never put fixtures in `src/content`; test fixtures live only under `tests/fixtures` and load only with `CONTENT_TEST_FIXTURES=1`. They must never enter normal or production builds.
@@ -20,7 +21,7 @@ Nikan Atrin Teb international medical equipment and sterilization knowledge plat
 - Keep commercial availability separate from regulatory verification. Treat past `expiresAt` as expired and never present it as current verification.
 - Keep the quotation basket free of personal information and limited to the documented product-only browser storage fields; comparison is limited to 3 unique products.
 - Keep Persian RTL and English LTR catalogue behavior in parity, with reusable components and minimal client JavaScript.
-- Keep source media in `media/`, not `public/`; only approved referenced assets may be published.
+- Keep source media in `media/`, not `public/`; only approved referenced assets may be published. Approved static brand identity assets (the NIKAN logo derivatives, favicons and social image) are the documented exception and live under `public/brand/` and `/favicon.ico`.
 - Use the pure Knowledge Center helpers in `src/lib/knowledge.ts` and public loaders in `src/lib/knowledge-content.ts`; never show unapproved articles, standards, glossary terms, tools, author/reviewer profiles or figures.
 - Do not invent author credentials, reading claims, references, standard statuses, localized topic labels or legal-requirement claims. Do not reproduce copyrighted standard text; always keep the not-a-legal-requirement-in-every-country and educational-limitations notes where applicable.
 - Keep Persian RTL and English LTR Knowledge Center pages in parity with reusable components and minimal client JavaScript; approved article figures must pass the media manifest.

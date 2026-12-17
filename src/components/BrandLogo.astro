@@ -1,0 +1,33 @@
+---
+import { brand } from "../lib/brand";
+
+interface Props {
+  locale: "fa" | "en";
+  context?: "header" | "footer" | "hero";
+  loading?: "eager" | "lazy";
+  fetchpriority?: "high" | "low" | "auto";
+  class?: string;
+}
+const {
+  locale,
+  context = "header",
+  loading = "eager",
+  fetchpriority = "auto",
+  class: className,
+} = Astro.props;
+const isFa = locale === "fa";
+const alt = isFa ? brand.legalFa : brand.legal;
+---
+
+<picture class:list={["brand-logo", `brand-logo--${context}`, className]}>
+  <source srcset={brand.logo.fullWebp} type="image/webp" />
+  <img
+    src={brand.logo.fullPng}
+    width={brand.logo.width}
+    height={brand.logo.height}
+    alt={alt}
+    loading={loading}
+    decoding="async"
+    fetchpriority={fetchpriority}
+  />
+</picture>

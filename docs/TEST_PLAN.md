@@ -97,6 +97,24 @@ Observed in the cloud preview browser on `/search/` (fa, RTL) and `/en/search/` 
 - Keyboard checks: `/` focuses the input from the page; ArrowDown from the input focuses the first result; ArrowDown/ArrowUp wrap; Home/End jump to first/last; Escape clears the query and restores the initial state.
 - No horizontal overflow at 1440px or 390px on either locale with results shown; screenshots reviewed for Persian RTL, English LTR and mobile layouts. Taxonomy false positives found in visual review (generic `en` slug token and `verification` label) were removed and covered by regression tests.
 
+## Approved brand integration and homepage checks (PROMPT-013)
+
+Automated and observed on `dev/brand-integration`:
+
+- `npm run check`: 0 errors, 0 warnings, 0 hints (104 files).
+- `npm test`: 11 test files, 109 tests passed, including `tests/brand.test.ts` assertions that the master logo SHA-256 and 2172×724 dimensions are unchanged, optimized full-lockup/OG dimensions match `src/lib/brand.ts`, all favicon/app/social assets exist, and no mislabelled logo SVG is shipped.
+- `npm run build:preview && npm run scan:dist:preview` passed; production-mode test build with `SITE_URL=https://ci-test.invalid` produced 28 pages and `npm run scan:dist:production` passed; `npm audit` and `npm audit --omit=dev` reported 0 vulnerabilities.
+- Isolated fixture preview built 61 pages into `tests/.tmp/review-preview` (test-only, never production).
+- Cloud browser checks on Persian `/`, English `/en/`, Persian `/search/` and English `/en/search/` at 1440px and 390px:
+  - correct `lang`/`dir` (`fa`/`rtl`, `en`/`ltr`) and zero horizontal overflow on all four pages at both widths;
+  - header logo loaded as WebP at 177×36px (desktop) and 148×30px (mobile); hero logo loaded on homepages; lazy footer logo loaded after scrolling (natural width 1200px);
+  - mobile menu opens with `aria-expanded="true"` and visible navigation on both languages;
+  - favicon `/favicon.ico`, absolute `og:image` `/brand/nikan-og-image.png`, `og:image:width=1200`, `og:image:height=630` and `theme-color=#03284d` are emitted;
+  - homepage hero has no gradient (`background-image: none`) and uses the off-white surface; Persian desktop heading now wraps onto two balanced lines;
+  - search query checks `بخار` (fa) and `steam` (en) return 2 fixture results each with the synonym panel visible and zero overflow at 1440px and 390px;
+  - extra 320px header check: no overflow, logo 128×26px, language switch and menu button remain inside the viewport.
+- Screenshots for visual review are generated under `tests/.tmp/review-shots/` (git-ignored temporary output, not committed): `fa-home`, `en-home`, `fa-search`, `en-search` at desktop and mobile widths.
+
 ## CMS prototype checks
 
 Automated/observed during PROMPT-008 and PROMPT-009:

@@ -85,6 +85,12 @@ Open `http://localhost:3000/knowledge/` (Persian RTL), `http://localhost:3000/en
 - Accessible controls: labels, content-type chips, live result count, `/` shortcut, Arrow/Home/End/Escape keyboard navigation and URL state. No backend, paid service or new dependency.
 - Architecture, evaluation, safety rules, tests and fixture preview: `docs/SEARCH.md`.
 
+## Approved brand identity
+- Approved identity: **NIKAN Logo Design 06**. The unmodified 2172×724 PNG master lives at `media/brand/NIKAN-Logo.png` (SHA-256 recorded in `src/lib/brand.ts` and locked by `tests/brand.test.ts`).
+- Optimized web assets live in `public/brand/`: cropped full-lockup PNG/WebP (1200×244), monogram-only crop, app icons (192/512), apple-touch icon, favicon PNGs plus root `/favicon.ico`, and a 1200×630 Open Graph image. Assets are derived only by cropping and proportional resizing; no raster-as-vector claim is made.
+- `src/components/BrandLogo.astro` renders the logo in the header, homepage brand panel and footer. `src/layouts/BaseLayout.astro` adds favicon, theme-colour, Open Graph/Twitter and site-name metadata. MARGAL's independent identity is unchanged.
+- Palette, logo clear space, minimum sizes, responsive behaviour and contrast rules: `docs/DESIGN_SYSTEM.md`.
+
 ## CMS (local prototype)
 - Admin UI: `/admin/index.html`, config: `public/admin/config.yml` (Sveltia CMS, schema-validated).
 - The pinned Sveltia CMS 5.8.0 bundle is self-hosted at `/admin/vendor/sveltia-cms-5.8.0.js` with its MIT license and SHA-256 provenance in `public/admin/vendor/README.md`; the matching official schema is copied to `tests/schemas/` for CI validation.
@@ -105,4 +111,4 @@ Target: ordinary static shared hosting (for example Netafraz). No serverless fun
 - Owner instructions, safety notes and limitations: `docs/CONTENT_PILOT.md`.
 
 ## Status
-PROMPT-012 complete on `dev/unified-search` (not merged to `main`). Unified bilingual search and scientific navigation are implemented over approved public content; the current production search index is empty because all real product/scientific records remain drafts. See `docs/SEARCH.md`, `docs/CONTENT_PILOT.md`, `docs/CATALOGUE.md`, `docs/KNOWLEDGE.md` and `docs/TEST_PLAN.md`.
+PROMPT-013 complete on `dev/brand-integration` (not merged to `main`). The approved NIKAN Logo Design 06 identity is integrated with optimized web/favicon/social assets, an updated design system and refined bilingual editorial homepages. Unified bilingual search from PROMPT-012 and all catalogue, Knowledge Center, CMS and publication safeguards remain intact; the current production search index is empty because all real product/scientific records remain drafts. See `docs/DESIGN_SYSTEM.md`, `docs/SEARCH.md`, `docs/CONTENT_PILOT.md`, `docs/CATALOGUE.md`, `docs/KNOWLEDGE.md` and `docs/TEST_PLAN.md`.

@@ -17,3 +17,5 @@
 - Target LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1, subject to real-world verification.
 - The `site` value in `astro.config.mjs` must be updated to the final domain before production.
 - Search pages (`/search/`, `/en/search/`) are normal crawlable bilingual pages with self-canonical and reciprocal hreflang when approved public content exists. When the production search index is empty they are `noindex`, emit no hreflang and are filtered from the sitemap. Search index JSON endpoints are data files, not HTML pages, and are not added to the sitemap.
+- Every page emits `og:site_name`, `og:image` (absolute 1200×630 approved brand image), `og:image:width`, `og:image:height`, `og:image:alt` and `twitter:card=summary_large_image`/`twitter:image`. Preview pages remain `noindex`; absolute social URLs use the configured site origin.
+- Every page links the approved favicon set (`/favicon.ico`, 32×32 and 16×16 PNG, 180×180 apple-touch-icon) and the approved deep-navy `theme-color` (`#03284d`). Brand images must not be recoloured, regenerated or represented as vector files.

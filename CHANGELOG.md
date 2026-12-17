@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 - PROMPT-013 approved brand identity integration and premium visual refinement
+- Integrated the owner-approved **NIKAN Logo Design 06**. Kept the original 2172×724 PNG master unchanged at `media/brand/NIKAN-Logo.png` with a recorded SHA-256 and added cropped, proportionally resized WebP/PNG web assets, a faithful monogram-only crop, multi-size favicon/app icons and a 1200×630 social-sharing image. No redraw, recolour, vector claim or substitute logo; MARGAL's identity is unchanged.
+- Added `BrandLogo.astro` and placed the approved logo in the desktop/mobile header, homepage brand panel and footer (on a white plate in the dark footer). Added favicon, apple-touch-icon, theme-color, Open Graph/Twitter image and site-name metadata in `BaseLayout.astro`.
+- Updated design tokens and `docs/DESIGN_SYSTEM.md` to the approved deep navy `#03284d`, turquoise `#00a8a2`/`#00c2b8`, accessible teal `#006d73`, off-white `#f5f7f6` and restrained neutrals, with documented contrast ratios, logo clear space, minimum sizes and responsive behaviour.
+- Refined both bilingual homepages into an editorial Swiss-industrial composition: off-white hero with approved brand panel, two-column product category index, deep-navy Knowledge Center entrance with numbered links, hairline brand rows, rule-topped standards features, editorial tools list, factual about/contact blocks and consistent search entry points. Removed the homepage placeholder visual, card-heavy layout, gradient hero and hover lifts.
+- Kept search, catalogue, Knowledge Center, CMS, scientific publication and SEO behaviour intact; aligned the search synonym panel and chips with the approved palette; removed the provisional wordmark from the header and footer.
+- Added brand asset integrity tests and documented the approved identity across README, AGENTS, architecture, SEO, content-pilot, test-plan, TASKS and CHANGELOG. No public deploy, merge to `main`, paid service or unapproved content publication.
+
 ## 0.8.0 - PROMPT-012 unified search and scientific navigation
 - Added a fast bilingual site-wide search over approved public products, categories, brands, scientific articles, standards, glossary terms, documents/downloads and tools. The static JSON index (`/search-index/fa.json`, `/search-index/en.json`) is generated at build time only from the centralized public loaders; drafts, unapproved translations, private assets, editorial-preview output and real draft pilot records never enter it.
 - Added Persian/Arabic spelling and digit normalization, exact technical abbreviations, compact REF identifier and standard number matching, deterministic ranking and grouped results by content type.

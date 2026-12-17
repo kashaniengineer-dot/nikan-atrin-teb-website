@@ -38,6 +38,7 @@
 - Markdown renders through Astro 7's Sätteri processor (`render(entry)` from `astro:content`), not the removed `entry.render()`.
 - A Sätteri HAST plugin drops raw HTML nodes from Markdown so editor-inserted scripts are not emitted.
 - Source media lives in `media/` (outside `public/`). A build-time route `/public-media.json` lists only approved assets referenced by public pages; the `astro:build:done` hook copies exactly those files into `dist/media` and deletes the manifest. Preview build mode is default; production mode requires `SITE_URL` and rejects fixtures.
+- Approved brand identity assets are handled separately: the unmodified logo master stays in `media/brand/NIKAN-Logo.png` and is not copied to `dist`; cropped/resized derivatives, monogram icons, favicons and the social image are static approved assets under `public/brand/` and `/favicon.ico`. `src/components/BrandLogo.astro` renders the logo in the header, homepage brand panel and footer; `src/layouts/BaseLayout.astro` emits favicon, theme-colour and Open Graph/Twitter metadata. See `docs/DESIGN_SYSTEM.md`.
 
 ## Catalogue experience
 

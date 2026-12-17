@@ -28,12 +28,17 @@
 - [x] PROMPT-012: evaluate Pagefind vs a lightweight static index, document the decision, preserve catalogue/Knowledge Center/CMS/editorial preview behavior and the provisional wordmark.
 - [x] PROMPT-012: add unit and isolated fixture integration tests for bilingual search, synonyms, draft exclusion, keyboard accessibility and index integrity; update docs/TASKS/CHANGELOG.
 - [x] PROMPT-012: pass checks, tests, preview and production builds/scans, audits and browser verification; commit/push only `dev/unified-search` and verify GitHub Actions.
+- [x] PROMPT-013: preserve the approved NIKAN Logo Design 06 raster master unchanged and create optimized full-lockup, monogram, favicon/app icon and social-sharing assets without redrawing or recolouring; keep MARGAL identity untouched.
+- [x] PROMPT-013: integrate the approved logo in desktop/mobile headers, homepage brand panel, footer and browser/social metadata (`BrandLogo.astro`, `BaseLayout.astro`).
+- [x] PROMPT-013: update the design system and tokens to deep navy, turquoise, off-white and restrained neutrals; document logo clear space, minimum sizes, responsive behaviour, typography and contrast.
+- [x] PROMPT-013: refine both bilingual homepages and shared visual components (header, hero, product categories, Knowledge Center entrance, brands, standards, tools, about, contact, footer and search consistency) in an editorial Swiss-industrial direction without excessive cards, gradients, shadows or invented claims.
+- [x] PROMPT-013: add brand asset tests; run checks, tests, preview/production builds and scans, dependency audits and bilingual desktop/mobile visual verification; update docs and push only `dev/brand-integration`.
 - [ ] Owner: approve Sveltia CMS and editorial roles.
 - [ ] Owner: provide final domain, production auth/App registration and branch protection settings.
 - [ ] Owner/reviewers: provide real approved content, identities, references and media rights evidence.
 - [ ] Owner: review draft MARGAL product names/categories and provide confirmed product source data (REF, dimensions, identifiers, manufacturer, media rights, regulatory verification) before any field is filled.
 - [ ] Owner/scientific reviewers: supply reviewed article content for A001/A009/A012/A029/A065 plus real identity-verified authors, reviewers and verified references.
-- [ ] Owner: approve final logo asset (keep provisional NIKAN wordmark until then).
+- [x] Owner: approve final logo asset (NIKAN Logo Design 06) and integrate it without redrawing.
 - [ ] Scientific reviewers: review the search synonym groups and navigation taxonomy keywords before production launch (they are navigation aids, not equivalence claims).
 - [ ] Maintainer: after approval/merge, update CMS branch from `dev/content-pilot` to the production branch, configure auth `base_url`, then connect production hosting.
 - [ ] Maintainer: manually exercise Sveltia **Work with Local Repository** in local Chrome/Edge/Brave (not available in the cloud preview browser).

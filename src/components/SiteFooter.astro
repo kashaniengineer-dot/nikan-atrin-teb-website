@@ -1,5 +1,6 @@
 ---
 import { brand } from "../lib/brand";
+import BrandLogo from "./BrandLogo.astro";
 
 interface Props {
   locale: "fa" | "en";
@@ -75,10 +76,20 @@ const placeholderNote = isFa
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="wordmark" href={isFa ? "/" : "/en/"}>{isFa ? brand.displayFa : brand.display}<span>.</span></a>
-        <p>{isFa ? "پلتفرم بین‌المللی دانش و کاتالوگ حرفه‌ای B2B برای تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت." : "An international scientific knowledge platform and professional B2B medical product catalogue for medical equipment, sterilization and infection prevention."}</p>
-        <ul style="list-style:none;padding:0;margin:var(--space-4) 0 0;display:flex;flex-direction:column;gap:var(--space-1);">
-          {companyLines.map((line) => <li style="font-size:var(--text-sm);color:rgba(255,255,255,0.7);">{line}</li>)}
+        <a
+          class="footer-logo"
+          href={isFa ? "/" : "/en/"}
+          aria-label={isFa ? `${brand.legalFa} — خانه` : `${brand.legal} — Home`}
+        >
+          <BrandLogo locale={locale} context="footer" loading="lazy" />
+        </a>
+        <p class="footer-tagline">
+          {isFa
+            ? "پلتفرم بین‌المللی دانش و کاتالوگ حرفه‌ای B2B برای تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت."
+            : "An international scientific knowledge platform and professional B2B medical product catalogue for medical equipment, sterilization and infection prevention."}
+        </p>
+        <ul class="footer-company-list">
+          {companyLines.map((line) => <li>{line}</li>)}
         </ul>
       </div>
       <div class="footer-col">
@@ -100,8 +111,8 @@ const placeholderNote = isFa
         </ul>
       </div>
     </div>
-    <p class="notice" style="margin-top:var(--space-8);border-inline-start-color:var(--color-bronze);background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7);">
-      <strong style="color:#fff;">{isFa ? "یادداشت:" : "Note:"}</strong> {placeholderNote}
+    <p class="notice footer-note">
+      <strong>{isFa ? "یادداشت:" : "Note:"}</strong> {placeholderNote}
     </p>
     <div class="footer-bottom">
       <span>{copyright}</span>

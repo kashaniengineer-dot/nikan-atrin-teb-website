@@ -1,5 +1,6 @@
 ---
 import { brand } from "../lib/brand";
+import BrandLogo from "./BrandLogo.astro";
 
 interface Props {
   locale: "fa" | "en";
@@ -31,28 +32,49 @@ const nav = isFa
       { href: `${base}/contact`, label: "Contact" },
     ];
 
-const wordmark = isFa ? brand.displayFa : brand.display;
 const menuLabel = isFa ? "منو" : "Menu";
 const searchHref = `${base}/search`;
 const searchLabel = isFa ? "جست‌وجو در سایت" : "Search the site";
+const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+
+function isCurrent(href: string): boolean {
+  const target = href.replace(/\/+$/, "") || "/";
+  if (currentPath === target) return true;
+  if (target === "/" || target === "/en") return false;
+  return currentPath.startsWith(`${target}/`);
+}
 ---
 
 <header class="site-header">
   <div class="container">
-    <a class="wordmark" href={isFa ? "/" : "/en/"} aria-label={brand.legal}>
-      {wordmark}<span>.</span>
+    <a
+      class="brand-logo-link"
+      href={isFa ? "/" : "/en/"}
+      aria-label={isFa ? `${brand.legalFa} — خانه` : `${brand.legal} — Home`}
+    >
+      <BrandLogo locale={locale} context="header" loading="eager" fetchpriority="high" />
     </a>
 
     <nav class="site-nav" aria-label={isFa ? "ناوبری اصلی" : "Primary navigation"}>
       <ul>
         {nav.map((item) => (
-          <li><a href={item.href}>{item.label}</a></li>
+          <li>
+            <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+              {item.label}
+            </a>
+          </li>
         ))}
       </ul>
     </nav>
 
     <div class="header-actions">
-      <a class="icon-btn search-open" href={searchHref} aria-label={searchLabel} title={searchLabel}>
+      <a
+        class="icon-btn search-open"
+        href={searchHref}
+        aria-label={searchLabel}
+        title={searchLabel}
+        aria-current={isCurrent(searchHref) ? "page" : undefined}
+      >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle>
           <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
@@ -61,7 +83,14 @@ const searchLabel = isFa ? "جست‌وجو در سایت" : "Search the site";
       <a class="lang-switch" href={otherHref} hreflang={otherLocale} lang={otherLocale}>
         {otherLocale === "fa" ? "فارسی" : "English"}
       </a>
-      <button class="nav-toggle" type="button" aria-label={menuLabel} aria-expanded="false" data-nav-toggle>
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-label={menuLabel}
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        data-nav-toggle
+      >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <line x1="3" y1="6" x2="21" y2="6"></line>
           <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -71,11 +100,24 @@ const searchLabel = isFa ? "جست‌وجو در سایت" : "Search the site";
     </div>
   </div>
 
-  <nav class="mobile-nav" aria-label={isFa ? "ناوبری موبایل" : "Mobile navigation"} data-mobile-nav>
+  <nav
+    class="mobile-nav"
+    id="mobile-nav"
+    aria-label={isFa ? "ناوبری موبایل" : "Mobile navigation"}
+    data-mobile-nav
+  >
     <ul>
-      <li><a href={searchHref}>{isFa ? "جست‌وجوی یکپارچه" : "Unified search"}</a></li>
+      <li>
+        <a href={searchHref} aria-current={isCurrent(searchHref) ? "page" : undefined}>
+          {isFa ? "جست‌وجوی یکپارچه" : "Unified search"}
+        </a>
+      </li>
       {nav.map((item) => (
-        <li><a href={item.href}>{item.label}</a></li>
+        <li>
+          <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+            {item.label}
+          </a>
+        </li>
       ))}
     </ul>
   </nav>

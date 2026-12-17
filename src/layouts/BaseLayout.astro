@@ -109,7 +109,11 @@ const jsonLdList = (Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map
     <title>{title} — {siteName}</title>
     {description && <meta name="description" content={description} />}
     <meta name="robots" content={noindexFinal ? "noindex, nofollow" : "index, follow"} />
-    <meta name="theme-color" content="#102c43" />
+    <meta name="theme-color" content="#03284d" />
+    <link rel="icon" href={brand.logo.favicon} sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href={brand.logo.favicon32} />
+    <link rel="icon" type="image/png" sizes="16x16" href={brand.logo.favicon16} />
+    <link rel="apple-touch-icon" sizes="180x180" href={brand.logo.appleTouchIcon} />
     {canonicalHref && <link rel="canonical" href={canonicalHref} />}
     {emitAlternates && resolvedAlternates.map((alt) => (
       <link
@@ -126,6 +130,13 @@ const jsonLdList = (Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map
     {description && <meta property="og:description" content={description} />}
     <meta property="og:type" content={ogType ?? "website"} />
     <meta property="og:locale" content={locale === "fa" ? "fa_IR" : "en_US"} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:image" content={absoluteUrl(brand.logo.ogImage)} />
+    <meta property="og:image:width" content={String(brand.logo.ogImageWidth)} />
+    <meta property="og:image:height" content={String(brand.logo.ogImageHeight)} />
+    <meta property="og:image:alt" content={isFa ? "نشان نیکان آترین طب" : "Nikan Atrin Teb logo"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={absoluteUrl(brand.logo.ogImage)} />
     {jsonLdList.map((item) => (
       <script type="application/ld+json" set:html={serializeJsonLd(item)} />
     ))}

@@ -1,108 +1,168 @@
 # Design System
 
-## Principles
-- Premium, scientific, industrial and editorial.
-- Refined, trustworthy, distinctive, spacious.
-- No generic gradients, heavy shadows, oversized icons or decorative clutter.
-- Bronze accent used sparingly.
+## Brand foundation
+- Approved identity: **NIKAN Logo Design 06**, approved by the company owner.
+- Display brand: **NIKAN**; legal company name: **Nikan Atrin Teb**; scientific section: **NIKAN Knowledge Center**.
+- The exact approved monogram, wordmark, typography, proportions and colours are preserved. The logo is never redesigned, recoloured, regenerated, distorted or replaced.
+- MARGAL keeps its independent visual identity and is never modified or redrawn as part of NIKAN branding.
+- Visual character: internationally credible medical technology and scientific knowledge platform with a European industrial and Swiss editorial aesthetic. Calm typography, generous whitespace, hairline rules, editorial indexes and restrained colour. No generic gradients, oversized shadows, decorative clutter or unnecessary animation.
+
+## Approved logo assets
+| Asset | Path | Notes |
+|---|---|---|
+| Raster master (unmodified) | `media/brand/NIKAN-Logo.png` | 2172×724 PNG, white background; SHA-256 `c5d02b129284423f288a18f930b27a40a2ff3ef5e13e73f555f7de8fafdcb190`. Source master, not copied into `dist/`. |
+| Full lockup PNG | `/brand/nikan-logo-full.png` | 1200×244, cropped from the master with 24px safety padding; no redraw. |
+| Full lockup WebP | `/brand/nikan-logo-full.webp` | Same 1200×244 crop for modern browsers. |
+| Monogram crop PNG | `/brand/nikan-logo-monogram.png` | Cropped from the approved monogram only, aspect ratio preserved. |
+| App/favicon icons | `/brand/nikan-icon-512.png`, `/brand/nikan-icon-192.png`, `/brand/apple-touch-icon.png`, `/favicon.ico`, `/brand/favicon-32x32.png`, `/brand/favicon-16x16.png` | Faithful monogram crop on a white square; multi-size ICO for 16/32/48px. |
+| Social-sharing image | `/brand/nikan-og-image.png` (WebP companion available) | 1200×630 white canvas with the approved lockup, navy top rule and turquoise bottom rule. |
+
+Rules:
+- Retain the raster master because faithful vector conversion is unavailable. No SVG wrapper is presented as a "true vector" logo.
+- A transparent logo version is not produced because the approved master has a baked white matte. Keep the logo on white or off-white surfaces; in dark areas use a white logo plate.
+- Never recolour, redraw, retype, rotate, stretch or apply effects to the logo.
+- Derived assets use only cropping and proportional resampling.
+
+### Clear space
+- Keep clear space of at least 25% of the lockup height on every side.
+- Do not place text, icons, borders or competing graphics inside this zone.
+- In the dark footer, the lockup sits on a white plate with padding; the navy wordmark is never placed directly on navy.
+
+### Minimum display size
+- Full lockup: at least 160px wide in digital UI (about 33px high); do not use the full lockup below 140px wide.
+- Header: 36px high on desktop, 30px on mobile, 26px below 360px viewport width.
+- Footer: 32px high on a white plate; hero brand panel: up to 520px wide.
+- Monogram icon: 16px minimum (favicon), 180px for apple-touch-icon, 512px for app/social use.
+
+### Responsive logo behaviour
+- `src/components/BrandLogo.astro` renders `<picture>` with WebP and PNG fallback, intrinsic `width`/`height` and automatic height.
+- Header logo loads eagerly with high priority; footer logo loads lazily. Hero logo uses the shared component and scales within the panel.
+- Width is always `auto`; the intrinsic 1200:244 ratio is preserved at all breakpoints.
+- In RTL the logo is not mirrored because it is an approved brand mark.
 
 ## Color tokens
 | Token | Value | Use |
 |---|---|---|
-| `--color-navy` | #102c43 | Primary, headings, primary buttons |
-| `--color-teal` | #087f8c | Accent, links, secondary emphasis |
-| `--color-pale-blue` | #bddde0 | Soft backgrounds, badges |
-| `--color-off-white` | #f3f6f7 | Surface backgrounds |
-| `--color-bronze` | #b58d58 | Sparse accent, notices |
-| `--color-text` | #1a2433 | Body text |
-| `--color-text-muted` | #4a5568 | Secondary text |
-| `--color-border` | #d6e0e2 | Borders |
+| `--color-navy` | `#03284d` | Primary, headings, primary buttons, dark footer and Knowledge Center band |
+| `--color-turquoise` | `#00a8a2` | Decorative brand accent: hairline rules, active nav underline, notice edge, large non-text highlights |
+| `--color-turquoise-bright` | `#00c2b8` | Accent on deep navy surfaces (contrast ≈5.0:1 on `#03284d`) |
+| `--color-teal` | `#006d73` | Accessible accent for links, eyebrows, labels and hover text on light surfaces |
+| `--color-pale-blue` | `#dcebed` | Soft cool neutral background where needed |
+| `--color-off-white` | `#f5f7f6` | Primary surface background, hero, notices |
+| `--color-bronze` | `#9a866a` | Restrained warm neutral for sparse legacy notice/warning accents |
+| `--color-text` | `#12212f` | Body text |
+| `--color-text-muted` | `#3f4b57` | Secondary text |
+| `--color-text-subtle` | `#4b5563` | Metadata and fineprint |
+| `--color-border` | `#d7e0e0` | Hairline borders |
+| `--color-border-strong` | `#b5c4c7` | Stronger editorial rules |
+
+### Contrast requirements
+- Normal body text must meet WCAG 2.2 AA: at least 4.5:1 against its background.
+- Large text (≥24px regular or ≥18.66px bold) must meet at least 3:1.
+- UI components, focus indicators and meaningful graphics must meet at least 3:1.
+- Verified ratios: navy `#03284d` on white 14.85:1 and on off-white 13.8:1; teal `#006d73` on white 6.11:1 and on off-white 5.68:1; muted text `#3f4b57` on white 8.92:1; white on navy 14.85:1.
+- Bright turquoise `#00a8a2` is 2.95:1 on white, so it is not used for normal text on light surfaces. Use `--color-teal` for text and reserve turquoise for decoration; `#00c2b8` is approved for accent text only on deep navy.
+- Focus outlines use the accessible teal accent with a visible offset.
 
 ## Typography
 - Persian (RTL): Vazirmatn (weights 400, 500, 600, 700), locally hosted via @fontsource.
 - English (LTR): Inter (weights 400, 500, 600, 700), locally hosted via @fontsource.
-- Scale: xs 0.75rem to 6xl 3.75rem.
-- Headings use tight leading and tight tracking.
+- Monospace: system monospace stack for technical indexes, standard codes and numeric metadata.
+- Scale: xs 0.75rem to 6xl 3.75rem; hero display uses a fluid clamp from 2.25rem to 4.25rem.
+- Headings use tight leading and tracking; Persian RTL resets uppercase tracking where it does not apply.
+- Editorial labels use small uppercase text in LTR and plain localized text in RTL.
 
 ## Spacing
 Scale based on 0.25rem increments: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32.
 
 ## Grid and breakpoints
-- Container max: 1200px, padding 1.5rem.
-- Breakpoints: 640px, 768px, 1024px.
-- Grids: 1 column mobile, 2 at 640px, 3/4 at 1024px.
+- Container max: 1200px, padding 1.5rem (1rem in the mobile header).
+- Breakpoints: 640px, 768px, 900px, 960px, 1024px as appropriate for each component.
+- Grids: 1 column mobile, 2 at 640px, 3/4 at desktop widths.
+- Editorial sections use hairline top rules and asymmetric two-column heads rather than card grids.
 
 ## Buttons
-- Primary: navy background, white text.
-- Secondary: transparent with navy border.
-- Ghost: teal text.
-- Radius 4px, subtle hover lift.
+- Primary: deep navy background, white text; hover shifts to accessible teal.
+- Secondary: transparent with navy border; hover fills navy.
+- Ghost: accessible teal text; underline on hover, no fill.
+- Light (on navy band): white background with navy text; hover uses bright turquoise.
+- Radius 4px; no hover lift or continuous animation.
 
 ## Links
-- Accent teal, underline on hover.
+- Accessible teal (`--color-teal`) for inline links; underline on hover with offset.
+- Card links and text links use a restrained arrow; RTL mirrors the arrow direction.
 
 ## Forms
-- Inputs use 1px border, 4px radius, focus outline 2px accent.
+- Inputs use 1px border, 4px radius, focus outline 2px accessible teal with offset.
+- Labels are explicit; search controls keep live status and keyboard support.
 
 ## Cards
-- White background, 1px border, 8px radius, 2rem padding.
-- Hover: border becomes primary, subtle shadow and 2px lift.
+- White background, 1px border, restrained radius and 2rem padding where a card is the right container (catalogue/product surfaces).
+- No heavy shadows or 2px hover lifts. Hover changes border/shadow subtly only.
+- Homepage avoids repetitive card grids: product categories, knowledge entries, tools and standards are editorial indexes/lists separated by hairlines.
 
 ## Tables
-- 1px borders, zebra rows optional, compact padding.
+- 1px borders, compact padding, horizontal scroll inside wrappers where needed.
 
 ## Image handling
-- Licensed images only, locally hosted.
-- Development placeholders clearly marked.
-- No generated or unrelated images as authentic product photos.
+- Licensed or approved images only, locally hosted.
+- Approved NIKAN brand assets are derived from the raster master by cropping/resizing only.
+- Development placeholders remain clearly marked; no generated or unrelated images are presented as authentic product or facility photos.
 
-## Navigation
-- Sticky header, wordmark, primary nav, search icon, language switcher.
-- Mobile: hamburger menu with slide-down panel.
+## Navigation and header
+- Sticky header on white with a bottom hairline; approved full logo on the left in LTR and right in RTL via logical layout.
+- Desktop: primary navigation with `aria-current="page"` and a 2px turquoise underline for the active item.
+- Mobile: menu toggle with `aria-expanded`/`aria-controls`; full navigation and search link open in the slide-down panel.
+- Header actions: search icon button, language switcher, mobile menu button.
+
+## Footer
+- Deep navy surface with approved logo on a white plate, company facts, platform/knowledge/company link columns and an approved-contact notice.
+- Footer note uses a turquoise edge on a translucent white surface with readable light text.
+
+## Homepage composition
+- Hero: off-white editorial split layout. Left: eyebrow with turquoise rule, display heading, lead, primary/secondary/ghost actions and factual metadata. Right: white brand panel with hairline border, navy top rule, approved logo and factual company/platform captions. No fake facility imagery or statistics.
+- Product categories: two-column editorial index with monospace numbers, names and mirrored arrows; one fineprint note explains that specifications are published only after approval.
+- Knowledge Center entrance: deep navy band with bright turquoise accent, concise introduction and numbered editorial links to articles, standards, tools and glossary.
+- Brands: hairline rows, not cards; MARGAL and other brand relationships keep honest confirmed relationship labels.
+- Scientific resources: standards shown as rule-topped editorial features with monospace codes; tools as a hairline link list.
+- About and contact: factual definition list and prose, contact CTA without invented contact details.
+
+## Unified search consistency
+- Keeps the same editorial masthead, hairline rules, navy primary controls, accessible teal links, turquoise-accented synonym panel and generous whitespace.
+- Search page uses a two-column desktop layout (search controls/results + sticky scientific navigation aside) and single-column mobile layout.
+- Controls: large labeled search input with primary submit button, content-type chips with active navy state and `aria-pressed`, turquoise-edged synonym panel and grouped result sections with hairline headers.
+- Search icon in the header uses `.icon-btn`; footer and mobile navigation include search links.
 
 ## Accessibility
-- Skip link, semantic landmarks, focus styles, sufficient contrast.
-- RTL/LTR direction set on html element.
-
-## RTL and LTR behavior
-- Direction driven by locale via `localeDir`.
-- Logical properties (margin-inline, padding-inline) used throughout.
-- Mirrored arrow icons via CSS.
+- Skip link, semantic landmarks, visible focus styles, sufficient contrast, labelled controls.
+- RTL/LTR direction set on the `html` element; logical properties used throughout.
+- Arrow glyphs are mirrored in RTL; the logo itself is never mirrored.
+- Motion is minimal and respects `prefers-reduced-motion`.
 
 ## Reusable component architecture
-- `src/components/SiteHeader.astro`
-- `src/components/SiteFooter.astro`
-- `src/components/CatalogueBrowser.astro`
-- `src/components/ProductCard.astro`
-- `src/components/ProductDetailView.astro`
-- `src/components/ProductGallery.astro`
-- `src/components/TechnicalSpecTable.astro`
-- `src/components/QuotationBasket.astro`
-- `src/lib/brand.ts` for configurable brand.
-- `src/layouts/BaseLayout.astro` composes header, main, footer.
+- `src/components/BrandLogo.astro` — approved logo picture component with header/footer/hero contexts.
+- `src/components/SiteHeader.astro` — brand logo, navigation, search, language switcher, mobile panel.
+- `src/components/SiteFooter.astro` — logo plate, company facts and footer links.
+- Catalogue components (`CatalogueBrowser`, `ProductCard`, `ProductDetailView`, `ProductGallery`, `TechnicalSpecTable`, `QuotationBasket`), Knowledge Center components (`ArticleReader`, `TableOfContents`, `ReferenceList`, `ArticleDirectory`, `StandardsBrowser`, `GlossaryBrowser`) and `SearchExperience` keep their existing editorial behaviour with the updated palette.
+- `src/lib/brand.ts` holds brand and approved logo metadata.
+- `src/layouts/BaseLayout.astro` composes head metadata (favicon, theme-color, Open Graph/Twitter image), header, main and footer.
 
 ## Catalogue experience
-- Preserves the existing navy/teal/bronze identity, typography and spacing; the catalogue adds editorial product rows, a filter panel, technical tables and native dialog panels rather than a new visual theme.
-- Product listing: masthead with catalogue counts, category strip, filter bar, result count, product rows with media, localized brand/category labels, REF/identifier facts, commercial availability chip, regulatory chip and compare/request controls.
-- Status chips use semantic tone attributes (`neutral`, `positive`, `warning`, etc.) so available, on-request, expired and pending states remain visually distinct without relying on color alone; text is always localized.
-- Product detail: two-column editorial layout on desktop, single column on mobile; approved gallery with thumbnail strip and caption, variant selector, identifier/spec block, technical table, document list, related products and scientific resources.
-- Comparison dialog: native dialog with responsive table; on narrow screens the table scrolls horizontally inside its wrapper, keeping the page itself free of horizontal overflow. Links use the existing teal accent.
-- Quotation basket dialog: product-only lines, quantity stepper, copyable request text, clear action and status message; no pricing or personal-information fields.
-- Approved image placeholders and fixture media are clearly labelled test content; no generated or unrelated image is presented as a product photo.
-- Catalogue components keep logical properties and mirrored arrows so Persian RTL and English LTR share the same layout rules.
+- Uses the approved navy/turquoise/off-white palette, typography and spacing with editorial product rows, filter panel, technical tables and native dialog panels rather than a new visual theme.
+- Status chips use semantic tone attributes so available, on-request, expired and pending states remain visually distinct without relying on colour alone; text is always localized.
+- Product detail keeps the two-column editorial layout on desktop and single column on mobile.
+- Comparison and quotation dialogs keep logical properties, mirrored arrows and inner table scrolling on narrow screens.
+- Approved image placeholders and fixture media remain clearly labelled; no generated image is presented as a product photo.
 
 ## Scientific Knowledge Center
-- Editorial publication character using the existing navy/teal/bronze palette, hairline rules, numbered editorial lists, generous whitespace and readable measure (no repetitive card grids, gradients, heavy shadows or continuous animation).
+- Editorial publication character using the approved palette, hairline rules, numbered editorial lists, generous whitespace and readable measure.
 - Mastheads pair a section eyebrow, display heading, deck and numeric summary; section sub-heads use a hairline rule and text link.
 - Article page: wide masthead with byline facts, two-column desktop layout with sticky table-of-contents/citation/review aside and readable article column; mobile stacks to one column.
-- Standards and glossary directories use filter bars, hairline result rows, status chips with text labels, alphabet buttons with `aria-pressed` state and clear empty states.
+- Standards and glossary directories keep filter bars, hairline result rows, status chips with text labels, alphabet buttons with `aria-pressed` state and clear empty states.
 - Print stylesheet hides site chrome/aside/buttons and expands the article to a single column.
-- New components: `ArticleReader.astro`, `TableOfContents.astro`, `ReferenceList.astro`, `ArticleDirectory.astro`, `StandardsBrowser.astro`, `GlossaryBrowser.astro`.
 
-## Unified search
-- Keeps the navy/teal/bronze editorial identity: masthead, hairline rules, restrained borders and generous whitespace rather than a new visual theme.
-- Search page uses a two-column desktop layout (search controls/results + sticky scientific navigation aside) and a single-column mobile layout; all spacing and borders use logical properties for Persian RTL and English LTR parity.
-- Search icon in the header uses the existing `.icon-btn` style; footer and mobile navigation include a plain text search link.
-- Controls: large labeled search input with primary submit button, pill-like content-type chips with active navy state and `aria-pressed`, bronze-accented synonym panel with muted notes, grouped result sections with hairline headers and focus-visible outlines.
-- Results are links with title, description and mono identifier; no cards, gradients or heavy shadows are added. Related concepts use the same small topic-button style as taxonomy child searches.
-- New components: `SearchExperience.astro`; new styles are the `/* Unified site-wide search */` section in `src/styles/global.css`.
+## RTL and LTR behaviour
+- Direction is driven by locale via `localeDir`.
+- Logical properties (`margin-inline`, `padding-inline`, `border-inline-start`) are used throughout.
+- Mirrored arrow icons and RTL letter-spacing resets are applied where needed.
+- Persian and English homepages share the same component structure and design tokens; only copy and localized links differ.
