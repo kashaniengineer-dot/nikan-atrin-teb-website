@@ -2,7 +2,7 @@
 
 Content lives in `src/content/<collection>` with Zod schemas in `src/content-schemas.ts`, imported by `src/content.config.ts`. Test-only fixtures live in `tests/fixtures/content` and are loaded only when `CONTENT_TEST_FIXTURES=1`; they are rejected in production mode.
 
-Real draft pilot records live in `src/content` (see `docs/CONTENT_PILOT.md`): seven bilingual MARGAL product families, the `margal` brand (`current_exclusive`) and three categories, plus five bilingual editorial planning records (A001, A009, A012, A029, A065). All are `status: draft` with `publicationApproved: false` and contain only confirmed names/categories; they stay out of public output until owner-supplied data and approvals exist.
+Real draft pilot records live in `src/content` (see `docs/CONTENT_PILOT.md`): seven bilingual MARGAL product families, the `margal` brand (`current_exclusive`) and three categories; four bilingual 4A catalogue-pilot product families, the `4a` brand (`current_nonexclusive`) and two categories (`sterilization-packaging`, `sterilization-indicator-tapes`); plus five bilingual editorial planning records (A001, A009, A012, A029, A065). All are `status: draft` with `publicationApproved: false` and stay out of public output until owner-supplied data and approvals exist. MARGAL records contain only confirmed names/categories; 4A records add only catalogue-documented facts with source-page evidence and unapproved media.
 
 ## Common publication fields
 
@@ -40,7 +40,7 @@ Fields needed only for publication are optional in the schema so incomplete CMS 
 
 Stable product ID, localized name/description, brand, manufacturer, category/subcategory, variants, images, documents, related products/articles/standards/glossary, commercial availability, regulatory verification and publication approval.
 
-Variant fields: REF, GTIN, IRC, IMD, dimensions (key/value), technical attributes, country of manufacture, applicable sterilization methods, commercial availability and per-variant regulatory verification. IRC numbers and historical status are not proof of a currently valid license. Regulatory details are displayed only when verification is present and not expired/not verified; past `expiresAt` overrides a stored `verified` status and is shown as expired/not current. Commercial availability is localized and displayed separately from regulatory verification.
+Variant fields: REF, GTIN, IRC, IMD, dimensions (key/value), technical attributes, country of manufacture, applicable sterilization methods, `evidence` (field/page pairs citing the catalogue page), commercial availability and per-variant regulatory verification. Product-level optional `sourceDocument` and `evidence` fields record the source title and exact page for each documented field; both are additive and default safely for existing records. IRC numbers and historical status are not proof of a currently valid license. Regulatory details are displayed only when verification is present and not expired/not verified; past `expiresAt` overrides a stored `verified` status and is shown as expired/not current. Commercial availability is localized and displayed separately from regulatory verification.
 
 The public catalogue model maps only public entries, resolves brand/category IDs to localized names, and never adds pricing, stock, certification or compatibility claims. Quotation basket/compare state is client-local browser storage only (not content); see `docs/CATALOGUE.md`.
 

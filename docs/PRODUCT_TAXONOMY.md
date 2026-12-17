@@ -13,6 +13,10 @@
 - Instrument baskets, holders and protection accessories
 - Instrument identification and marking
 
+Draft pilot categories created from the 4A catalogue scope (all `status: draft`, `publicationApproved: false`):
+- `sterilization-packaging` — Sterilization packaging (flat reels, gusset reels, Tyvek reels)
+- `sterilization-indicator-tapes` — Sterilization indicator tapes (autoclave tapes with indicator and tape without indicator)
+
 ## Rules
 - Categories and brands are expandable through content management without application code changes.
 - Subcategories are optional and data-driven.

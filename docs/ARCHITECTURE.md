@@ -74,7 +74,8 @@
 
 ## Real content pilot
 
-- Real draft records live in `src/content` (MARGAL product families, draft brand/categories, editorial plans A001/A009/A012/A029/A065). The centralized publication gate excludes them from every public surface.
+- Real draft records live in `src/content` (MARGAL product families, draft brand/categories, editorial plans A001/A009/A012/A029/A065, plus the PROMPT-014 4A catalogue pilot: four families, the `4a` non-exclusive brand and two categories with field-level page evidence). The centralized publication gate excludes them from every public surface.
+- Raw 4A catalogue source material lives outside `public/` under `media/source/4A/`; only referenced approved product media can be copied to `dist/media`. All 4A image/document assets remain `publicationApproved: false` in this pilot, so even if a product were later published, its assets would stay unapproved until explicitly reviewed.
 - `scripts/editorial-preview.mjs` builds a private local-only HTML preview in git-ignored `.editorial-preview/` from real drafts; it is deliberately separate from Astro routes and the public build. See `docs/CONTENT_PILOT.md`.
 - The article `figures` field is exposed in the Sveltia CMS form with localized caption/alt, illustration provenance, rights and approval.
 

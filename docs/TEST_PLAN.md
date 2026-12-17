@@ -115,6 +115,13 @@ Automated and observed on `dev/brand-integration`:
   - extra 320px header check: no overflow, logo 128×26px, language switch and menu button remain inside the viewport.
 - Screenshots for visual review are generated under `tests/.tmp/review-shots/` (git-ignored temporary output, not committed): `fa-home`, `en-home`, `fa-search`, `en-search` at desktop and mobile widths.
 
+## 4A catalogue pilot checks (PROMPT-014)
+
+- `tests/content-pilot.test.ts` validates all four bilingual 4A draft product families, the `4a` non-exclusive brand, the two draft categories, source-page evidence, nine explicit tape REF variants, three non-REF custom reel specifications, empty/`not_verified` unverified fields, unapproved image/document assets and prepared WebP files. It also proves 4A routes, category/brand pages, media, the raw catalogue PDF, names and REFs are absent from production output, all output text, search indexes and search pages.
+- Normal validation: `npm ci`, `npm run check`, `npm test`, `npm run build:preview`, `npm run scan:dist:preview`, production-mode build/scan with `SITE_URL=https://ci-test.invalid`, `npm audit` and `npm audit --omit=dev`.
+- Raw source material stays under `media/source/4A/` (outside `public/`); the output scan and draft-exclusion test confirm it never enters `dist/` and the complete PDF is not published.
+- Owner visual review of draft 4A records: run `npm run preview:editorial` locally (private, localhost only) or inspect `docs/4A_PILOT_REVIEW.md`; public preview builds use fixtures only and must not include 4A drafts.
+
 ## CMS prototype checks
 
 Automated/observed during PROMPT-008 and PROMPT-009:

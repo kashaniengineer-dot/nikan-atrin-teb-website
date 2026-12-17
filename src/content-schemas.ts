@@ -106,6 +106,12 @@ export const relatedFields = {
   relatedGlossary: z.array(z.string()).default([]),
 };
 
+export const sourceEvidenceSchema = z.object({
+  field: z.string().min(1),
+  page: z.number().int().positive(),
+  note: z.string().optional(),
+});
+
 export const variantSchema = z.object({
   ref: z.string().optional(),
   gtin: z.string().optional(),
@@ -123,6 +129,7 @@ export const variantSchema = z.object({
     .default([]),
   countryOfManufacture: z.string().optional(),
   sterilizationMethods: z.array(z.string()).default([]),
+  evidence: z.array(sourceEvidenceSchema).default([]),
   commercialAvailability: z.string().optional(),
   regulatoryVerification: z
     .object({
@@ -169,6 +176,8 @@ export const productSchema = z.object({
     })
     .optional(),
   regulatoryVerification: regulatoryVerificationSchema,
+  sourceDocument: z.string().min(1).optional(),
+  evidence: z.array(sourceEvidenceSchema).default([]),
   // Commercial availability is stored separately from publication approval.
   commercialAvailability: z.string().optional(),
   seo: seoSchema,

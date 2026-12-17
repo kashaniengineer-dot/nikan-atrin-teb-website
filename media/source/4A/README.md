@@ -1,0 +1,14 @@
+# 4A source material (internal, not for publication)
+
+This folder holds raw evidence and extracted source images for the PROMPT-014 4A catalogue pilot.
+
+- `4A_MedicalCatalogue_official.pdf` — official 4A Medical product catalogue downloaded from https://4amedical.com/4A_MedicalCatalogue.pdf on 2026-12-17. SHA-256: `edbd4706d2e40e106c705d202ccfb1e172f699a8f96e0b669e2e1e84832f5263`. It is the current 58-page official edition. Printed page numbers 8, 9, 13 and 28 match the product facts in the owner-supplied PDF used for the pilot.
+- `page-08-sterilization-flat-reels.jpeg` — photo extracted from printed page 8 (PDF page 8).
+- `page-09-sterilization-gusset-reels.jpeg` — photo extracted from printed page 9 (PDF page 9).
+- `page-13-tyvek-reels.jpeg` — photo extracted from printed page 13 (PDF page 13).
+- `page-28-tape-photo-1.jpeg` to `page-28-tape-photo-4.jpeg` — the four tape photos extracted from printed page 28 (PDF page 34).
+- `page-28-autoclave-tapes-composite.png` — 2×2 composite of the four tape photos, keeping the original photos unchanged apart from a white gutter.
+
+The complete PDF and these raw files stay under `media/source/` and are outside `public/`. They must not be published, copied to `dist/` or uploaded to the public CMS media library. Only the prepared WebP derivatives under `media/products/4a/` are referenced by draft product records, and those records and images still have `publicationApproved: false`.
+
+Image rights: the company owner authorized use of the official 4A catalogue images for the NIKAN catalogue. Final publication and rights review remain pending; every `images` entry has `publicationApproved: false`.

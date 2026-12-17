@@ -61,6 +61,55 @@ const MARGAL_PRODUCTS = [
   },
 ] as const;
 
+const FOUR_A_PRODUCTS = [
+  {
+    contentId: "4a-sterilization-flat-reel",
+    category: "sterilization-packaging",
+    fa: "رول‌های تخت استریلیزاسیون 4A",
+    en: "4A Sterilization Flat Reels",
+    page: 8,
+    variantCount: 1,
+  },
+  {
+    contentId: "4a-sterilization-gusset-reel",
+    category: "sterilization-packaging",
+    fa: "رول‌های استریلیزاسیون گیست 4A",
+    en: "4A Sterilization Gusset Reels",
+    page: 9,
+    variantCount: 1,
+  },
+  {
+    contentId: "4a-tyvek-reel",
+    category: "sterilization-packaging",
+    fa: "رول‌های Tyvek برند 4A",
+    en: "4A Tyvek Reels",
+    page: 13,
+    variantCount: 1,
+  },
+  {
+    contentId: "4a-autoclave-tapes",
+    category: "sterilization-indicator-tapes",
+    fa: "نوارهای اتوکلاو 4A",
+    en: "4A Autoclave Tapes",
+    page: 28,
+    variantCount: 9,
+  },
+] as const;
+
+const FOUR_A_TAPE_REFS = [
+  "4ASAT1950",
+  "4ASAT2550",
+  "4AEOT1950",
+  "4AEOT2550",
+  "4AFOT1950",
+  "4AFOT2550",
+  "4APT",
+  "4AAT1950",
+  "4AAT2550",
+] as const;
+
+const FOUR_A_CATEGORIES = ["sterilization-packaging", "sterilization-indicator-tapes"] as const;
+
 const EDITORIAL_ARTICLES = [
   { contentId: "A009", fa: "شاخص‌های شیمیایی انواع ۱ تا ۶", en: "Chemical indicators Types 1–6" },
   { contentId: "A065", fa: "مقایسه شاخص نوع ۴، نوع ۵ و نوع ۶", en: "Type 4 vs Type 5 vs Type 6 indicators" },
@@ -171,6 +220,106 @@ describe("real content pilot drafts", () => {
     }
   });
 
+  it("creates bilingual draft 4A catalogue pilot records with source-page evidence and no approvals", () => {
+    const faProducts = parsedByContentId("products", "fa", productSchema);
+    const enProducts = parsedByContentId("products", "en", productSchema);
+    const brandFa = parsedByContentId("brands", "fa", brandSchema).get("4a");
+    const brandEn = parsedByContentId("brands", "en", brandSchema).get("4a");
+    for (const brand of [brandFa, brandEn]) {
+      expect(brand?.parsed.relationshipType).toBe("current_nonexclusive");
+      expect(brand?.parsed.status).toBe("draft");
+      expect(brand?.parsed.publicationApproved).toBe(false);
+      expect(
+        isPubliclyVisible("brands", { id: "fa/4a", data: brand!.parsed }),
+      ).toBe(false);
+    }
+    expect(brandEn?.parsed.notes).toContain("not the exclusive distributor");
+
+    const categoriesFa = parsedByContentId("categories", "fa", categorySchema);
+    const categoriesEn = parsedByContentId("categories", "en", categorySchema);
+    for (const categoryId of FOUR_A_CATEGORIES) {
+      for (const [locale, categories] of [
+        ["fa", categoriesFa],
+        ["en", categoriesEn],
+      ] as const) {
+        const category = categories.get(categoryId);
+        expect(category, `missing ${locale} draft category ${categoryId}`).toBeTruthy();
+        expect(category?.parsed.status).toBe("draft");
+        expect(category?.parsed.publicationApproved).toBe(false);
+        expect(
+          isPubliclyVisible("categories", { id: `${locale}/${categoryId}`, data: category!.parsed }),
+        ).toBe(false);
+      }
+    }
+
+    for (const expected of FOUR_A_PRODUCTS) {
+      const fa = faProducts.get(expected.contentId);
+      const en = enProducts.get(expected.contentId);
+      expect(fa, `missing Persian 4A draft for ${expected.contentId}`).toBeTruthy();
+      expect(en, `missing English 4A draft for ${expected.contentId}`).toBeTruthy();
+      for (const [locale, entry] of [
+        ["fa", fa!],
+        ["en", en!],
+      ] as const) {
+        const parsed = entry.parsed;
+        expect(parsed.title).toBe(expected[locale]);
+        expect(parsed.brand).toBe("4a");
+        expect(parsed.category).toBe(expected.category);
+        expect(parsed.status).toBe("draft");
+        expect(parsed.publicationApproved).toBe(false);
+        expect(parsed.originalLocale).toBe("fa");
+        expect(parsed.isTranslation).toBe(locale === "en");
+        expect(parsed.sourceDocument).toContain("4A Medical Product Catalogue");
+        expect(parsed.variants).toHaveLength(expected.variantCount);
+        expect(parsed.images).toHaveLength(1);
+        expect(parsed.images[0].publicationApproved).toBe(false);
+        expect(parsed.images[0].url).toBe(`/media/products/4a/${expected.contentId}.webp`);
+        expect(parsed.documents).toHaveLength(1);
+        expect(parsed.documents[0].publicationApproved).toBe(false);
+        expect(parsed.documents[0].url).toBe("/media/source/4A/4A_MedicalCatalogue_official.pdf");
+        expect(parsed.regulatoryVerification?.status).toBe("not_verified");
+        expect(parsed.commercialAvailability).toBeUndefined();
+        expect(parsed.evidence.some((item: { page: number }) => item.page === expected.page)).toBe(true);
+        expect(
+          parsed.variants.every((variant: { evidence: { page: number }[] }) =>
+            variant.evidence.every((item: { page: number }) => item.page === expected.page),
+          ),
+        ).toBe(true);
+        for (const variant of parsed.variants) {
+          expect(variant.gtin).toBeUndefined();
+          expect(variant.irc).toBeUndefined();
+          expect(variant.imd).toBeUndefined();
+          expect(variant.countryOfManufacture).toBeUndefined();
+          expect(variant.commercialAvailability).toBeUndefined();
+          expect(variant.regulatoryVerification).toBeUndefined();
+        }
+        expect(
+          isPubliclyVisible("products", { id: `${locale}/${expected.contentId}`, data: parsed }),
+        ).toBe(false);
+      }
+
+      const imagePath = path.join(root, "media/products/4a", `${expected.contentId}.webp`);
+      expect(fs.existsSync(imagePath), `${expected.contentId} prepared image exists`).toBe(true);
+      expect(fs.statSync(imagePath).size).toBeGreaterThan(0);
+    }
+
+    const tapes = faProducts.get("4a-autoclave-tapes")!.parsed;
+    expect(tapes.variants.map((variant: { ref?: string }) => variant.ref).sort()).toEqual([...FOUR_A_TAPE_REFS].sort());
+    const noIndicator = tapes.variants.filter((variant: { ref?: string }) => variant.ref?.startsWith("4AAT"));
+    expect(noIndicator).toHaveLength(2);
+    expect(
+      noIndicator.every((variant: { sterilizationMethods: string[] }) => variant.sterilizationMethods.length === 0),
+    ).toBe(true);
+    const flatReel = faProducts.get("4a-sterilization-flat-reel")!.parsed;
+    expect(flatReel.variants[0].ref).toBeUndefined();
+    expect(flatReel.variants[0].sterilizationMethods).toEqual(["steam", "ethylene_oxide", "formaldehyde"]);
+    const gussetReel = faProducts.get("4a-sterilization-gusset-reel")!.parsed;
+    expect(gussetReel.variants[0].sterilizationMethods).toEqual([]);
+    const tyvekReel = faProducts.get("4a-tyvek-reel")!.parsed;
+    expect(tyvekReel.variants[0].sterilizationMethods).toEqual(["plasma", "ethylene_oxide", "gamma"]);
+    expect(fs.existsSync(path.join(root, "media/source/4A/4A_MedicalCatalogue_official.pdf"))).toBe(true);
+  });
+
   it("creates bilingual draft editorial plans preserving A001, A009, A012, A029 and A065", () => {
     const faArticles = parsedByContentId("articles", "fa", articleSchema);
     const enArticles = parsedByContentId("articles", "en", articleSchema);
@@ -208,9 +357,24 @@ describe("real content pilot drafts", () => {
 
   it("keeps all real draft records out of the public production build", () => {
     expect(existsInDist("products")).toBe(true);
-    for (const expected of MARGAL_PRODUCTS) {
+    for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS]) {
       expect(existsInDist(`products/${expected.contentId}/index.html`)).toBe(false);
       expect(existsInDist(`en/products/${expected.contentId}/index.html`)).toBe(false);
+    }
+    for (const categoryId of FOUR_A_CATEGORIES) {
+      expect(existsInDist(`categories/${categoryId}/index.html`)).toBe(false);
+      expect(existsInDist(`en/categories/${categoryId}/index.html`)).toBe(false);
+    }
+    expect(existsInDist("brands/4a/index.html")).toBe(false);
+    expect(existsInDist("en/brands/4a/index.html")).toBe(false);
+    for (const asset of [
+      "media/products/4a/4a-sterilization-flat-reel.webp",
+      "media/products/4a/4a-sterilization-gusset-reel.webp",
+      "media/products/4a/4a-tyvek-reel.webp",
+      "media/products/4a/4a-autoclave-tapes.webp",
+      "media/source/4A/4A_MedicalCatalogue_official.pdf",
+    ]) {
+      expect(existsInDist(asset), `${asset} must not enter public output`).toBe(false);
     }
     for (const slug of [
       "A009-chemical-indicators-types-1-6-fa",
@@ -225,11 +389,22 @@ describe("real content pilot drafts", () => {
     }
 
     const text = allTextFiles(outDir);
-    for (const expected of [...MARGAL_PRODUCTS, ...EDITORIAL_ARTICLES]) {
+    for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS, ...EDITORIAL_ARTICLES]) {
       expect(text).not.toContain(expected.contentId);
     }
+    for (const title of [
+      "4A Sterilization Flat Reels",
+      "4A Sterilization Gusset Reels",
+      "4A Tyvek Reels",
+      "4A Autoclave Tapes",
+      ...FOUR_A_TAPE_REFS,
+    ]) {
+      expect(text).not.toContain(title);
+    }
     expect(text).not.toContain("پیش‌نویس محصول خانواده");
+    expect(text).not.toContain("پیش‌نویس خانواده رول");
     expect(text).not.toContain("Draft product record for the MARGAL");
+    expect(text).not.toContain("Draft record for the 4A");
     expect(text).not.toContain("طرح تحریریه برای مقاله علمی");
     expect(text).not.toContain("Editorial plan for a scientific article");
 
@@ -266,13 +441,16 @@ describe("real content pilot drafts", () => {
       expect(index.locale).toBe(locale);
       expect(index.total).toBe(0);
       expect(index.records).toEqual([]);
-      for (const expected of [...MARGAL_PRODUCTS, ...EDITORIAL_ARTICLES]) {
+      for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS, ...EDITORIAL_ARTICLES]) {
         expect(raw).not.toContain(expected.contentId);
         expect(raw).not.toContain(expected.fa);
         expect(raw).not.toContain(expected.en);
       }
+      for (const ref of FOUR_A_TAPE_REFS) expect(raw).not.toContain(ref);
       expect(raw).not.toContain("پیش‌نویس محصول خانواده");
+      expect(raw).not.toContain("پیش‌نویس خانواده رول");
       expect(raw).not.toContain("Draft product record for the MARGAL");
+      expect(raw).not.toContain("Draft record for the 4A");
       expect(raw).not.toContain("طرح تحریریه برای مقاله علمی");
       expect(raw).not.toContain("Editorial plan for a scientific article");
     }
@@ -282,7 +460,7 @@ describe("real content pilot drafts", () => {
       expect(page).toContain("data-search-experience");
       expect(page).toContain('role="search"');
       expect(page).toMatch(/<meta name="robots" content="noindex, nofollow"/);
-      for (const expected of [...MARGAL_PRODUCTS, ...EDITORIAL_ARTICLES]) {
+      for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS, ...EDITORIAL_ARTICLES]) {
         expect(page).not.toContain(expected.contentId);
       }
     }

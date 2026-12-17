@@ -105,6 +105,7 @@ Target: ordinary static shared hosting (for example Netafraz). No serverless fun
 
 ## Real content pilot (drafts only)
 - Bilingual draft product records for seven owner-confirmed MARGAL families, a draft `margal` brand (`current_exclusive`) and draft categories live in `src/content`. They contain only confirmed names/categories and no specifications, identifiers, media or claims.
+- PROMPT-014 adds bilingual draft 4A catalogue-pilot records: the `4a` brand (`current_nonexclusive`), `sterilization-packaging` and `sterilization-indicator-tapes` categories, and four families (flat reels, gusset reels, Tyvek reels, autoclave tapes with nine explicit REF variants). Each field cites its catalogue page; all records are drafts with unapproved images and no invented identifiers, stock, regulatory approval or prices. Owner review: `docs/4A_PILOT_REVIEW.md`. Raw 4A source files stay under `media/source/4A/` (not public).
 - Draft editorial planning records preserve article IDs A001, A009, A012, A029 and A065; no authors, reviewers, references or approvals were invented.
 - Private local review of real drafts: `npm run preview:editorial` then open `http://127.0.0.1:4174/` on the local computer. Output is git-ignored `.editorial-preview/`, localhost only and never part of public builds, previews, search data or sitemaps.
 - Fixture visual review (synthetic test data): see `docs/CONTENT_PILOT.md` for the fixture preview commands and routes for homepages, catalogue, product detail, Knowledge Center, article, standards and the CMS product editor.
