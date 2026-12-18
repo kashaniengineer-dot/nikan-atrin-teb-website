@@ -1,40 +1,71 @@
-# Imported Scientific Article Drafts — Review Findings (PROMPT-016)
+# Imported Scientific Article Drafts — Review Findings (PROMPT-016 / PROMPT-017)
 
-Source package: `NIKAN-Knowledge-Draft-Pack-005-006.zip` (MANUS-005 and MANUS-006). Internal source directory: `editorial/knowledge/MANUS-005-006/` (outside `public/`, `dist/`, search indexes and sitemaps). Original supplied texts, source registers, specialist-review checklists, handoff note and checksums are preserved byte-for-byte there; `tests/content-pilot.test.ts` verifies the supplied `SHA256SUMS.txt`.
+## Current draft inventory
 
-All eight imported drafts remain unapproved:
+Source package (PROMPT-016): `NIKAN-Knowledge-Draft-Pack-005-006.zip` (MANUS-005 and MANUS-006), preserved under `editorial/knowledge/MANUS-005-006/`.
+Source package (PROMPT-017): `NIKAN-MANUS-007.zip` (MANUS-007), preserved under `editorial/knowledge/MANUS-007/`.
+Both internal source directories are outside `public/`, `dist/`, search indexes, sitemaps, feeds and structured data. Original supplied texts, source registers, change log, handoff note, specialist-review checklists and illustration notes are preserved byte-for-byte there; `tests/content-pilot.test.ts` verifies both supplied `SHA256SUMS.txt` files.
 
-| Article ID | Persian draft | English draft | Source manuscript | Status |
+| Article ID | Persian draft | English draft | Source manuscript(s) | Status |
 |---|---|---|---|---|
-| A009 | `src/content/articles/fa/A009-chemical-indicators-types-1-6-fa.md` | `src/content/articles/en/A009-chemical-indicators-types-1-6-en.md` | MANUS-006 | `status: draft`; `publicationApproved: false`; `editorialStatus: draft`; translation review `not_started` |
-| A021 | `src/content/articles/fa/A021-vaporized-hydrogen-peroxide-sterilization-fa.md` | `src/content/articles/en/A021-vaporized-hydrogen-peroxide-sterilization-en.md` | MANUS-005 | same |
-| A025 | `src/content/articles/fa/A025-ethylene-oxide-sterilization-fa.md` | `src/content/articles/en/A025-ethylene-oxide-sterilization-en.md` | MANUS-005 | same |
-| A065 | `src/content/articles/fa/A065-type-4-vs-type-5-vs-type-6-indicators-fa.md` | `src/content/articles/en/A065-type-4-vs-type-5-vs-type-6-indicators-en.md` | MANUS-006 | same |
+| A009 | `src/content/articles/fa/A009-chemical-indicators-types-1-6-fa.md` | `src/content/articles/en/A009-chemical-indicators-types-1-6-en.md` | MANUS-006, revised in MANUS-007 | draft, unapproved |
+| A012 | `src/content/articles/fa/A012-chemical-vs-biological-indicators-fa.md` | `src/content/articles/en/A012-chemical-vs-biological-indicators-en.md` | MANUS-007 | draft, unapproved |
+| A021 | `src/content/articles/fa/A021-vaporized-hydrogen-peroxide-sterilization-fa.md` | `src/content/articles/en/A021-vaporized-hydrogen-peroxide-sterilization-en.md` | MANUS-005 (unchanged in PROMPT-017) | draft, unapproved |
+| A025 | `src/content/articles/fa/A025-ethylene-oxide-sterilization-fa.md` | `src/content/articles/en/A025-ethylene-oxide-sterilization-en.md` | MANUS-005 (unchanged in PROMPT-017) | draft, unapproved |
+| A029 | `src/content/articles/fa/A029-bowie-dick-testing-fa.md` | `src/content/articles/en/A029-bowie-dick-testing-en.md` | MANUS-007 | draft, unapproved |
+| A065 | `src/content/articles/fa/A065-type-4-vs-type-5-vs-type-6-indicators-fa.md` | `src/content/articles/en/A065-type-4-vs-type-5-vs-type-6-indicators-en.md` | MANUS-006, revised in MANUS-007 | draft, unapproved |
+| A001 | `src/content/articles/fa/A001-sterilization-science-fa.md` | `src/content/articles/en/A001-sterilization-science-en.md` | editorial planning record only | draft, unapproved |
 
-A009 and A065 replace the earlier planning records at the same paths/content IDs; A021 and A025 are new bilingual draft records. A001, A012 and A029 planning records are unchanged.
+Every record has `status: draft`, `publicationApproved: false`, `editorialStatus: draft`, `originalLocale: fa`, `translationReviewStatus: not_started`, empty `figures`, no author, no reviewers, empty verified reference collection, no editorial/translation approval and no publication/review dates. Six article pairs (A009, A012, A021, A025, A029, A065) have full supplied drafts; A001 remains an editorial plan. A009, A012, A029 and A065 keep their existing content IDs and URL slugs. A021 and A025 are byte-for-byte unchanged.
 
-## Findings recorded from README-HANDOFF.md
+## PROMPT-017 findings from MANUS-007
 
-1. **Type 5 and Type 6 definitions need specialist review in both A009 and A065.** The handoff asks reviewers to check completeness against the intended scope (all critical process variables applicable to the relevant process), distinguish Type 5 performance criteria referenced to biological-indicator requirements from Type 6’s specified cycle context, and avoid suggesting that a chemical indicator substitutes for a biological indicator. Verify the definitions and exact criteria against an authorized current ISO 11140-1 edition. No normative text is reproduced. Confirm bilingual equivalence.
+The supplied `MANUS-007-change-log.md` and `MANUS-007-source-verification.csv` are private editorial records preserved in `editorial/knowledge/MANUS-007/evidence/`. They are source-reported revision records and do not imply independent scientific approval.
+
+1. **A009 and A065 revised scope language.** Type 4 responds to two or more specified parameters without necessarily covering every critical variable; Type 5 is described as integrating response to all relevant critical variables within a defined cycle range, with a reported relationship to BI performance criteria; Type 6 is tied to all critical variables of a specified process/cycle. The drafts state that a CI is not a BI and does not replace BI testing. The required English phrase “Type 5 response to all relevant critical variables” appears in both revised English drafts.
+2. **Concepts separated in A009/A065.** Standard-defined category/performance criteria, actual product quality/response consistency and intended use (method, cycle, labeling, placement) are distinguished. The Kirk and Hong (2025) abstract is bounded to selected products/conditions; its moving-front variation is not a universal failure rate, ranking, CI/BI equivalence or Type 6 comparison. Type 6 was not evaluated in that study.
+3. **Licensed-standard review is still required.** Exact ISO 11140-1:2014 clauses/criteria for Type 4/5/6, relevant-variable scope, the Type 5-to-BI performance relationship, acceptance/response windows and cycle-specific Type 6 criteria were not available in public sources. The drafts explicitly say no clause number, threshold or normative text was guessed or reproduced. A qualified CSSD/microbiology specialist must still verify the licensed standard and any current amendment before publication.
+4. **A012 completed as a full draft (CI vs BI).** It explains the different measurement principles, complementary roles, Bowie–Dick placement, four interpretation limits and common misunderstandings. It preserves CDC/FDA context, ISO 11140-1:2014, ISO 11138-1:2017 and ISO 11138-3:2017, ISO 17665:2024 and ISO 11140-3/-4/-5 scope limits.
+5. **A029 completed as a full draft (Bowie–Dick testing).** It distinguishes air removal, steam penetration, process challenge devices (PCDs), Bowie–Dick and Helix-style examples, and compares the public scopes of ISO 11140-3/-4/-5/-6. It keeps the WFHSS module as an educational example only and does not prescribe procedures, schedules or sterilizer/load release criteria.
+6. **A021 and A025 were not changed.** Their prior findings and unresolved review items below remain open.
+7. **Illustration suggestions remain private.** All eight MANUS-007 drafts contain suggested figure sections (Persian heading “پیشنهاد شکل‌های علمی اصیل”; English headings “Suggested original scientific illustrations” for A009/A065 and “Suggested original scientific figures” for A012/A029). They were extracted verbatim to `editorial/knowledge/MANUS-007/editorial-notes/` and removed from article bodies. No figure asset was created, approved or added to the media manifest.
+8. **Unresolved internal-link IDs.** A012/A029 suggested internal links mention future article IDs (for example A008, A010, A011, A013, A017, A028, A030, A033) that do not yet exist in the content collection. They remain plain editorial link suggestions, not verified URLs; resolve them from the article registry before publication and do not invent slugs.
+
+## Remaining editorial issues before publication
+
+- **Licensed ISO 11140-1 review for A009/A065:** verify exact Type 4/5/6 definitions, “all relevant critical variables” scope, the Type 5 relationship to BI performance criteria, response windows and Type 6 cycle-specific criteria against licensed ISO 11140-1:2014 and any current amendment. No thresholds or clauses are recorded in the drafts.
+- **Standards lifecycle is time-sensitive:** the MANUS-007 source register records ISO 11140-1:2014 Edition 3 as current in the 2026 catalogue (stage 90.93) with an amendment work item under development; ISO 11140-3:2007, ISO 11140-4:2007 and ISO 11140-5:2007 at stage 90.92 (“to be revised”) with ISO/DIS successors under development (not published replacements); ISO 11140-6:2022 published (stage 60.60) and distinct from Type 6; ISO 17665:2024 published with an amendment work item under development; ISO 14937:2009 confirmed in 2026; ISO 11138-1:2017 and ISO 11138-3:2017 confirmed/current. Recheck all statuses against official ISO records immediately before publication.
+- **A012/A029 source limits:** confirm WFHSS training module date/edition (not verified) and keep the Helix example educational, not normative; keep CDC/2008 guideline context and FDA guidance U.S.-specific and nonbinding; do not convert public catalogue scope into universal pack performance, test procedures, monitoring frequency or load-release instructions.
+- **A021 references [3] and [9] remain duplicated:** both point to `https://www.iso.org/standard/88921.html` (ISO/DIS 11138-6). The unchanged draft preserves both citations and numbering without alteration; reconcile internally without losing a citation and record the decision before publication.
+- **A021/A025 specialist points remain open:** verify VH₂O₂ terminology/cycle stages, Type 1 examples and BI/PCD wording, the ISO/DIS 11138-6 stage 40.60 wording and time-sensitive references; verify EO overview, exposure/occupational-safety and aeration/residual review, ISO 11135 lifecycle wording, Type 1/Type 5 examples, BI species context and ISO 11607-1 packaging scope. Specialist review is not complete.
+- **Bilingual equivalence review is pending for all six pairs:** confirm terminology such as Type/نوع, multi-variable/چندپارامتری (or چندمتغیره), integrating/یکپارچه‌ساز, cycle-emulating/شبیه‌ساز چرخه, moving-front, PCD/وسیله چالش فرایندی and Bowie–Dick transliteration. No translation review or approval is recorded.
+- **Authors, reviewers, references and approvals are absent:** no author or reviewer identities, credentials, approval dates, verified reference records or COI/review dates were supplied or invented. Source verification registers are source-reported notes, not independent specialist review. Publication requires explicit specialist and bilingual review, real identity-verified records and `publicationApproved: true` in the same locale.
+- **Figure suggestions are not assets:** suggested figures remain internal notes only; `figures` is empty on every draft and no image will enter public output until separately created, rights-reviewed and publication-approved.
+
+## Earlier PROMPT-016 findings and checklist (retained)
+
+### Findings recorded from README-HANDOFF.md
+
+1. **Type 5 and Type 6 definitions needed specialist review in A009 and A065.** The MANUS-007 revision addresses the requested scope wording, but the licensed ISO 11140-1 check, exact criteria and bilingual equivalence remain open as noted above. No normative text is reproduced.
 2. **A021 references [3] and [9] point to the same ISO/DIS record.** Both references use `https://www.iso.org/standard/88921.html` (ISO/DIS 11138-6). The imported text preserves both citations and numbering without alteration. Reconcile them internally without losing any citation and record the decision before publication.
 3. **Scientific review is not complete.** The source registers contain source-reported verification information, not a newly completed independent scientific review. No reviewer identities, credentials, approval dates or verified reference records were supplied, and none were invented.
-4. **Standards lifecycle is time-sensitive.** The drafts state a source-check date of 18 December 2026 (A021 and A025). ISO/DIS 11138-6 is described as a draft at stage 40.60, not a published International Standard; ISO 11140-3/-4/-5 and ISO 11135 base-edition lifecycle wording also needs rechecking against official ISO records immediately before publication. Do not present a developing FDIS as a published replacement.
-5. **Suggested illustrations are internal notes.** The “Suggested original scientific illustrations” / “پیشنهاد شکل‌های علمی اصیل” sections were extracted verbatim to `editorial/knowledge/MANUS-005-006/editorial-notes/`. No figure asset was created or approved; `figures` is empty on every imported draft and no suggestion appears in public output.
+4. **Standards lifecycle is time-sensitive.** The drafts state source-check dates in late 2026 (A021/A025: 18 December 2026; MANUS-007 register: 18 December 2026). ISO/DIS 11138-6 is described as a draft at stage 40.60, not a published standard. ISO 11140-3/-4/-5 and ISO 11135 base-edition lifecycle wording also need rechecking against official ISO records immediately before publication.
+5. **Suggested illustrations are internal notes.** Sections were extracted verbatim to `editorial/knowledge/MANUS-005-006/editorial-notes/` and `editorial/knowledge/MANUS-007/editorial-notes/`. No figure asset was created or approved; `figures` is empty on every imported draft and no suggestion appears in public output.
 
-## Unresolved specialist-review checklist items
+### Unresolved specialist-review checklist items (MANUS-005/006)
 
 The complete checklists are preserved verbatim in `editorial/knowledge/MANUS-005-006/evidence/MANUS-005-specialist-review.md` and `MANUS-006-specialist-review.md`. None of the review-record rows or outcomes are completed.
 
-**A009 / A065 (MANUS-006)**
+**A009 / A065 (MANUS-006, revised by MANUS-007)**
 
-- Confirm the Type 1–6 and Types 4–6 paraphrases against the licensed ISO 11140-1:2014 text, especially Type 3/4/5/6 boundaries and the Type 5 versus Type 6 distinction.
+- Confirm the Type 1–6 and Types 4–6 paraphrases against the licensed ISO 11140-1:2014 text, especially Type 3/4/5/6 boundaries, the Type 5 versus Type 6 distinction and the Type 5 relationship to BI performance criteria.
 - Check that Kirk and Hong (2025) is used only for the steam Type 4/Type 5 comparison it reports, without a universal ranking, failure rate or Type 6 claim.
 - Confirm that result interpretation never implies a CI, BI or physical record alone proves sterility of every item in a load, and that no universal load-release criteria are set.
 - Confirm the scope choice for the Rodrigues et al. study (limited-scope note in A009; not used as a current A065 claim) or decide whether A065 should include a narrowly cited version.
-- Recheck ISO 11140-1 lifecycle; ISO 11140-3/-4/-5 “to be revised” status and successor drafts; ISO 11140-6 scope and the Type 6 versus “Part 6” distinction; and any jurisdiction-specific national adoption.
+- Recheck ISO 11140-1 lifecycle and amendment work; ISO 11140-3/-4/-5 “to be revised” status and successor drafts; ISO 11140-6 scope and the Type 6 versus “Part 6” distinction; and any jurisdiction-specific national adoption.
 - Confirm non-steam examples from FDA records K210866 (EO) and K192020 (hydrogen peroxide) remain product-specific; confirm “internal indicator” is a placement description, not a Type synonym; confirm PCD/load-representation and IFU wording.
-- Confirm bilingual terminology and equivalence for Type/نوع, multi-variable/چندپارامتری, integrating/یکپارچه‌ساز, emulating or cycle-specific/شبیه‌ساز چرخه یا چرخه‌ویژه, endpoint/نقطه پایانی and PCD/وسیله چالش فرایند.
-- Confirm no author/reviewer identities, credentials, approval dates or endorsement claims are added without NIKAN’s verified information; resolve reference numbering; recheck linked catalogue records before any publication decision.
+- Confirm bilingual terminology and equivalence for Type/نوع, multi-variable/چندپارامتری or چندمتغیره, integrating/یکپارچه‌ساز, emulating or cycle-specific/شبیه‌ساز چرخه یا چرخه‌ویژه, endpoint/نقطه پایانی and PCD/وسیله چالش فرایند.
+- Confirm no author/reviewer identities, credentials, approval dates or endorsement claims are added without NIKAN’s verified information; resolve reference numbering and links to future article IDs; recheck linked catalogue records before any publication decision.
 
 **A021 — vaporized hydrogen peroxide (MANUS-005)**
 
@@ -60,4 +91,4 @@ The complete checklists are preserved verbatim in `editorial/knowledge/MANUS-005
 
 ## Open publication gate
 
-Every imported article remains unavailable on all public surfaces (routes, listings, topic pages, related links, canonical/hreflang, sitemap, search indexes and production output). Publication requires resolved specialist and bilingual reviews, real identity-verified authors and independent reviewers, verified reference records, COI and review dates, editorial and translation approvals, and explicit `publicationApproved: true` in the same locale. No reviewer, credential, approval date or reference record was invented in PROMPT-016.
+Every imported article remains unavailable on all public surfaces (routes, listings, topic pages, related links, canonical/hreflang, sitemap, search indexes, metadata, structured data and production output). Publication requires resolved specialist and bilingual reviews, real identity-verified authors and independent reviewers, verified reference records, COI and review dates, editorial and translation approvals, and explicit `publicationApproved: true` in the same locale. No reviewer, credential, approval date, approval record or reference record was invented in PROMPT-016 or PROMPT-017.

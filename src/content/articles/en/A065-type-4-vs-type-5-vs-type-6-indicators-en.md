@@ -28,40 +28,43 @@ translationReviewStatus: not_started
 
 ## The central difference
 
-A Type 4 CI is designed to respond to two or more specified parameters. A Type 5 CI integrates response to defined critical parameters across a specified range of cycle conditions. A Type 6 CI is designed for a specified cycle. The distinction concerns purpose and application; the Type number is not a quality score or sterility guarantee. [1]
+Type 4 responds to two or more specified parameters and is not necessarily required to cover every critical variable. Type 5 integrates response to all relevant critical variables within a defined cycle range and has a relationship to BI performance. Type 6 is designed for all critical variables of a specified process/cycle. These are differences in purpose and scope, not a quality ranking; exact criteria require licensed-standard review. [1] [4]
 
 This comparison focuses mainly on internal steam indicators because the available comparative study concerns steam processes. Compatibility with EO, VH₂O₂ or another method cannot be inferred from the Type alone. Product labeling and evidence must identify the method and cycle. [1] [2] [3] [4]
 
 ## Scientific comparison of Types 4, 5 and 6
 
-| Comparison dimension | Type 4 — multi-variable | Type 5 — integrating | Type 6 — emulating or cycle-specific |
+| Comparison dimension | Type 4 — multi-variable | Type 5 — integrating | Type 6 — cycle-emulating |
 |---|---|---|---|
-| Design purpose | Respond to two or more specified process parameters | Integrate response to defined critical parameters across a stated range of conditions/cycles | Respond to critical parameters associated with a specified cycle |
-| Response scope | Multiple target parameters; not necessarily every critical cycle variable | A defined range of conditions according to the standard and labeling | The specific cycle or profile identified by product labeling |
-| Useful question | Did the target parameters monitored by this indicator reach its endpoint at the placement location? | Is the response consistent with the defined range for which the CI is designed? | Is the response interpretable for the specific cycle claimed by the product? |
-| Common context in articles/products | Internal multi-variable CI, often discussed for steam monitoring | Internal integrating CI, often discussed for steam monitoring | Internal CI associated with a specified steam cycle |
-| Interpretation point | The Type label does not guarantee that all variables are monitored; stated values and endpoint should be checked in product documentation. | Response range and performance criteria must match the cycle and label. | The result is tied to the stated cycle and should not be transferred to another cycle. |
-| What the result does not establish alone | Sterility of the device or load | Sterility of a load or full replacement of other monitoring | Load sterility, compatibility with other cycles or performance of another product |
+| Category purpose | Respond to two or more specified parameters; the Type label does not establish coverage of all critical variables. | Integrate response to **all relevant critical variables** within a defined cycle range; Type 5 performance has a relationship to BI performance. | Respond to **all critical variables for the specified process or cycle**. |
+| Scope | Target parameters defined by the standard/product labeling. | Conditions and cycle range defined by standard criteria and product labeling. | The cycle or profile identified by the product claim. |
+| Signal | CI response at its placement location for target parameters. | CI response against integrating-indicator criteria; not direct measurement of microbial growth/survival. | CI response against criteria for the target cycle; not automatically transferable to another cycle. |
+| Useful question | Which parameters are targeted and was the specified endpoint reached? | Are the defined performance criteria and claimed scope supported for the intended application? | Does the product claim cover this particular cycle? |
+| Does not establish alone | Coverage of every variable or load sterility. | BI replacement, quality of every Type 5 product or load sterility. | Compatibility with other cycles, quality of another product or load sterility. |
 
-The table is conceptual. Detailed performance requirements, acceptance criteria, stated values and test methods should be checked in the licensed ISO 11140-1 edition and the specific CI documentation. Normative text is not reproduced here. [1]
+“All relevant critical variables” refers to the scope defined by the standard and product claim; it does not mean every conceivable influence at every load location. This table is conceptual, not an acceptance-criteria table. Detailed Type 4/5/6 requirements must be checked in the licensed ISO 11140-1 edition and the relevant product IFU. [1]
 
-## Type 4: multiple parameters, not necessarily every parameter
+### Type 4: two or more variables, not necessarily all
 
-A Type 4 CI is designed to respond to multiple specified parameters. “Multi-variable” does not mean that it automatically covers every critical process parameter. The relevant questions are which parameters, endpoint and cycle the product labeling identifies, and whether the placement matches its intended use. [1]
+Type 4 is designed to respond to two or more specified parameters. Kirk and Hong report that Type 4 indicators are not required to respond to every steam-process variable and that stated values for some Type 4 indicators may not map directly to measurable cycle parameters. Their paper is a short abstract; product scope and detailed criteria require review of the standard and labeling. [4]
 
-A 2025 peer-reviewed comparison reports that Type 4 indicators are not required to respond to every steam-process variable. It also notes that stated values for some Type 4 indicators may not correspond to the process parameters themselves and can be set by the manufacturer. The report is a short conference abstract, so product interpretation and detailed criteria must be checked against labeling and the full licensed standard. [4]
+### Type 5: all relevant critical variables and a BI-performance relationship
 
-## Type 5: integrated response within a defined range
+**Type 5 response to all relevant critical variables** is a performance concept within the defined standard/cycle scope. The 2025 paper reports that Type 5 performance has a relationship to BI performance and that its requirements are more prescriptive than Type 4 requirements. This relationship does not mean the CI contains microorganisms, directly measures culture growth, produces an equivalent result or replaces a BI. The abstract reports limited review of requirements and testing of selected samples; some moving-front indicators showed response variation, but the study does not establish a universal failure rate or rank all products. [4]
 
-A Type 5 integrating CI is designed to respond to defined critical parameters over a specified range of sterilization-cycle conditions. The claimed range therefore matters. “Type 5” alone does not identify a compatible sterilizer model, cycle, method or load. Product labeling and compatibility evidence provide that information. [1] [3]
+### Type 6: all critical variables of a specified cycle
 
-Kirk and Hong report that Type 5 performance requirements are more prescriptive than those for Type 4. This describes a difference in criteria; it does not rank every Type 5 product or guarantee performance in a real load. Their study also reports response variation among some tested moving-front Type 5 indicators. That observation is not a universal failure rate. [4]
+Type 6 is designed to respond to all critical variables relevant to one specified process/cycle. Cycle-specific scope is a condition of interpretation, not automatic superiority. The 2025 study did not compare Type 6; its findings do not support empirical claims about Type 6 accuracy, repeatability or superiority. [1] [4]
 
-## Type 6: cycle-specific, not “one level higher”
+### Standard performance criteria, product quality and intended use are distinct
 
-A Type 6 emulating CI is designed to respond in relation to the critical parameters of a specified cycle. Its labeling should identify the target cycle or conditions. This cycle-specific scope does not make it universally superior to Type 5. A Type 6 claim may be narrower, and its fit depends on the actual cycle and product. [1]
+- **Performance criteria:** requirements for a Type category and its standard test conditions; precise verification requires licensed text.
+- **Product quality:** the manufacturing quality and consistent performance of a specific model/lot are not guaranteed by the Type number alone. Nor should one limited study be generalized to the market. [4]
+- **Intended use:** method compatibility, sterilizer model, cycle, pack/load, placement and claim range must be stated in the product labeling/instructions. A steam Type cannot be transferred to EO or VH₂O₂ without evidence. [1] [3] [5] [6]
 
-The peer-reviewed comparison identified for this article does not directly compare Type 6 with Types 4 and 5. The 2025 abstract covers Type 4 and Type 5, not Type 6. It therefore does not support empirical claims that Type 6 is more accurate, repeatable or less prone to failure. [4]
+### Licensed ISO review required
+
+Before publication, a qualified specialist should check licensed ISO 11140-1:2014 and any current amendment for the exact meaning of relevant variables, Type 4 scope, Type 5 criteria and its relationship to BI performance criteria, and the Type 6 definition/conditions. Because the normative text was not available for this draft, no clause number, threshold or test detail is guessed. [1]
 
 ## How CIs differ from BIs and physical monitoring
 
@@ -91,7 +94,7 @@ ISO 11140-1 provides general requirements and test methods for CIs. Do not confu
 ## Frequently asked questions
 
 ### Is Type 5 stronger than Type 4?
-Type 5 has more prescriptive performance requirements than Type 4, but that does not rank all products or guarantee a result for every load. [4]
+Type 5 has more prescriptive requirements and a relationship to BI performance, but this neither ranks every product nor guarantees a result for every load or replaces BI testing. Verify exact criteria in licensed ISO 11140-1. [1] [4]
 
 ### What does it mean for a Type 6 to be cycle-specific?
 Its design and product claim are tied to a specified cycle. Compatibility with other cycles cannot be inferred from that designation. [1]

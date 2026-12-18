@@ -217,32 +217,32 @@ const EDITORIAL_ARTICLES = [
     imported: true,
     faSeoTitle: "تفاوت اندیکاتورهای Type 4، Type 5 و Type 6",
     enSeoTitle: "Type 4 vs Type 5 vs Type 6 Chemical Indicators",
-    faMarker: "Type 4 برای پاسخ به دو یا چند پارامتر مشخص",
-    enMarker: "A Type 4 CI is designed to respond to two or more specified parameters",
+    faMarker: "Type 4 به دو یا چند پارامتر مشخص پاسخ می‌دهد",
+    enMarker: "Type 4 responds to two or more specified parameters",
   },
   {
     contentId: "A012",
-    fa: "شاخص‌های شیمیایی در برابر شاخص‌های بیولوژیکی",
-    en: "Chemical vs biological indicators",
+    fa: "اندیکاتور شیمیایی در برابر اندیکاتور زیستی: هرکدام چه چیزی را نشان می‌دهد؟",
+    en: "Chemical Indicators vs Biological Indicators: What Each Can Show",
     faSlug: "A012-chemical-vs-biological-indicators-fa",
     enSlug: "A012-chemical-vs-biological-indicators-en",
-    imported: false,
-    faSeoTitle: undefined,
-    enSeoTitle: undefined,
-    faMarker: undefined,
-    enMarker: undefined,
+    imported: true,
+    faSeoTitle: "تفاوت اندیکاتور شیمیایی و زیستی در استریلیزاسیون چیست؟",
+    enSeoTitle: "Chemical vs Biological Indicators in Sterilization: What Each Shows",
+    faMarker: "اندیکاتور شیمیایی به تغییر فیزیکی یا شیمیایی در پاسخ به شرایط مشخص فرایند واکنش نشان می‌دهد",
+    enMarker: "A chemical indicator responds to physical or chemical changes associated with specified process conditions.",
   },
   {
     contentId: "A029",
-    fa: "آزمون Bowie-Dick",
-    en: "Bowie-Dick testing",
+    fa: "آزمون Bowie–Dick: هدف، دامنه، محدودیت‌ها و تفاوت منابع",
+    en: "Bowie-Dick Testing: Purpose, Scope, Limitations and Standards",
     faSlug: "A029-bowie-dick-testing-fa",
     enSlug: "A029-bowie-dick-testing-en",
-    imported: false,
-    faSeoTitle: undefined,
-    enSeoTitle: undefined,
-    faMarker: undefined,
-    enMarker: undefined,
+    imported: true,
+    faSeoTitle: "آزمون Bowie–Dick چیست؟ تفاوت حذف هوا، نفوذ بخار و PCD",
+    enSeoTitle: "What Is a Bowie-Dick Test? Air Removal, Steam Penetration and PCDs",
+    faMarker: "Bowie–Dick نام یک آزمون تشخیصی برای بررسی توانایی استریلایزر بخار",
+    enMarker: "Bowie-Dick is the name of a diagnostic test used to assess a dynamic-air-removal steam sterilizer’s ability to remove air from the chamber",
   },
   {
     contentId: "A001",
@@ -259,6 +259,17 @@ const EDITORIAL_ARTICLES = [
 ] as const;
 
 const INTERNAL_EDITORIAL_ROOT = path.join(root, "editorial/knowledge/MANUS-005-006");
+const MANUS_007_ROOT = path.join(root, "editorial/knowledge/MANUS-007");
+const UNCHANGED_ARTICLES: Record<string, string> = {
+  "src/content/articles/fa/A021-vaporized-hydrogen-peroxide-sterilization-fa.md":
+    "7edaf947148c9b3f430d2c448999f39ec4f8a061e9f41ce21c5e0e12acc74132",
+  "src/content/articles/en/A021-vaporized-hydrogen-peroxide-sterilization-en.md":
+    "de6b6e8f21a6442b78c875546dc1fa7febdb59b7914e76786e70e44fa3f30d41",
+  "src/content/articles/fa/A025-ethylene-oxide-sterilization-fa.md":
+    "2309422ba79e61512602655415b6bd8b5550e997221994fbf1427e35095fe350",
+  "src/content/articles/en/A025-ethylene-oxide-sterilization-en.md":
+    "e357caab6b9693c8a65cd0de167b48c42b398f3a5c718800217caf7e6f00d84c",
+};
 
 type RawEntry = { relative: string; data: Record<string, any>; body: string };
 
@@ -541,7 +552,7 @@ describe("real content pilot drafts", () => {
           expect(body).toContain("### ");
           expect(body).toMatch(/^\|.*\|$/m);
           expect(body).toMatch(/^\[\d+\]: https?:\/\//m);
-          expect(body).not.toContain("Suggested original scientific illustrations");
+          expect(body).not.toContain("Suggested original scientific");
           expect(body).not.toContain("پیشنهاد شکل‌های علمی اصیل");
         } else {
           expect(parsed.seo).toBeUndefined();
@@ -557,7 +568,69 @@ describe("real content pilot drafts", () => {
     }
   });
 
+  it("prevents duplicate article IDs/routes, broken citations and invalid translation mappings", () => {
+    const fa = readEntries("articles", "fa");
+    const en = readEntries("articles", "en");
+    const faIds = fa.map((entry) => entry.data.contentId);
+    const enIds = en.map((entry) => entry.data.contentId);
+    expect(new Set(faIds).size).toBe(faIds.length);
+    expect(new Set(enIds).size).toBe(enIds.length);
+    expect([...faIds].sort()).toEqual([...enIds].sort());
+    expect([...faIds].sort()).toEqual(
+      EDITORIAL_ARTICLES.map((article) => article.contentId).sort(),
+    );
+
+    for (const entries of [fa, en]) {
+      const routes = entries.map((entry) => entry.relative);
+      expect(new Set(routes).size).toBe(routes.length);
+      for (const entry of entries) {
+        const id = String(entry.data.contentId);
+        const routeSlug = path.basename(entry.relative, ".md");
+        expect(routeSlug.startsWith(`${id}-`), `${entry.relative} must keep its contentId prefix`).toBe(true);
+        const definitions = [...entry.body.matchAll(/^\[(\d+)\]:\s*(\S+)(?:\s+"[^"]*")?\s*$/gm)];
+        const numbers = definitions.map((match) => Number(match[1]));
+        expect(new Set(numbers).size, `${entry.relative} has duplicate reference numbers`).toBe(numbers.length);
+        for (const match of definitions) {
+          expect(match[2], `${entry.relative} reference [${match[1]}] must use http(s)`).toMatch(/^https?:\/\//);
+        }
+        const withoutDefinitions = entry.body.replace(/^\[\d+\]:.*$/gm, "");
+        const citations = [...withoutDefinitions.matchAll(/\[(\d+)\](?!\()/g)].map((match) => Number(match[1]));
+        expect(
+          [...new Set(citations)].filter((number) => !numbers.includes(number)),
+          `${entry.relative} cites missing reference numbers`,
+        ).toEqual([]);
+        expect(
+          numbers.filter((number) => !citations.includes(number)),
+          `${entry.relative} defines uncited reference numbers`,
+        ).toEqual([]);
+      }
+    }
+
+    for (const expected of EDITORIAL_ARTICLES) {
+      const faEntry = fa.find((entry) => entry.data.contentId === expected.contentId)!;
+      const enEntry = en.find((entry) => entry.data.contentId === expected.contentId)!;
+      expect(faEntry.data.locale).toBe("fa");
+      expect(enEntry.data.locale).toBe("en");
+      expect(faEntry.data.originalLocale).toBe("fa");
+      expect(enEntry.data.originalLocale).toBe("fa");
+      expect(faEntry.data.isTranslation).toBe(false);
+      expect(enEntry.data.isTranslation).toBe(true);
+      expect(faEntry.data.translationApproval).toBeUndefined();
+      expect(enEntry.data.translationApproval).toBeUndefined();
+      expect(faEntry.data.seo?.canonicalPath).toBeUndefined();
+      expect(enEntry.data.seo?.canonicalPath).toBeUndefined();
+      expect(path.basename(faEntry.relative).endsWith("-fa.md")).toBe(true);
+      expect(path.basename(enEntry.relative).endsWith("-en.md")).toBe(true);
+      expect(faEntry.data.title).toBe(expected.fa);
+      expect(enEntry.data.title).toBe(expected.en);
+    }
+  });
+
   it("preserves the supplied source package, editorial notes and review findings without silent claim changes", () => {
+    for (const [relative, expectedHash] of Object.entries(UNCHANGED_ARTICLES)) {
+      const actual = crypto.createHash("sha256").update(fs.readFileSync(path.join(root, relative))).digest("hex");
+      expect(actual, `${relative} (A021/A025) must stay unchanged`).toBe(expectedHash);
+    }
     // A021 references [3] and [9] both point to the same ISO/DIS record in the
     // supplied text. The imported draft keeps both; reconciliation is pending review.
     const a021En = readEntries("articles", "en").find((entry) => entry.data.contentId === "A021");
@@ -585,7 +658,10 @@ describe("real content pilot drafts", () => {
       expect(hash, `${relative} must match SHA256SUMS.txt`).toBe(expectedHash);
     }
 
-    for (const expected of EDITORIAL_ARTICLES.filter((article) => article.imported)) {
+    const manus005Ids = ["A009", "A021", "A025", "A065"];
+    for (const expected of EDITORIAL_ARTICLES.filter(
+      (article) => article.imported && manus005Ids.includes(article.contentId),
+    )) {
       for (const locale of ["fa", "en"] as const) {
         const notePath = path.join(
           INTERNAL_EDITORIAL_ROOT,
@@ -601,12 +677,50 @@ describe("real content pilot drafts", () => {
       }
     }
 
+    // MANUS-007 holds the revised A009/A065 drafts and completed A012/A029 drafts.
+    expect(fs.existsSync(path.join(MANUS_007_ROOT, "README.md"))).toBe(true);
+    expect(fs.existsSync(path.join(MANUS_007_ROOT, "evidence/MANUS-007-source-verification.csv"))).toBe(true);
+    expect(fs.existsSync(path.join(MANUS_007_ROOT, "evidence/MANUS-007-change-log.md"))).toBe(true);
+    const sums007 = fs.readFileSync(path.join(MANUS_007_ROOT, "SHA256SUMS.txt"), "utf8");
+    const checksumLines007 = sums007.trim().split(/\r?\n/);
+    expect(checksumLines007.length).toBe(10);
+    for (const line of checksumLines007) {
+      const [expectedHash, relative] = line.trim().split(/\s+/, 2);
+      const file = path.join(MANUS_007_ROOT, relative);
+      expect(fs.existsSync(file), `${relative} must exist`).toBe(true);
+      const hash = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+      expect(hash, `${relative} must match MANUS-007 SHA256SUMS.txt`).toBe(expectedHash);
+    }
+    for (const articleId of ["A009", "A012", "A029", "A065"]) {
+      for (const locale of ["fa", "en"] as const) {
+        const notePath = path.join(
+          MANUS_007_ROOT,
+          "editorial-notes",
+          `${articleId}-${locale}-illustration-notes.md`,
+        );
+        expect(fs.existsSync(notePath), `${notePath} must exist`).toBe(true);
+        const note = fs.readFileSync(notePath, "utf8");
+        expect(note).toContain("NOT APPROVED FOR PUBLICATION");
+        expect(note).toContain("MANUS-007");
+        if (locale === "fa") {
+          expect(note).toContain("پیشنهاد شکل‌های علمی اصیل");
+        } else if (articleId === "A012" || articleId === "A029") {
+          expect(note).toContain("Suggested original scientific figures");
+        } else {
+          expect(note).toContain("Suggested original scientific illustrations");
+        }
+      }
+    }
+
     const reviewRecord = fs.readFileSync(path.join(root, "docs/KNOWLEDGE_DRAFT_REVIEW.md"), "utf8");
     expect(reviewRecord).toContain("README-HANDOFF.md");
     expect(reviewRecord).toContain("ISO/DIS 11138-6");
     expect(reviewRecord).toContain("[3]");
     expect(reviewRecord).toContain("[9]");
     expect(reviewRecord).toContain("specialist review");
+    expect(reviewRecord).toContain("MANUS-007");
+    expect(reviewRecord).toContain("MANUS-007-change-log.md");
+    expect(reviewRecord).toContain("MANUS-007-source-verification.csv");
   });
 
   it("keeps all real draft records out of the public production build", () => {
@@ -642,6 +756,8 @@ describe("real content pilot drafts", () => {
       expect(existsInDist(`en/articles/${article.enSlug}/index.html`)).toBe(false);
     }
     expect(existsInDist("editorial/knowledge/MANUS-005-006/README-HANDOFF.md")).toBe(false);
+    expect(existsInDist("editorial/knowledge/MANUS-007/README.md")).toBe(false);
+    expect(existsInDist("editorial/knowledge/MANUS-007/evidence/MANUS-007-change-log.md")).toBe(false);
 
     const text = allTextFiles(outDir);
     for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS, ...EDITORIAL_ARTICLES]) {
@@ -656,9 +772,13 @@ describe("real content pilot drafts", () => {
       "DRAFT — NOT APPROVED FOR PUBLICATION",
       "Suggested original scientific illustrations",
       "پیشنهاد شکل‌های علمی اصیل",
+      "Suggested original scientific figures",
       "MANUS-005",
       "MANUS-006",
+      "MANUS-007",
       "README-HANDOFF",
+      "MANUS-007-source-verification.csv",
+      "MANUS-007-change-log.md",
     ]) {
       expect(text).not.toContain(marker);
     }
@@ -737,8 +857,10 @@ describe("real content pilot drafts", () => {
       for (const marker of [
         "MANUS-005",
         "MANUS-006",
+        "MANUS-007",
         "DRAFT — NOT APPROVED FOR PUBLICATION.",
         "Suggested original scientific illustrations",
+        "Suggested original scientific figures",
       ]) {
         expect(raw).not.toContain(marker);
       }

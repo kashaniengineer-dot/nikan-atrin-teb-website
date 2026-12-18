@@ -42,18 +42,20 @@ Images: the three reel photos, the 2×2 composite of the four tape photos and se
 
 ### Scientific article drafts (Persian + English)
 
-PROMPT-016 integrates eight supplied article drafts (four bilingual pairs) from `NIKAN-Knowledge-Draft-Pack-005-006.zip`:
+PROMPT-016 integrated the MANUS-005/006 drafts, and PROMPT-017 revised A009/A065 and completed A012/A029 from `NIKAN-MANUS-007.zip`. Six bilingual pairs now have full supplied drafts:
 
-- `A009` — Chemical Sterilization Indicators: Types 1–6, Purpose and Interpretation / اندیکاتورهای شیمیایی استریلیزاسیون: انواع ۱ تا ۶، هدف و تفسیر (existing planning record updated at the same content ID and paths)
-- `A021` — Vaporized Hydrogen Peroxide Sterilization: Process Overview and Indicator Monitoring / استریلیزاسیون با پراکسید هیدروژن تبخیرشده: مرور فرایند و پایش اندیکاتورها (new bilingual draft)
-- `A025` — Ethylene Oxide Sterilization: Process Overview and Indicator Monitoring / استریلیزاسیون اتیلن اکساید: مرور فرایند و پایش اندیکاتورها (new bilingual draft)
-- `A065` — Type 4 vs Type 5 vs Type 6 Chemical Indicators / Type 4 در برابر Type 5 و Type 6: تفاوت اندیکاتورهای شیمیایی (existing planning record updated at the same content ID and paths)
+- `A009` — Chemical Sterilization Indicators: Types 1–6, Purpose and Interpretation / اندیکاتورهای شیمیایی استریلیزاسیون: انواع ۱ تا ۶، هدف و تفسیر (revised from MANUS-007 at the same content ID and paths)
+- `A012` — Chemical Indicators vs Biological Indicators: What Each Can Show / اندیکاتور شیمیایی در برابر اندیکاتور زیستی: هرکدام چه چیزی را نشان می‌دهد؟ (completed from MANUS-007 at the same content ID and paths)
+- `A021` — Vaporized Hydrogen Peroxide Sterilization: Process Overview and Indicator Monitoring / استریلیزاسیون با پراکسید هیدروژن تبخیرشده: مرور فرایند و پایش اندیکاتورها (unchanged from MANUS-005)
+- `A025` — Ethylene Oxide Sterilization: Process Overview and Indicator Monitoring / استریلیزاسیون اتیلن اکساید: مرور فرایند و پایش اندیکاتورها (unchanged from MANUS-005)
+- `A029` — Bowie–Dick Testing: Purpose, Scope, Limitations and Standards / آزمون Bowie–Dick: هدف، دامنه، محدودیت‌ها و تفاوت منابع (completed from MANUS-007 at the same content ID and paths)
+- `A065` — Type 4 vs Type 5 vs Type 6 Chemical Indicators / Type 4 در برابر Type 5 و Type 6: تفاوت اندیکاتورهای شیمیایی (revised from MANUS-007 at the same content ID and paths)
 
-A001 (Sterilization science), A012 (Chemical vs biological indicators) and A029 (Bowie-Dick testing) remain bilingual editorial planning records. No existing content ID, URL slug or translation relationship was changed.
+A001 (Sterilization science) remains a bilingual editorial planning record. No existing content ID, URL slug or translation relationship was changed.
 
-Every article record has `status: draft`, `publicationApproved: false`, `editorialStatus: draft`, `originalLocale: fa`, `translationReviewStatus: not_started`, empty `figures`, no author, no reviewers, no verified reference records, no editorial/translation approval and no publication/review dates. Imported drafts preserve the supplied DRAFT warning and all scientific text, tables, FAQs, citations, limitations and numbered reference definitions. The supplied H1 and SEO metadata block are stored as structured frontmatter (`title`, `description`, `primarySearchIntent`, `seo.title`, `seo.description`, `seo.keywords`, plus `sourcesCheckedAt` where supplied). All suggested original illustrations are kept only as internal notes under `editorial/knowledge/MANUS-005-006/editorial-notes/`; no figure asset was created or approved.
+Every article record has `status: draft`, `publicationApproved: false`, `editorialStatus: draft`, `originalLocale: fa`, `translationReviewStatus: not_started`, empty `figures`, no author, no reviewers, no verified reference records, no editorial/translation approval and no publication/review dates. Drafts preserve the supplied DRAFT warning and all scientific text, tables, FAQs, citations, limitations and numbered reference definitions. The supplied H1 and SEO metadata block are stored as structured frontmatter (`title`, `description`, `primarySearchIntent`, `seo.title`, `seo.description`, `seo.keywords`). All suggested illustrations/figures are kept only as internal notes under `editorial/knowledge/MANUS-005-006/editorial-notes/` and `editorial/knowledge/MANUS-007/editorial-notes/`; no figure asset was created or approved.
 
-Originals, source registers (`MANUS-005-source-verification.csv`, `MANUS-006-source-verification.csv`), specialist-review checklists and `README-HANDOFF.md` are preserved byte-for-byte under `editorial/knowledge/MANUS-005-006/` (outside `public/`, `dist/`, search indexes and sitemaps). README-HANDOFF scientific review findings and unresolved checklist items are recorded in `docs/KNOWLEDGE_DRAFT_REVIEW.md`; specialist review is not complete. In particular, A021 references [3] and [9] both point to the same ISO/DIS record and are preserved for reconciliation without silent alteration.
+Originals, source registers (`MANUS-005-source-verification.csv`, `MANUS-006-source-verification.csv`, `MANUS-007-source-verification.csv`), specialist-review checklists, handoff note and MANUS-007 change log are preserved byte-for-byte under `editorial/knowledge/MANUS-005-006/` and `editorial/knowledge/MANUS-007/` (outside `public/`, `dist/`, search indexes and sitemaps). MANUS-007 findings and retained unresolved checklist items are recorded in `docs/KNOWLEDGE_DRAFT_REVIEW.md`; specialist review is not complete. In particular, A021 references [3] and [9] both point to the same ISO/DIS record and are preserved for reconciliation without silent alteration.
 
 ## Private editorial preview (for the company owner)
 
@@ -111,14 +113,14 @@ Production authentication is still not configured. Do not enter credentials or p
 - Real draft records are validated by schema tests and proven absent from a production-mode build and its output scan (`tests/content-pilot.test.ts`).
 - Draft categories, brand and products do not appear in catalogue data, product routes, lists, related links, search scripts or sitemaps.
 - Draft articles do not appear in the article directory, Knowledge Center topics, search scripts, hreflang or sitemaps.
-- The internal editorial source directory `editorial/knowledge/MANUS-005-006/` and extracted illustration notes never enter `dist/`, public routes, search indexes or sitemaps.
+- The internal editorial source directories `editorial/knowledge/MANUS-005-006/` and `editorial/knowledge/MANUS-007/` and extracted illustration notes never enter `dist/`, public routes, search indexes, sitemaps, metadata or structured data.
 - Test fixtures remain isolated under `tests/fixtures` and load only with `CONTENT_TEST_FIXTURES=1`.
 - `vitest.config.ts` runs test files sequentially because the fixture integration build and the real-draft production-mode build share the Astro `.astro` content store.
 
 ## Remaining limitations and owner actions
 
 - MARGAL product specifications (REF, dimensions, GTIN, IRC, country of manufacture, materials, sterilization methods, documents, images and regulatory verification) are not recorded yet. The 4A pilot records only catalogue-documented families/variants and source pages; full family/variant REFs, packaging, legal manufacturer details, identifiers and approvals still need owner confirmation. No biological indicator was added.
-- Real scientific article drafts A009, A021, A025 and A065 are integrated, but specialist scientific review, bilingual equivalence review, reconciliation of A021 references [3]/[9], verified reference records, real identity-verified authors/reviewers, editorial approvals and translation approvals are not recorded yet.
+- Six full article draft pairs (A009, A012, A021, A025, A029, A065) are integrated, but specialist scientific review (including licensed ISO 11140-1 Type 4/5/6 criteria), bilingual equivalence review, reconciliation of A021 references [3]/[9], standards lifecycle rechecks, WFHSS source limits, verified reference records, real identity-verified authors/reviewers, editorial approvals and translation approvals are not recorded yet. A001 remains an editorial plan.
 - Authenticated remote review is not available; the owner reviews drafts locally with the private preview or the CMS local repository workflow.
 - No public deploy, merge to `main`, external account, paid service or production auth setup was done.
 - Owner actions: review the seven MARGAL product family names/categories and the brand relationship; review `docs/4A_PILOT_REVIEW.md` for the 4A pilot and chemical-indicator expansion (including the `4APT` size/code discrepancy, reel and indicator REFs/packaging, Type 6 missing code, legal manufacturer details, image rights, and the expired historical IRC export); complete specialist and bilingual review recorded in `docs/KNOWLEDGE_DRAFT_REVIEW.md` for A009/A021/A025/A065 and supply real identity-verified author/reviewer/reference records; approve remaining product/article media assets (the NIKAN logo is already approved and integrated); approve CMS roles, final domain and production auth/branch protection.
