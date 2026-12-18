@@ -17,6 +17,8 @@ const seoSchema = z
     title: z.string().optional(),
     description: z.string().optional(),
     canonicalPath: z.string().optional(),
+    // Additive: preserved from supplied article drafts; not a ranking claim.
+    keywords: z.array(z.string()).optional(),
   })
   .optional();
 
@@ -300,6 +302,9 @@ export const articleSchema = z.object({
     .default([]),
   safetyNotice: z.string().optional(),
   educationalLimitations: z.string().optional(),
+  // Additive article-planning metadata preserved from supplied drafts.
+  primarySearchIntent: z.string().optional(),
+  sourcesCheckedAt: z.string().optional(),
   seo: seoSchema,
   ...scientificFields,
   ...publicationFields,

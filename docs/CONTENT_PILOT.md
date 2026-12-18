@@ -40,15 +40,20 @@ Each recorded field has source-page evidence in the additive `sourceDocument` / 
 
 Images: the three reel photos, the 2×2 composite of the four tape photos and seven chemical-indicator photos come from the official catalogue and are prepared as WebP files under `media/products/4a/`. Raw extracted photos and the official 58-page PDF are stored under `media/source/4A/` (outside `public/`, not copied to `dist/`). Every image and document asset has `publicationApproved: false`; final rights/publication review is pending. The supplied PDF's printed pages 8, 9, 13, 20, 21, 22, 28, 30 and 31 match the facts; source images were extracted from the official current edition whose printed numbering matches. The biological-indicator page 29 was not used.
 
-### Scientific editorial planning drafts (Persian + English)
+### Scientific article drafts (Persian + English)
 
-- `A009` — Chemical indicators Types 1–6
-- `A065` — Type 4 vs Type 5 vs Type 6 indicators
-- `A012` — Chemical vs biological indicators
-- `A029` — Bowie-Dick testing
-- `A001` — Sterilization science
+PROMPT-016 integrates eight supplied article drafts (four bilingual pairs) from `NIKAN-Knowledge-Draft-Pack-005-006.zip`:
 
-These are planning records only. They have no author, reviewer, reference, editorial approval, translation approval or publication date. Reviewed article content will be supplied in later tasks.
+- `A009` — Chemical Sterilization Indicators: Types 1–6, Purpose and Interpretation / اندیکاتورهای شیمیایی استریلیزاسیون: انواع ۱ تا ۶، هدف و تفسیر (existing planning record updated at the same content ID and paths)
+- `A021` — Vaporized Hydrogen Peroxide Sterilization: Process Overview and Indicator Monitoring / استریلیزاسیون با پراکسید هیدروژن تبخیرشده: مرور فرایند و پایش اندیکاتورها (new bilingual draft)
+- `A025` — Ethylene Oxide Sterilization: Process Overview and Indicator Monitoring / استریلیزاسیون اتیلن اکساید: مرور فرایند و پایش اندیکاتورها (new bilingual draft)
+- `A065` — Type 4 vs Type 5 vs Type 6 Chemical Indicators / Type 4 در برابر Type 5 و Type 6: تفاوت اندیکاتورهای شیمیایی (existing planning record updated at the same content ID and paths)
+
+A001 (Sterilization science), A012 (Chemical vs biological indicators) and A029 (Bowie-Dick testing) remain bilingual editorial planning records. No existing content ID, URL slug or translation relationship was changed.
+
+Every article record has `status: draft`, `publicationApproved: false`, `editorialStatus: draft`, `originalLocale: fa`, `translationReviewStatus: not_started`, empty `figures`, no author, no reviewers, no verified reference records, no editorial/translation approval and no publication/review dates. Imported drafts preserve the supplied DRAFT warning and all scientific text, tables, FAQs, citations, limitations and numbered reference definitions. The supplied H1 and SEO metadata block are stored as structured frontmatter (`title`, `description`, `primarySearchIntent`, `seo.title`, `seo.description`, `seo.keywords`, plus `sourcesCheckedAt` where supplied). All suggested original illustrations are kept only as internal notes under `editorial/knowledge/MANUS-005-006/editorial-notes/`; no figure asset was created or approved.
+
+Originals, source registers (`MANUS-005-source-verification.csv`, `MANUS-006-source-verification.csv`), specialist-review checklists and `README-HANDOFF.md` are preserved byte-for-byte under `editorial/knowledge/MANUS-005-006/` (outside `public/`, `dist/`, search indexes and sitemaps). README-HANDOFF scientific review findings and unresolved checklist items are recorded in `docs/KNOWLEDGE_DRAFT_REVIEW.md`; specialist review is not complete. In particular, A021 references [3] and [9] both point to the same ISO/DIS record and are preserved for reconciliation without silent alteration.
 
 ## Private editorial preview (for the company owner)
 
@@ -63,7 +68,8 @@ Then open `http://127.0.0.1:4174/` on the local computer.
 - The command writes `.editorial-preview/` and serves it on `127.0.0.1` only.
 - `.editorial-preview/` is in `.gitignore` and is not part of the Astro build, `dist/`, any preview build, the search data or the sitemap.
 - The generated pages show a red warning banner, `noindex` meta tag and `X-Robots-Tag: noindex, nofollow`.
-- Markdown is rendered through a small local escape-first renderer; raw HTML is not passed through.
+- Markdown is rendered through a small local escape-first renderer; raw HTML is not passed through. It renders headings, tables in scrollable wrappers, blockquotes, lists, inline links/citations and numbered reference lists.
+- Persian draft article pages use RTL (`lang="fa" dir="rtl"`) and English draft article pages use LTR (`lang="en" dir="ltr"`) with readable tables, headings and references.
 - `npm run build:editorial-preview` builds the folder without starting the server.
 
 This workflow does not weaken the publication policy: public pages still call only `isPubliclyVisible` through the centralized helpers. The private preview is a local file generator, not a public route.
@@ -105,13 +111,14 @@ Production authentication is still not configured. Do not enter credentials or p
 - Real draft records are validated by schema tests and proven absent from a production-mode build and its output scan (`tests/content-pilot.test.ts`).
 - Draft categories, brand and products do not appear in catalogue data, product routes, lists, related links, search scripts or sitemaps.
 - Draft articles do not appear in the article directory, Knowledge Center topics, search scripts, hreflang or sitemaps.
+- The internal editorial source directory `editorial/knowledge/MANUS-005-006/` and extracted illustration notes never enter `dist/`, public routes, search indexes or sitemaps.
 - Test fixtures remain isolated under `tests/fixtures` and load only with `CONTENT_TEST_FIXTURES=1`.
 - `vitest.config.ts` runs test files sequentially because the fixture integration build and the real-draft production-mode build share the Astro `.astro` content store.
 
 ## Remaining limitations and owner actions
 
 - MARGAL product specifications (REF, dimensions, GTIN, IRC, country of manufacture, materials, sterilization methods, documents, images and regulatory verification) are not recorded yet. The 4A pilot records only catalogue-documented families/variants and source pages; full family/variant REFs, packaging, legal manufacturer details, identifiers and approvals still need owner confirmation. No biological indicator was added.
-- Real scientific article content, real identity-verified authors/reviewers, references, editorial approvals and translation approvals are not recorded yet.
+- Real scientific article drafts A009, A021, A025 and A065 are integrated, but specialist scientific review, bilingual equivalence review, reconciliation of A021 references [3]/[9], verified reference records, real identity-verified authors/reviewers, editorial approvals and translation approvals are not recorded yet.
 - Authenticated remote review is not available; the owner reviews drafts locally with the private preview or the CMS local repository workflow.
 - No public deploy, merge to `main`, external account, paid service or production auth setup was done.
-- Owner actions: review the seven MARGAL product family names/categories and the brand relationship; review `docs/4A_PILOT_REVIEW.md` for the 4A pilot and chemical-indicator expansion (including the `4APT` size/code discrepancy, reel and indicator REFs/packaging, Type 6 missing code, legal manufacturer details, image rights, and the expired historical IRC export); supply reviewed article content from ChatGPT and real reviewer/author records; approve remaining product/article media assets (the NIKAN logo is already approved and integrated); approve CMS roles, final domain and production auth/branch protection.
+- Owner actions: review the seven MARGAL product family names/categories and the brand relationship; review `docs/4A_PILOT_REVIEW.md` for the 4A pilot and chemical-indicator expansion (including the `4APT` size/code discrepancy, reel and indicator REFs/packaging, Type 6 missing code, legal manufacturer details, image rights, and the expired historical IRC export); complete specialist and bilingual review recorded in `docs/KNOWLEDGE_DRAFT_REVIEW.md` for A009/A021/A025/A065 and supply real identity-verified author/reviewer/reference records; approve remaining product/article media assets (the NIKAN logo is already approved and integrated); approve CMS roles, final domain and production auth/branch protection.

@@ -236,6 +236,8 @@ collections:
       - { name: locale, label: "زبان", widget: hidden, default: "{{locale}}", i18n: true }
       - { name: title, label: "عنوان مقاله", widget: string, i18n: true, required: true }
       - { name: description, label: "خلاصه مقاله", widget: text, i18n: true, required: true }
+      - { name: primarySearchIntent, label: "قصد جست‌وجوی اصلی", widget: string, i18n: true, required: false, hint: "توضیح هدف آموزشی/جست‌وجو؛ نه ادعای رتبه‌بندی." }
+      - { name: sourcesCheckedAt, label: "تاریخ بررسی منابع و استانداردها", widget: string, i18n: true, required: false, hint: "تاریخ ثبت‌شده در پیش‌نویس؛ باید پیش از انتشار دوباره بررسی شود." }
       - { name: body, label: "متن مقاله", widget: richtext, i18n: true, required: true }
       - { name: author, label: "نویسنده", widget: relation, collection: authors, value_field: contentId, display_fields: [name], search_fields: [name, contentId], i18n: duplicate, required: true, hint: "فقط نویسنده دارای هویت تأییدشده" }
       - { name: reviewers, label: "بازنگران علمی", widget: relation, collection: authors, value_field: contentId, display_fields: [name], search_fields: [name, contentId], multiple: true, i18n: duplicate, required: true, min: 1, hint: "حداقل یک بازنگر مستقل با هویت تأییدشده" }
@@ -322,6 +324,7 @@ collections:
           - { name: title, label: "عنوان SEO", widget: string, required: false }
           - { name: description, label: "توضیح SEO", widget: text, required: false }
           - { name: canonicalPath, label: "مسیر canonical", widget: string, required: false }
+          - { name: keywords, label: "کلیدواژه‌های SEO", widget: list, required: false, hint: "کلیدواژه‌های متنی پیش‌نویس؛ نه ادعای رتبه‌بندی جست‌وجو." }
 
   - name: standards
     label: "استانداردها"

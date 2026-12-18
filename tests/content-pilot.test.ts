@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
@@ -171,12 +172,93 @@ const FOUR_A_CATEGORIES = [
 ] as const;
 
 const EDITORIAL_ARTICLES = [
-  { contentId: "A009", fa: "شاخص‌های شیمیایی انواع ۱ تا ۶", en: "Chemical indicators Types 1–6" },
-  { contentId: "A065", fa: "مقایسه شاخص نوع ۴، نوع ۵ و نوع ۶", en: "Type 4 vs Type 5 vs Type 6 indicators" },
-  { contentId: "A012", fa: "شاخص‌های شیمیایی در برابر شاخص‌های بیولوژیکی", en: "Chemical vs biological indicators" },
-  { contentId: "A029", fa: "آزمون Bowie-Dick", en: "Bowie-Dick testing" },
-  { contentId: "A001", fa: "علم استریلیزاسیون", en: "Sterilization science" },
+  {
+    contentId: "A009",
+    fa: "اندیکاتورهای شیمیایی استریلیزاسیون: انواع ۱ تا ۶، هدف و تفسیر",
+    en: "Chemical Sterilization Indicators: Types 1–6, Purpose and Interpretation",
+    faSlug: "A009-chemical-indicators-types-1-6-fa",
+    enSlug: "A009-chemical-indicators-types-1-6-en",
+    imported: true,
+    faSeoTitle: "انواع اندیکاتور شیمیایی استریلیزاسیون: Type 1 تا Type 6",
+    enSeoTitle: "Chemical Sterilization Indicator Types 1–6: Purpose and Use",
+    faMarker: "اندیکاتور شیمیایی (CI) با تغییر فیزیکی",
+    enMarker: "A chemical indicator (CI) responds to process exposure",
+  },
+  {
+    contentId: "A021",
+    fa: "استریلیزاسیون با پراکسید هیدروژن تبخیرشده: مرور فرایند و پایش اندیکاتورها",
+    en: "Vaporized Hydrogen Peroxide Sterilization: Process Overview and Indicator Monitoring",
+    faSlug: "A021-vaporized-hydrogen-peroxide-sterilization-fa",
+    enSlug: "A021-vaporized-hydrogen-peroxide-sterilization-en",
+    imported: true,
+    faSeoTitle: "استریلیزاسیون پراکسید هیدروژن تبخیرشده: فرایند و پایش اندیکاتورها",
+    enSeoTitle: "Vaporized Hydrogen Peroxide Sterilization: Process and Indicator Monitoring",
+    faMarker: "استریلیزاسیون دمای پایین با پراکسید هیدروژن تبخیرشده",
+    enMarker: "Low-temperature sterilization with vaporized hydrogen peroxide",
+  },
+  {
+    contentId: "A025",
+    fa: "استریلیزاسیون اتیلن اکساید: مرور فرایند و پایش اندیکاتورها",
+    en: "Ethylene Oxide Sterilization: Process Overview and Indicator Monitoring",
+    faSlug: "A025-ethylene-oxide-sterilization-fa",
+    enSlug: "A025-ethylene-oxide-sterilization-en",
+    imported: true,
+    faSeoTitle: "استریلیزاسیون اتیلن اکساید: فرایند و پایش اندیکاتورها",
+    enSeoTitle: "Ethylene Oxide Sterilization: Process and Indicator Monitoring",
+    faMarker: "اتیلن اکساید (EO) گازی است",
+    enMarker: "Ethylene oxide (EO) is a gas used",
+  },
+  {
+    contentId: "A065",
+    fa: "Type 4 در برابر Type 5 و Type 6: تفاوت اندیکاتورهای شیمیایی",
+    en: "Type 4 vs Type 5 vs Type 6 Chemical Indicators",
+    faSlug: "A065-type-4-vs-type-5-vs-type-6-indicators-fa",
+    enSlug: "A065-type-4-vs-type-5-vs-type-6-indicators-en",
+    imported: true,
+    faSeoTitle: "تفاوت اندیکاتورهای Type 4، Type 5 و Type 6",
+    enSeoTitle: "Type 4 vs Type 5 vs Type 6 Chemical Indicators",
+    faMarker: "Type 4 برای پاسخ به دو یا چند پارامتر مشخص",
+    enMarker: "A Type 4 CI is designed to respond to two or more specified parameters",
+  },
+  {
+    contentId: "A012",
+    fa: "شاخص‌های شیمیایی در برابر شاخص‌های بیولوژیکی",
+    en: "Chemical vs biological indicators",
+    faSlug: "A012-chemical-vs-biological-indicators-fa",
+    enSlug: "A012-chemical-vs-biological-indicators-en",
+    imported: false,
+    faSeoTitle: undefined,
+    enSeoTitle: undefined,
+    faMarker: undefined,
+    enMarker: undefined,
+  },
+  {
+    contentId: "A029",
+    fa: "آزمون Bowie-Dick",
+    en: "Bowie-Dick testing",
+    faSlug: "A029-bowie-dick-testing-fa",
+    enSlug: "A029-bowie-dick-testing-en",
+    imported: false,
+    faSeoTitle: undefined,
+    enSeoTitle: undefined,
+    faMarker: undefined,
+    enMarker: undefined,
+  },
+  {
+    contentId: "A001",
+    fa: "علم استریلیزاسیون",
+    en: "Sterilization science",
+    faSlug: "A001-sterilization-science-fa",
+    enSlug: "A001-sterilization-science-en",
+    imported: false,
+    faSeoTitle: undefined,
+    enSeoTitle: undefined,
+    faMarker: undefined,
+    enMarker: undefined,
+  },
 ] as const;
+
+const INTERNAL_EDITORIAL_ROOT = path.join(root, "editorial/knowledge/MANUS-005-006");
 
 type RawEntry = { relative: string; data: Record<string, any>; body: string };
 
@@ -408,14 +490,15 @@ describe("real content pilot drafts", () => {
     expect(fs.existsSync(path.join(root, "media/source/4A/4A_MedicalCatalogue_official.pdf"))).toBe(true);
   });
 
-  it("creates bilingual draft editorial plans preserving A001, A009, A012, A029 and A065", () => {
+  it("keeps all bilingual draft article records as drafts with no invented approvals", () => {
     const faArticles = parsedByContentId("articles", "fa", articleSchema);
     const enArticles = parsedByContentId("articles", "en", articleSchema);
     for (const expected of EDITORIAL_ARTICLES) {
       const fa = faArticles.get(expected.contentId);
       const en = enArticles.get(expected.contentId);
-      expect(fa, `missing Persian editorial record ${expected.contentId}`).toBeTruthy();
-      expect(en, `missing English editorial record ${expected.contentId}`).toBeTruthy();
+      expect(fa, `missing Persian article record ${expected.contentId}`).toBeTruthy();
+      expect(en, `missing English article record ${expected.contentId}`).toBeTruthy();
+      expect(EDITORIAL_ARTICLES.filter((article) => article.contentId === expected.contentId)).toHaveLength(1);
       for (const [locale, entry] of [
         ["fa", fa!],
         ["en", en!],
@@ -427,13 +510,44 @@ describe("real content pilot drafts", () => {
         expect(parsed.editorialStatus).toBe("draft");
         expect(parsed.originalLocale).toBe("fa");
         expect(parsed.isTranslation).toBe(locale === "en");
-        // No fictional authors, reviewers, references or approvals.
+        expect(parsed.translationReviewStatus).toBe("not_started");
+        // No fictional authors, reviewers, verified references, approvals or dates.
         expect(parsed.author).toBeUndefined();
         expect(parsed.reviewers).toEqual([]);
         expect(parsed.references).toEqual([]);
         expect(parsed.editorialApproval).toBeUndefined();
         expect(parsed.translationApproval).toBeUndefined();
         expect(parsed.publishedAt).toBeUndefined();
+        expect(parsed.lastReviewedAt).toBeUndefined();
+        expect(parsed.nextReviewAt).toBeUndefined();
+        if (expected.imported) {
+          expect(parsed.description).toBeTruthy();
+          expect(parsed.seo?.description).toBe(parsed.description);
+          expect(parsed.seo?.title).toBe(
+            locale === "fa" ? expected.faSeoTitle : expected.enSeoTitle,
+          );
+          expect(parsed.seo?.keywords?.length ?? 0).toBeGreaterThan(0);
+          expect(parsed.primarySearchIntent).toBeTruthy();
+          expect(parsed.figures).toEqual([]);
+          const body = entry.body;
+          // A009/A065 use the exact period form; the Persian A021/A025 drafts
+          // keep the supplied closing parenthesis punctuation verbatim.
+          expect(body).toContain("DRAFT — NOT APPROVED FOR PUBLICATION");
+          if (expected.contentId === "A009" || expected.contentId === "A065") {
+            expect(body).toContain("DRAFT — NOT APPROVED FOR PUBLICATION.");
+          }
+          expect(body).toContain(locale === "fa" ? expected.faMarker : expected.enMarker);
+          expect(body).toMatch(/^## /m);
+          expect(body).toContain("### ");
+          expect(body).toMatch(/^\|.*\|$/m);
+          expect(body).toMatch(/^\[\d+\]: https?:\/\//m);
+          expect(body).not.toContain("Suggested original scientific illustrations");
+          expect(body).not.toContain("پیشنهاد شکل‌های علمی اصیل");
+        } else {
+          expect(parsed.seo).toBeUndefined();
+          expect(parsed.figures).toEqual([]);
+          expect(entry.body).toContain(locale === "fa" ? "طرح تحریریه —" : "Editorial plan —");
+        }
         expect(
           isPubliclyVisible("articles", { id: `${locale}/${expected.contentId}`, data: parsed }, {
             authors: [],
@@ -441,6 +555,58 @@ describe("real content pilot drafts", () => {
         ).toBe(false);
       }
     }
+  });
+
+  it("preserves the supplied source package, editorial notes and review findings without silent claim changes", () => {
+    // A021 references [3] and [9] both point to the same ISO/DIS record in the
+    // supplied text. The imported draft keeps both; reconciliation is pending review.
+    const a021En = readEntries("articles", "en").find((entry) => entry.data.contentId === "A021");
+    const a021Fa = readEntries("articles", "fa").find((entry) => entry.data.contentId === "A021");
+    for (const entry of [a021En!, a021Fa!]) {
+      expect(entry.body).toContain('[3]: https://www.iso.org/standard/88921.html');
+      expect(entry.body).toContain('[9]: https://www.iso.org/standard/88921.html');
+    }
+
+    // The internal editorial source directory keeps byte-for-byte originals,
+    // source registers and specialist-review checklists outside public output.
+    expect(fs.existsSync(path.join(INTERNAL_EDITORIAL_ROOT, "README-HANDOFF.md"))).toBe(true);
+    expect(fs.existsSync(path.join(INTERNAL_EDITORIAL_ROOT, "evidence/MANUS-005-source-verification.csv"))).toBe(true);
+    expect(fs.existsSync(path.join(INTERNAL_EDITORIAL_ROOT, "evidence/MANUS-006-source-verification.csv"))).toBe(true);
+    expect(fs.existsSync(path.join(INTERNAL_EDITORIAL_ROOT, "evidence/MANUS-005-specialist-review.md"))).toBe(true);
+    expect(fs.existsSync(path.join(INTERNAL_EDITORIAL_ROOT, "evidence/MANUS-006-specialist-review.md"))).toBe(true);
+    const sums = fs.readFileSync(path.join(INTERNAL_EDITORIAL_ROOT, "SHA256SUMS.txt"), "utf8");
+    const checksumLines = sums.trim().split(/\r?\n/);
+    expect(checksumLines.length).toBe(13);
+    for (const line of checksumLines) {
+      const [expectedHash, relative] = line.trim().split(/\s+/, 2);
+      const file = path.join(INTERNAL_EDITORIAL_ROOT, relative);
+      expect(fs.existsSync(file), `${relative} must exist`).toBe(true);
+      const hash = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+      expect(hash, `${relative} must match SHA256SUMS.txt`).toBe(expectedHash);
+    }
+
+    for (const expected of EDITORIAL_ARTICLES.filter((article) => article.imported)) {
+      for (const locale of ["fa", "en"] as const) {
+        const notePath = path.join(
+          INTERNAL_EDITORIAL_ROOT,
+          "editorial-notes",
+          `${expected.contentId}-${locale}-illustration-notes.md`,
+        );
+        expect(fs.existsSync(notePath), `${notePath} must exist`).toBe(true);
+        const note = fs.readFileSync(notePath, "utf8");
+        expect(note).toContain("NOT APPROVED FOR PUBLICATION");
+        expect(note).toContain(
+          locale === "fa" ? "پیشنهاد شکل‌های علمی اصیل" : "Suggested original scientific illustrations",
+        );
+      }
+    }
+
+    const reviewRecord = fs.readFileSync(path.join(root, "docs/KNOWLEDGE_DRAFT_REVIEW.md"), "utf8");
+    expect(reviewRecord).toContain("README-HANDOFF.md");
+    expect(reviewRecord).toContain("ISO/DIS 11138-6");
+    expect(reviewRecord).toContain("[3]");
+    expect(reviewRecord).toContain("[9]");
+    expect(reviewRecord).toContain("specialist review");
   });
 
   it("keeps all real draft records out of the public production build", () => {
@@ -471,21 +637,30 @@ describe("real content pilot drafts", () => {
     ]) {
       expect(existsInDist(asset), `${asset} must not enter public output`).toBe(false);
     }
-    for (const slug of [
-      "A009-chemical-indicators-types-1-6-fa",
-      "A009-chemical-indicators-types-1-6-en",
-      "A065-type-4-vs-type-5-vs-type-6-indicators-fa",
-      "A012-chemical-vs-biological-indicators-fa",
-      "A029-bowie-dick-testing-fa",
-      "A001-sterilization-science-fa",
-    ]) {
-      expect(existsInDist(`articles/${slug}/index.html`)).toBe(false);
-      expect(existsInDist(`en/articles/${slug}/index.html`)).toBe(false);
+    for (const article of EDITORIAL_ARTICLES) {
+      expect(existsInDist(`articles/${article.faSlug}/index.html`)).toBe(false);
+      expect(existsInDist(`en/articles/${article.enSlug}/index.html`)).toBe(false);
     }
+    expect(existsInDist("editorial/knowledge/MANUS-005-006/README-HANDOFF.md")).toBe(false);
 
     const text = allTextFiles(outDir);
     for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS, ...EDITORIAL_ARTICLES]) {
       expect(text).not.toContain(expected.contentId);
+    }
+    for (const article of EDITORIAL_ARTICLES.filter((item) => item.imported)) {
+      for (const marker of [article.fa, article.en, article.faMarker, article.enMarker]) {
+        expect(text).not.toContain(marker);
+      }
+    }
+    for (const marker of [
+      "DRAFT — NOT APPROVED FOR PUBLICATION",
+      "Suggested original scientific illustrations",
+      "پیشنهاد شکل‌های علمی اصیل",
+      "MANUS-005",
+      "MANUS-006",
+      "README-HANDOFF",
+    ]) {
+      expect(text).not.toContain(marker);
     }
     for (const title of [
       "4A Sterilization Flat Reels",
@@ -554,6 +729,18 @@ describe("real content pilot drafts", () => {
         expect(raw).not.toContain(expected.contentId);
         expect(raw).not.toContain(expected.fa);
         expect(raw).not.toContain(expected.en);
+      }
+      for (const article of EDITORIAL_ARTICLES.filter((item) => item.imported)) {
+        expect(raw).not.toContain(article.faMarker);
+        expect(raw).not.toContain(article.enMarker);
+      }
+      for (const marker of [
+        "MANUS-005",
+        "MANUS-006",
+        "DRAFT — NOT APPROVED FOR PUBLICATION.",
+        "Suggested original scientific illustrations",
+      ]) {
+        expect(raw).not.toContain(marker);
       }
       for (const ref of FOUR_A_TAPE_REFS) expect(raw).not.toContain(ref);
       expect(raw).not.toContain("پیش‌نویس محصول خانواده");

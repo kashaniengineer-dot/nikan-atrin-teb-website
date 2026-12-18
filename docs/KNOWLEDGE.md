@@ -62,6 +62,14 @@ Encouraged flow: Knowledge Center → topic cluster → article → related stan
 - Related terms resolve to public glossary entries when a matching normalized term exists; otherwise they stay plain text. No page is invented.
 - Detail pages include technical definition, author/reviewer, review dates, COI, references and related articles/standards/products.
 
+## Imported article drafts (PROMPT-016)
+
+- A009, A021, A025 and A065 are integrated as Persian/English draft pairs in `src/content/articles/{fa,en}/`; A009 and A065 update the earlier planning records at the same content IDs and paths. A001, A012 and A029 remain bilingual editorial plans.
+- Every imported article keeps `status: draft`, `publicationApproved: false`, `editorialStatus: draft`, `originalLocale: fa`, `translationReviewStatus: not_started`, empty `figures`, no author, reviewers, verified reference records, editorial/translation approval or publication/review dates.
+- Supplied scientific text, tables, FAQs, citations, limitations and numbered reference definitions are preserved. The supplied H1/SEO metadata block is stored in frontmatter (`title`, `description`, additive `primarySearchIntent`, `sourcesCheckedAt` and `seo.title`/`description`/`keywords`). Suggested original illustrations are extracted to internal notes under `editorial/knowledge/MANUS-005-006/editorial-notes/`; no figure asset is approved or created.
+- Supplied originals, source-verification registers, specialist-review checklists and `README-HANDOFF.md` are preserved byte-for-byte under `editorial/knowledge/MANUS-005-006/` outside public output. `docs/KNOWLEDGE_DRAFT_REVIEW.md` records the README-HANDOFF findings and unresolved review items; specialist review is not complete. A021 references [3] and [9] (same ISO/DIS record) are preserved unaltered for later reconciliation.
+- The private editorial preview renders Persian RTL and English LTR draft article pages with scrollable tables, headings, blockquotes, lists, inline citations and numbered reference lists. It remains a separate local-only `.editorial-preview/` folder.
+
 ## Publication safety
 
 - Every listing, directory, topic cluster, related link and media entry uses only `getPublicCollection`/`filterRelated`/`publicAssets` from the centralized policy.
