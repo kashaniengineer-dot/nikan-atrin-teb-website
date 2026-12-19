@@ -2520,6 +2520,18 @@ html[dir="rtl"] .home-hero h1 {
   html[dir="rtl"] .header-actions > * + * { margin-left: 0; margin-right: var(--space-2); }
   .home-hero-actions .btn + .btn { margin-left: var(--space-3); }
   html[dir="rtl"] .home-hero-actions .btn + .btn { margin-left: 0; margin-right: var(--space-3); }
+  /* Physical padding fallbacks for engines without logical spacing (Chromium 83). */
+  .site-header .container { padding-top: var(--space-3); padding-bottom: var(--space-3); }
+  .site-footer { padding-top: var(--space-16); padding-bottom: var(--space-8); }
+  .home-hero { padding-top: clamp(3.5rem, 7vw, 6.5rem); padding-bottom: clamp(3rem, 6vw, 5.5rem); }
+  .hero { padding-top: var(--space-20); padding-bottom: var(--space-16); }
+  .section { padding-top: var(--space-20); padding-bottom: var(--space-20); }
+  .home-expertise { padding-top: clamp(3.5rem, 6vw, 6rem); }
+  .catalogue-masthead,
+  .knowledge-masthead { padding-top: var(--space-10); padding-bottom: var(--space-12); }
+  .knowledge-masthead--compact { padding-top: var(--space-8); padding-bottom: var(--space-10); }
+  .knowledge-section { padding-top: var(--space-16); padding-bottom: var(--space-16); }
+  .section--home { padding-top: clamp(3.5rem, 7vw, 5.5rem); padding-bottom: clamp(3.5rem, 7vw, 5.5rem); }
 }
 
 .home-expertise { padding-top: clamp(3.5rem, 6vw, 6rem); }

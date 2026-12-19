@@ -355,7 +355,11 @@ function build() {
     all[collection.key] = readEntries(collection.key);
   }
 
-  fs.rmSync(outputDir, { recursive: true, force: true });
+  // Keep sibling private outputs such as the product preview folder intact.
+  for (const own of ["index.html", "products", "articles"]) {
+    fs.rmSync(path.join(outputDir, own), { recursive: true, force: true });
+  }
+  fs.mkdirSync(outputDir, { recursive: true });
   fs.mkdirSync(path.join(outputDir, "products"), { recursive: true });
   fs.mkdirSync(path.join(outputDir, "articles"), { recursive: true });
 

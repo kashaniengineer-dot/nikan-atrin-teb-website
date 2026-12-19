@@ -24,7 +24,9 @@
     "scan:dist:production": "BUILD_MODE=production node scripts/scan-dist.mjs",
     "test:integration": "vitest run tests/publication-integration.test.ts",
     "build:editorial-preview": "node scripts/editorial-preview.mjs",
-    "preview:editorial": "node scripts/editorial-preview.mjs --serve"
+    "preview:editorial": "node scripts/editorial-preview.mjs --serve",
+    "build:product-preview": "node scripts/product-preview.mjs",
+    "verify:product-preview": "node scripts/verify-product-preview.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.0",

@@ -1,0 +1,17 @@
+---
+import PreviewDetail from "../components/PreviewDetail.astro";
+import { PREVIEW_LOCALES, PREVIEW_PRODUCTS } from "../../products/preview-data.mjs";
+
+export function getStaticPaths() {
+  return PREVIEW_PRODUCTS.flatMap((product: any) =>
+    (PREVIEW_LOCALES as Array<"fa" | "en">).map((locale) => ({
+      params: { page: `${locale}-${product.slug}` },
+      props: { product, locale },
+    })),
+  );
+}
+
+const { product, locale } = Astro.props;
+---
+
+<PreviewDetail product={product} locale={locale} />

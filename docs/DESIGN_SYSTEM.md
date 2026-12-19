@@ -154,6 +154,7 @@ Scale based on 0.25rem increments: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32.
 - Product detail keeps the two-column editorial layout on desktop and single column on mobile.
 - Comparison and quotation dialogs keep logical properties, mirrored arrows and inner table scrolling on narrow screens.
 - Approved image placeholders and fixture media remain clearly labelled; no generated image is presented as a product photo.
+- The private offline product preview (PROMPT-022) reuses the same tokens, Logo Design 06, typography, neutral product-image surfaces, card/list rhythm, two-column detail layout and balanced footer. Its small draft banner, featured-card grid and five-item collection extend existing classes through preview-only CSS under `editorial/product-preview/`; no public inventory or approval state changes.
 
 ## Scientific Knowledge Center
 - Editorial publication character using the approved palette, hairline rules, numbered editorial lists, generous whitespace and readable measure.

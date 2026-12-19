@@ -1,0 +1,89 @@
+---
+import "../../../src/styles/global.css";
+import "../styles/preview.css";
+import BrandLogo from "../../../src/components/BrandLogo.astro";
+import { PREVIEW_COPY, homeFile } from "../../products/preview-data.mjs";
+
+interface Props {
+  locale: "fa" | "en";
+  title: string;
+  description?: string;
+  counterpartHref: string;
+}
+const { locale, title, description, counterpartHref } = Astro.props;
+const copy = PREVIEW_COPY[locale];
+const isFa = locale === "fa";
+const dir = isFa ? "rtl" : "ltr";
+const homeHref = homeFile(locale);
+const otherLocale = isFa ? "en" : "fa";
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="favicon.ico" sizes="any" />
+  </head>
+  <body class="preview-page">
+    <a class="skip-link" href="#main">{copy.skipLink}</a>
+    <div class="preview-banner" role="note">{copy.banner}</div>
+    <header class="site-header preview-header">
+      <div class="container">
+        <a class="brand-logo-link" href={homeHref} aria-label={copy.logoHome}>
+          <BrandLogo locale={locale} context="header" loading="eager" fetchpriority="high" />
+        </a>
+        <nav class="site-nav" aria-label={copy.navLabel}>
+          <ul>
+            <li><a href={`${homeHref}#expertise`}>{copy.navExpertise}</a></li>
+            <li><a href={`${homeHref}#collection`}>{copy.navCollection}</a></li>
+          </ul>
+        </nav>
+        <div class="header-actions">
+          <a class="lang-switch" href={counterpartHref} hreflang={otherLocale} lang={otherLocale}>
+            {copy.otherLanguage}
+          </a>
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid" data-columns="2">
+          <div class="footer-brand">
+            <a class="footer-logo" href={homeHref} aria-label={copy.logoHome}>
+              <BrandLogo locale={locale} context="footer" loading="lazy" />
+            </a>
+            <p class="footer-tagline">{copy.footerTagline}</p>
+            <ul class="footer-company-list">
+              {copy.companyLines.map((line) => <li>{line}</li>)}
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>{copy.footerNavTitle}</h4>
+            <ul>
+              <li><a href={homeHref}>{copy.homeCrumb}</a></li>
+              <li><a href={`${homeHref}#expertise`}>{copy.navExpertise}</a></li>
+              <li><a href={`${homeHref}#collection`}>{copy.navCollection}</a></li>
+              <li>
+                <a href={counterpartHref} hreflang={otherLocale} lang={otherLocale}>
+                  {copy.otherLanguage}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>{copy.copyright(new Date().getFullYear())}</span>
+          <span>{copy.location}</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

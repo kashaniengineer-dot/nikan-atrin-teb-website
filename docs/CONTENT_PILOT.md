@@ -79,6 +79,21 @@ Then open `http://127.0.0.1:4174/` on the local computer.
 
 This workflow does not weaken the publication policy: public pages still call only `isPubliclyVisible` through the centralized helpers. The private preview is a local file generator, not a public route.
 
+## Private bilingual product preview (PROMPT-022, for the company owner)
+
+A separate offline preview lets the owner review five real draft product cards and detail pages in Persian and English before approving anything:
+
+```bash
+npm run build:product-preview
+npm run verify:product-preview
+```
+
+- Output is written to git-ignored `.editorial-preview/products-022/` and to `NIKAN-Products-022.zip` at the repo root (git-ignored, outside `dist/`). Open `fa.html` or `en.html` from the extracted ZIP via `file://`; do not upload or publish it.
+- The preview uses its own Astro config (`editorial/product-preview/astro.config.mjs`) and private mapping (`editorial/products/preview-data.mjs`) outside `src/`, `public/` and production builds. It reuses Logo Design 06, `HomeArtwork.astro`, `Breadcrumbs.astro`, `TechnicalSpecTable.astro` and the site design tokens/classes.
+- Homepage: a small draft banner, the existing bilingual hero copy/artwork, three featured cards under expertise (`margal-single-use-endoscope-cleaning-brush`, `4a-sterilization-flat-reel`, `4a-steam-type5-integrator`) and a five-item collection section including `margal-reusable-endoscope-cleaning-brush` and `margal-surface-residual-protein-test`. Detail views exist for all five in FA/EN with linked language pairs, back links and local responsive images on neutral backgrounds.
+- Supplied MARGAL WEBPs are archived byte-for-byte under `editorial/products/MARGAL-022/` with `SHA256SUMS.txt`; their filenames are owner-described candidate associations pending confirmation of exact model, rights and final approval. No cannula/colonoscope substitution, upscaling, cropping, mark removal or generated photo. Existing 4A images/evidence are reused and facts limited to catalogue pages 8 and 21; unknown/private/approval fields, source PDFs, internal paths, IRC and unrelated drafts are excluded.
+- No draft record was edited and no publication flag changed. The preview output is noindex, script-free and has no remote requests, analytics, admin or private metadata; it is not part of `dist/`, public previews, search indexes or sitemaps.
+
 ## Fixture visual preview (synthetic layout review)
 
 For a visually complete review that can be shared as a local preview, use the isolated fixture preview build. Fixture records are synthetic test data, not real commercial claims.

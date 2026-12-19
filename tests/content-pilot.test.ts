@@ -1155,6 +1155,72 @@ describe("real content pilot drafts", () => {
     expect(rule("html[dir=rtl] .header-actions>*+*")).toContain("margin-right:var(--space-2)");
     expect(rule("html[dir=rtl] .home-hero-actions .btn+.btn")).toContain("margin-right:var(--space-3)");
     expect(css).toContain('grid-template-columns:repeat(2,minmax(0,1fr))');
+    const supportsStart = css.indexOf("@supports not (margin-inline-start:1px){");
+    expect(supportsStart).toBeGreaterThanOrEqual(0);
+    let supportsDepth = 0;
+    let supportsEnd = -1;
+    for (let i = supportsStart; i < css.length; i += 1) {
+      if (css[i] === "{") supportsDepth += 1;
+      else if (css[i] === "}") {
+        supportsDepth -= 1;
+        if (supportsDepth === 0) {
+          supportsEnd = i + 1;
+          break;
+        }
+      }
+    }
+    const supports = css.slice(supportsStart, supportsEnd);
+    expect(supports).toContain(".site-header .container{padding-top:var(--space-3);padding-bottom:var(--space-3)}");
+    expect(supports).toContain(".site-footer{padding-top:var(--space-16);padding-bottom:var(--space-8)}");
+    expect(supports).toContain(".home-hero{padding-top:max(3.5rem,min(7vw,6.5rem));padding-bottom:max(3rem,min(6vw,5.5rem))}");
+    expect(supports).toContain(".section{padding-top:var(--space-20);padding-bottom:var(--space-20)}");
+    expect(supports).toContain(".home-expertise{padding-top:max(3.5rem,min(6vw,6rem))}");
+    expect(supports).toContain(".catalogue-masthead,.knowledge-masthead{padding-top:var(--space-10);padding-bottom:var(--space-12)}");
+    expect(supports).toContain(".knowledge-section{padding-top:var(--space-16);padding-bottom:var(--space-16)}");
+    expect(supports).toContain(".section--home{padding-top:max(3.5rem,min(7vw,5.5rem));padding-bottom:max(3.5rem,min(7vw,5.5rem))}");
+  });
+
+  it("keeps private product-preview pages, mappings and MARGAL candidate photos out of public output", () => {
+    const previewHtml = [
+      "fa.html",
+      ...FOUR_A_PRODUCTS.map((product) => `fa-${product.contentId}.html`),
+      ...MARGAL_PRODUCTS.map((product) => `fa-${product.contentId}.html`),
+    ];
+    for (const rel of previewHtml) expect(existsInDist(rel), `preview file ${rel} leaked to dist`).toBe(false);
+    expect(existsInDist("products-022/index.html")).toBe(false);
+    expect(existsInDist("_astro/preview-data.mjs")).toBe(false);
+    for (const name of [
+      "margal-single-use-endoscope-cleaning-brush.webp",
+      "margal-reusable-endoscope-cleaning-brush.webp",
+      "margal-surface-residual-protein-test.webp",
+    ]) {
+      expect(fs.existsSync(path.join(root, "public", name))).toBe(false);
+    }
+    expect(fs.existsSync(path.join(root, "public/media"))).toBe(false);
+    const privateHashes = new Set([
+      "e413d3b1f3c6747ebd3750ab0ed9a64ed762300a0fec1c3697094ff18f1faad2",
+      "d54608197ea4bd408a8a7fa28282769426bff7a43566837b6269cf1e9b9731b4",
+      "4ba907b22f9837f1fb8df67a6ebe953bb771806733d0d42c72c69371146c2ee4",
+      "792174928d2bcba870323520467a36b183c3784e9d0cb0ab5124c74c44202d34",
+      "c0102ab245c1e94bdceb6c40b2d6667021fcb7407ff21689750a80eafe882528",
+    ]);
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else {
+          const hash = crypto.createHash("sha256").update(fs.readFileSync(full)).digest("hex");
+          expect(privateHashes.has(hash), `private preview image leaked: ${path.relative(outDir, full)}`).toBe(false);
+          if (entry.name.endsWith(".html")) {
+            const text = fs.readFileSync(full, "utf8");
+            expect(text).not.toContain("class=\"preview-banner\"");
+            expect(text).not.toContain("مشاهده مجموعه ۵ محصولی");
+            expect(text).not.toContain("Five products for review");
+          }
+        }
+      }
+    };
+    walk(outDir);
   });
 
   it("keeps the private editorial preview output outside the public build folder", () => {
