@@ -669,4 +669,34 @@ describe("temporary publication fixtures (integration build)", () => {
     expect(output("index.html")).toContain('href="/search/"');
     expect(output("en/index.html")).toContain('href="/en/search/"');
   });
+
+  it("shows homepage listings and knowledge links only from approved public content", () => {
+    const fa = output("index.html");
+    const en = output("en/index.html");
+    expect(fa).toContain("محصول آزمایشی");
+    expect(fa).toContain("برند آزمایشی");
+    expect(fa).toContain("مقاله آزمایشی اصلی تأییدشده");
+    expect(fa).toContain("FIXTURE-STD-1");
+    expect(fa).toContain("واژه آزمایشی");
+    expect(fa).toContain("ابزار آزمایشی");
+    expect(fa).toContain('href="/products/fixture-product-fa/"');
+    expect(fa).toContain('href="/brands/fixture-brand-fa/"');
+    expect(fa).toContain('href="/articles/fixture-approved-original-fa/"');
+    expect(fa).toContain('href="/standards/fixture-standard-fa/"');
+    expect(fa).toContain('href="/glossary/fixture-glossary-fa/"');
+    expect(fa).toContain('href="/tools/"');
+    expect(fa).toContain('id="products"');
+    expect(fa).toContain('id="brands"');
+    expect(fa).toContain('id="knowledge"');
+    expect(fa).toContain('href="/products/"');
+    expect(fa).toContain('href="/search/"');
+    expect(fa).not.toContain("PRIVATE_DRAFT_MARKER");
+    expect(fa).not.toContain("fixture-private-draft");
+    expect(fa).not.toContain("CMS_DRAFT_MARKER");
+    expect(fa).not.toContain("مقاله آزمایشی بدون بازنگر");
+    expect(fa).not.toContain("FIXTURE-STD-HIDDEN");
+    expect(en).toContain('href="/en/products/"');
+    expect(en).toContain('href="/en/search/"');
+    expect(en).toContain('href="/en/about/"');
+  });
 });

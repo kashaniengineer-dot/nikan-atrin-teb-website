@@ -928,6 +928,60 @@ describe("real content pilot drafts", () => {
     expect(articlesEn).not.toContain("A009");
   });
 
+  it("renders concise bilingual homepages without empty CTAs or draft links", () => {
+    const fa = readDist("index.html");
+    const en = readDist("en/index.html");
+    const faCopy = {
+      h1: "تجهیزات و ملزومات بخش استریل بیمارستانی",
+      lead: "نیکان آترین طب از سال ۱۳۹۵ در تهران فعالیت می‌کند. تمرکز ما بر تأمین ملزومات شست‌وشو، بسته‌بندی و پایش فرایند استریلیزاسیون برای بیمارستان‌ها و مراکز درمانی است.",
+      areas: ["شست‌وشوی ابزار", "بسته‌بندی", "پایش استریلیزاسیون"],
+      about: "/about/",
+    };
+    const enCopy = {
+      h1: "Sterile processing supplies for hospitals",
+      lead: "Based in Tehran, Nikan Atrin Teb supplies hospitals and healthcare facilities with products for cleaning, packaging and sterilization monitoring.",
+      areas: ["Instrument cleaning", "Packaging", "Sterilization monitoring"],
+      about: "/en/about/",
+    };
+    for (const [html, copy] of [
+      [fa, faCopy],
+      [en, enCopy],
+    ] as const) {
+      expect(html).toContain(`<h1>${copy.h1}</h1>`);
+      expect(html).toContain(copy.lead);
+      expect(html).toContain('class="home-artwork"');
+      expect(html).toContain('viewBox="0 0 600 540"');
+      expect(html).toContain('aria-hidden="true"');
+      expect(html).not.toContain("brand-logo--hero");
+      expect(html).not.toContain("hero-brand-logo");
+      for (const area of copy.areas) expect(html).toContain(area);
+      for (const id of ["expertise", "expertise-cleaning", "expertise-packaging", "expertise-monitoring"]) {
+        expect(html).toContain(`id="${id}"`);
+      }
+      for (const anchor of ["#expertise", "#expertise-cleaning", "#expertise-packaging", "#expertise-monitoring"]) {
+        expect(html).toContain(`href="${anchor}"`);
+      }
+      expect(html).toContain(`href="${copy.about}"`);
+      expect(html).not.toContain('href="/search/"');
+      expect(html).not.toContain('href="/standards/"');
+      expect(html).not.toContain('href="/tools/"');
+      expect(html).not.toContain('href="/products/"');
+      expect(html).not.toContain('href="/contact/"');
+      expect(html).not.toContain('id="knowledge"');
+      expect(html).not.toContain('id="products"');
+      expect(html).not.toContain('id="brands"');
+      expect(html).not.toContain("ISO 17665");
+      expect(html).not.toContain("EN 556-1");
+      expect(html).not.toContain("ISO 11135");
+      expect(html).not.toContain("DRAFT");
+      expect(html).not.toContain("MANUS");
+      expect(html).not.toContain("A001");
+      expect(html).not.toContain("پلتفرم");
+      expect(html).not.toContain("platform");
+      expect(html).not.toContain("development preview");
+    }
+  });
+
   it("keeps the private editorial preview output outside the public build folder", () => {
     const script = fs.readFileSync(path.join(root, "scripts/editorial-preview.mjs"), "utf8");
     expect(script).toContain('path.resolve(root, ".editorial-preview")');

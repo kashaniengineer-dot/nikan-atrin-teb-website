@@ -8,6 +8,7 @@ import {
   isStaticBilingualPath,
   normalizePagePath,
 } from "../lib/routes";
+import { getPublicNavigationState } from "../lib/site-navigation";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import "../styles/global.css";
@@ -87,6 +88,8 @@ const otherLocaleHref = normalizePagePath(
         : "/en/"),
 );
 
+const navigation = await getPublicNavigationState(locale);
+
 function absolutizeJsonLd(value: any): any {
   if (typeof value === "string" && value.startsWith("/") && !value.startsWith("//")) {
     return preview ? value : (canonicalUrl(site, value) ?? value);
@@ -146,10 +149,10 @@ const jsonLdList = (Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map
   </head>
   <body>
     <a class="skip-link" href="#main">{isFa ? "پرش به محتوا" : "Skip to content"}</a>
-    <SiteHeader locale={locale} otherLocaleHref={otherLocaleHref} />
+    <SiteHeader locale={locale} otherLocaleHref={otherLocaleHref} navigation={navigation} />
     <main id="main">
       <slot />
     </main>
-    <SiteFooter locale={locale} />
+    <SiteFooter locale={locale} navigation={navigation} />
   </body>
 </html>

@@ -1,0 +1,258 @@
+---
+import HomeArtwork from "./HomeArtwork.astro";
+import { homeCopy, type HomeExpertiseIcon } from "../lib/homepage-copy";
+import { getCatalogue } from "../lib/catalogue-content";
+import {
+  getArticleSummaries,
+  getGlossaryEntries,
+  getStandardSummaries,
+  getToolSummaries,
+} from "../lib/knowledge-content";
+import { entrySlug, getPublicCollection } from "../lib/public-content";
+
+interface Props {
+  locale: "fa" | "en";
+}
+const { locale } = Astro.props;
+const copy = homeCopy[locale];
+const isFa = locale === "fa";
+const prefix = isFa ? "" : "/en";
+
+const [catalogue, articles, standards, glossary, tools, brands] = await Promise.all([
+  getCatalogue(locale),
+  getArticleSummaries(locale),
+  getStandardSummaries(locale),
+  getGlossaryEntries(locale),
+  getToolSummaries(locale),
+  getPublicCollection("brands", locale),
+]);
+
+const products = catalogue.products.slice(0, 6);
+const brandItems = brands.slice(0, 6).map((entry) => ({
+  name: entry.data.name as string,
+  href: `${prefix}/brands/${entrySlug(entry)}/`,
+}));
+
+const knowledgeGroups: {
+  key: "articles" | "standards" | "glossary" | "tools";
+  title: string;
+  allLabel: string;
+  allHref: string;
+  items: { label: string; href: string }[];
+}[] = [];
+
+if (articles.length > 0) {
+  knowledgeGroups.push({
+    key: "articles",
+    title: copy.knowledgeTitles.articles,
+    allLabel: copy.knowledgeAll.articles,
+    allHref: `${prefix}/articles/`,
+    items: articles.slice(0, 3).map((article) => ({
+      label: article.title,
+      href: article.url,
+    })),
+  });
+}
+if (standards.length > 0) {
+  knowledgeGroups.push({
+    key: "standards",
+    title: copy.knowledgeTitles.standards,
+    allLabel: copy.knowledgeAll.standards,
+    allHref: `${prefix}/standards/`,
+    items: standards.slice(0, 3).map((standard) => ({
+      label: `${standard.code} — ${standard.title}`,
+      href: standard.url,
+    })),
+  });
+}
+if (glossary.length > 0) {
+  knowledgeGroups.push({
+    key: "glossary",
+    title: copy.knowledgeTitles.glossary,
+    allLabel: copy.knowledgeAll.glossary,
+    allHref: `${prefix}/glossary/`,
+    items: glossary.slice(0, 3).map((term) => ({
+      label: term.term,
+      href: term.url,
+    })),
+  });
+}
+if (tools.length > 0) {
+  knowledgeGroups.push({
+    key: "tools",
+    title: copy.knowledgeTitles.tools,
+    allLabel: copy.knowledgeAll.tools,
+    allHref: `${prefix}/tools/`,
+    items: tools.slice(0, 3).map((tool) => ({
+      label: tool.title,
+      href: `${prefix}/tools/`,
+    })),
+  });
+}
+
+const hasProducts = products.length > 0;
+const primaryHref = hasProducts ? `${prefix}/products/` : "#expertise";
+const primaryLabel = hasProducts ? copy.ctaProducts : copy.ctaExpertise;
+
+const iconPaths: Record<HomeExpertiseIcon, string[]> = {
+  cleaning: [
+    "M24 6C19 13 13 19 13 27a11 11 0 0 0 22 0c0-8-6-14-11-21Z",
+    "M18 28a6 6 0 0 0 6 6",
+    "M7 41h34",
+  ],
+  packaging: [
+    "M10 15h28v27a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V15Z",
+    "M10 23h28",
+    "M24 23v23",
+    "M15 9h18",
+    "M18 12V7h12v5",
+  ],
+  monitoring: [
+    "M24 7a17 17 0 1 0 17 17",
+    "M24 14a10 10 0 1 0 10 10",
+    "M24 24l8-9",
+    "M24 24h.01",
+    "M41 7v8h-8",
+  ],
+};
+---
+
+<section class="home-hero">
+  <div class="container">
+    <div class="home-hero-grid">
+      <div class="home-hero-copy">
+        <span class="home-eyebrow">{copy.eyebrow}</span>
+        <h1>{copy.h1}</h1>
+        <p class="home-hero-lead">{copy.lead}</p>
+        <div class="home-hero-actions">
+          <a class="btn btn--primary" href={primaryHref}>{primaryLabel}</a>
+          <a class="btn btn--secondary" href={`${prefix}/about/`}>{copy.ctaAbout}</a>
+        </div>
+      </div>
+      <div class="home-hero-art">
+        <HomeArtwork />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section home-expertise" id="expertise" aria-labelledby="home-expertise-heading">
+  <div class="container">
+    <div class="home-section-head">
+      <div>
+        <span class="section-eyebrow">{copy.expertiseEyebrow}</span>
+        <h2 id="home-expertise-heading">{copy.expertiseTitle}</h2>
+      </div>
+      <p class="home-section-deck">{copy.expertiseDeck}</p>
+    </div>
+
+    <nav class="home-expertise-index" aria-label={copy.expertiseNavLabel}>
+      <ul>
+        {copy.expertise.map((item, index) => (
+          <li>
+            <a href={`#${item.id}`}>
+              <span class="home-expertise-index-num">{String(index + 1).padStart(2, "0")}</span>
+              <span>{item.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="home-expertise-grid">
+      {copy.expertise.map((item) => (
+        <article class="home-expertise-card" id={item.id}>
+          <span class="home-expertise-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              {iconPaths[item.icon].map((path) => <path d={path} />)}
+            </svg>
+          </span>
+          <h3>{item.title}</h3>
+          <p>{item.description}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+{hasProducts && (
+  <section class="section section--surface home-listing" id="products" aria-labelledby="home-products-heading">
+    <div class="container">
+      <div class="home-section-head">
+        <div>
+          <span class="section-eyebrow">{copy.productsEyebrow}</span>
+          <h2 id="home-products-heading">{copy.productsTitle}</h2>
+        </div>
+        <p class="home-section-deck">{copy.productsDeck}</p>
+      </div>
+      <ul class="home-entry-list">
+        {products.map((product) => (
+          <li>
+            <a href={product.url}>
+              <span class="home-entry-title">{product.title}</span>
+              <span class="home-entry-meta">
+                {[product.brand.label, product.category.label].filter(Boolean).join(" · ")}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="home-section-foot">
+        <a class="text-link" href={`${prefix}/products/`}>{copy.productsAll}</a>
+      </div>
+    </div>
+  </section>
+)}
+
+{brandItems.length > 0 && (
+  <section class="section home-listing" id="brands" aria-labelledby="home-brands-heading">
+    <div class="container">
+      <div class="home-section-head">
+        <div>
+          <span class="section-eyebrow">{copy.brandsEyebrow}</span>
+          <h2 id="home-brands-heading">{copy.brandsTitle}</h2>
+        </div>
+        <p class="home-section-deck">{copy.brandsDeck}</p>
+      </div>
+      <ul class="home-entry-list home-entry-list--compact">
+        {brandItems.map((brand) => (
+          <li>
+            <a href={brand.href}>
+              <span class="home-entry-title">{brand.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="home-section-foot">
+        <a class="text-link" href={`${prefix}/brands/`}>{copy.brandsAll}</a>
+      </div>
+    </div>
+  </section>
+)}
+
+{knowledgeGroups.length > 0 && (
+  <section class="section section--surface home-knowledge" id="knowledge" aria-labelledby="home-knowledge-heading">
+    <div class="container">
+      <div class="home-section-head">
+        <div>
+          <span class="section-eyebrow">{copy.knowledgeEyebrow}</span>
+          <h2 id="home-knowledge-heading">{copy.knowledgeTitle}</h2>
+        </div>
+        <p class="home-section-deck">{copy.knowledgeDeck}</p>
+      </div>
+      <div class="home-knowledge-grid">
+        {knowledgeGroups.map((group) => (
+          <article class="home-knowledge-card">
+            <h3>{group.title}</h3>
+            <ul>
+              {group.items.map((item) => (
+                <li><a href={item.href}>{item.label}</a></li>
+              ))}
+            </ul>
+            <a class="text-link" href={group.allHref}>{group.allLabel}</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

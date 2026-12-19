@@ -1,36 +1,70 @@
 ---
 import { brand } from "../lib/brand";
+import type { PublicNavigationState } from "../lib/site-navigation";
 import BrandLogo from "./BrandLogo.astro";
 
 interface Props {
   locale: "fa" | "en";
   otherLocaleHref?: string;
+  navigation?: PublicNavigationState;
 }
-const { locale, otherLocaleHref } = Astro.props;
+const { locale, otherLocaleHref, navigation } = Astro.props;
 const otherLocale = locale === "fa" ? "en" : "fa";
 const otherHref = otherLocaleHref ?? (otherLocale === "fa" ? "/" : "/en/");
 const isFa = locale === "fa";
 
+const fullNavigation: PublicNavigationState = {
+  hasProducts: true,
+  hasBrands: true,
+  hasArticles: true,
+  hasStandards: true,
+  hasGlossary: true,
+  hasTools: true,
+  hasKnowledge: true,
+  hasSearch: true,
+};
+const navState = navigation ?? fullNavigation;
+
 const base = isFa ? "" : "/en";
-const nav = isFa
-  ? [
-      { href: `${base}/products/`, label: "محصولات" },
-      { href: `${base}/brands/`, label: "برندها" },
-      { href: `${base}/knowledge/`, label: "مرکز دانش" },
-      { href: `${base}/standards/`, label: "استانداردها" },
-      { href: `${base}/tools/`, label: "ابزارهای علمی" },
-      { href: `${base}/about/`, label: "درباره ما" },
-      { href: `${base}/contact/`, label: "تماس" },
-    ]
-  : [
-      { href: `${base}/products/`, label: "Products" },
-      { href: `${base}/brands/`, label: "Brands" },
-      { href: `${base}/knowledge/`, label: "Knowledge Center" },
-      { href: `${base}/standards/`, label: "Standards" },
-      { href: `${base}/tools/`, label: "Scientific Tools" },
-      { href: `${base}/about/`, label: "About" },
-      { href: `${base}/contact/`, label: "Contact" },
-    ];
+const allNav = [
+  {
+    key: "products",
+    show: navState.hasProducts,
+    href: `${base}/products/`,
+    label: isFa ? "محصولات" : "Products",
+  },
+  {
+    key: "brands",
+    show: navState.hasBrands,
+    href: `${base}/brands/`,
+    label: isFa ? "برندها" : "Brands",
+  },
+  {
+    key: "knowledge",
+    show: navState.hasKnowledge,
+    href: `${base}/knowledge/`,
+    label: isFa ? "مرکز دانش" : "Knowledge Center",
+  },
+  {
+    key: "standards",
+    show: navState.hasStandards,
+    href: `${base}/standards/`,
+    label: isFa ? "استانداردها" : "Standards",
+  },
+  {
+    key: "tools",
+    show: navState.hasTools,
+    href: `${base}/tools/`,
+    label: isFa ? "ابزارهای علمی" : "Scientific Tools",
+  },
+  {
+    key: "about",
+    show: true,
+    href: `${base}/about/`,
+    label: isFa ? "درباره ما" : "About",
+  },
+];
+const nav = allNav.filter((item) => item.show);
 
 const menuLabel = isFa ? "منو" : "Menu";
 const searchHref = `${base}/search/`;
@@ -68,18 +102,20 @@ function isCurrent(href: string): boolean {
     </nav>
 
     <div class="header-actions">
-      <a
-        class="icon-btn search-open"
-        href={searchHref}
-        aria-label={searchLabel}
-        title={searchLabel}
-        aria-current={isCurrent(searchHref) ? "page" : undefined}
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
-        </svg>
-      </a>
+      {navState.hasSearch && (
+        <a
+          class="icon-btn search-open"
+          href={searchHref}
+          aria-label={searchLabel}
+          title={searchLabel}
+          aria-current={isCurrent(searchHref) ? "page" : undefined}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+        </a>
+      )}
       <a class="lang-switch" href={otherHref} hreflang={otherLocale} lang={otherLocale}>
         {otherLocale === "fa" ? "فارسی" : "English"}
       </a>
@@ -107,11 +143,13 @@ function isCurrent(href: string): boolean {
     data-mobile-nav
   >
     <ul>
-      <li>
-        <a href={searchHref} aria-current={isCurrent(searchHref) ? "page" : undefined}>
-          {isFa ? "جست‌وجوی یکپارچه" : "Unified search"}
-        </a>
-      </li>
+      {navState.hasSearch && (
+        <li>
+          <a href={searchHref} aria-current={isCurrent(searchHref) ? "page" : undefined}>
+            {isFa ? "جست‌وجو در سایت" : "Site search"}
+          </a>
+        </li>
+      )}
       {nav.map((item) => (
         <li>
           <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>

@@ -1,75 +1,100 @@
 ---
 import { brand } from "../lib/brand";
+import type { PublicNavigationState } from "../lib/site-navigation";
 import BrandLogo from "./BrandLogo.astro";
 
 interface Props {
   locale: "fa" | "en";
+  navigation?: PublicNavigationState;
 }
-const { locale } = Astro.props;
+const { locale, navigation } = Astro.props;
 const isFa = locale === "fa";
+
+const fullNavigation: PublicNavigationState = {
+  hasProducts: true,
+  hasBrands: true,
+  hasArticles: true,
+  hasStandards: true,
+  hasGlossary: true,
+  hasTools: true,
+  hasKnowledge: true,
+  hasSearch: true,
+};
+const navState = navigation ?? fullNavigation;
 
 const companyLines = isFa
   ? [
       "نیکان آترین طب",
       "تأسیس: ۱۳۹۵ (خورشیدی)",
       "مرکز: تهران، ایران",
-      "حوزه: تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت",
     ]
   : [
       "Nikan Atrin Teb",
       "Established: 1395 Solar Hijri (2016–2017)",
       "Headquarters: Tehran, Iran",
-      "Industry: medical equipment, sterilization and infection prevention",
     ];
-
-const colTitles = isFa
-  ? { platform: "پلتفرم", knowledge: "دانش", company: "شرکت" }
-  : { platform: "Platform", knowledge: "Knowledge", company: "Company" };
 
 const base = isFa ? "" : "/en";
-const platformLinks = isFa
-  ? [
-      { href: `${base}/products/`, label: "محصولات" },
-      { href: `${base}/brands/`, label: "برندها" },
-      { href: `${base}/knowledge/`, label: "مرکز دانش" },
-    ]
-  : [
-      { href: `${base}/products/`, label: "Products" },
-      { href: `${base}/brands/`, label: "Brands" },
-      { href: `${base}/knowledge/`, label: "Knowledge Center" },
-    ];
 
-const knowledgeLinks = isFa
-  ? [
-      { href: `${base}/search/`, label: "جست‌وجوی یکپارچه" },
-      { href: `${base}/standards/`, label: "استانداردهای بین‌المللی" },
-      { href: `${base}/tools/`, label: "ابزارهای علمی" },
-      { href: `${base}/glossary/`, label: "واژه‌نامه فنی" },
-    ]
-  : [
-      { href: `${base}/search/`, label: "Unified search" },
-      { href: `${base}/standards/`, label: "International standards" },
-      { href: `${base}/tools/`, label: "Scientific tools" },
-      { href: `${base}/glossary/`, label: "Technical glossary" },
-    ];
+const platformLinks = [
+  ...(navState.hasProducts
+    ? [{ href: `${base}/products/`, label: isFa ? "محصولات" : "Products" }]
+    : []),
+  ...(navState.hasBrands
+    ? [{ href: `${base}/brands/`, label: isFa ? "برندها" : "Brands" }]
+    : []),
+  ...(navState.hasKnowledge
+    ? [{ href: `${base}/knowledge/`, label: isFa ? "مرکز دانش" : "Knowledge Center" }]
+    : []),
+];
 
-const companyLinks = isFa
-  ? [
-      { href: `${base}/about/`, label: "درباره ما" },
-      { href: `${base}/contact/`, label: "تماس" },
-    ]
-  : [
-      { href: `${base}/about/`, label: "About" },
-      { href: `${base}/contact/`, label: "Contact" },
-    ];
+const knowledgeLinks = [
+  ...(navState.hasArticles
+    ? [{ href: `${base}/articles/`, label: isFa ? "مقالات علمی" : "Scientific articles" }]
+    : []),
+  ...(navState.hasSearch
+    ? [{ href: `${base}/search/`, label: isFa ? "جست‌وجو در سایت" : "Site search" }]
+    : []),
+  ...(navState.hasStandards
+    ? [{ href: `${base}/standards/`, label: isFa ? "استانداردهای بین‌المللی" : "International standards" }]
+    : []),
+  ...(navState.hasTools
+    ? [{ href: `${base}/tools/`, label: isFa ? "ابزارهای علمی" : "Scientific tools" }]
+    : []),
+  ...(navState.hasGlossary
+    ? [{ href: `${base}/glossary/`, label: isFa ? "واژه‌نامه فنی" : "Technical glossary" }]
+    : []),
+];
+
+const companyLinks = [
+  { href: `${base}/about/`, label: isFa ? "درباره ما" : "About" },
+];
+
+const columns = [
+  {
+    key: "scope",
+    title: isFa ? "حوزه‌ها" : "Scope",
+    links: platformLinks,
+  },
+  {
+    key: "knowledge",
+    title: isFa ? "دانش" : "Knowledge",
+    links: knowledgeLinks,
+  },
+  {
+    key: "company",
+    title: isFa ? "شرکت" : "Company",
+    links: companyLinks,
+  },
+].filter((column) => column.links.length > 0);
+
+const tagline = isFa
+  ? "تأمین ملزومات شست‌وشو، بسته‌بندی و پایش فرایند استریلیزاسیون برای بیمارستان‌ها و مراکز درمانی."
+  : "Supplies for cleaning, packaging and sterilization process monitoring for hospitals and healthcare facilities.";
 
 const copyright = isFa
   ? `© ${new Date().getFullYear()} نیکان آترین طب. تمامی حقوق محفوظ است.`
   : `© ${new Date().getFullYear()} Nikan Atrin Teb. All rights reserved.`;
-
-const placeholderNote = isFa
-  ? "جزئیات تماس (تلفن، ایمیل، نشانی) پس از تأیید در این بخش قرار می‌گیرند."
-  : "Contact details (phone, email, address) will be added here once verified.";
 ---
 
 <footer class="site-footer">
@@ -83,40 +108,23 @@ const placeholderNote = isFa
         >
           <BrandLogo locale={locale} context="footer" loading="lazy" />
         </a>
-        <p class="footer-tagline">
-          {isFa
-            ? "پلتفرم بین‌المللی دانش و کاتالوگ حرفه‌ای B2B برای تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت."
-            : "An international scientific knowledge platform and professional B2B medical product catalogue for medical equipment, sterilization and infection prevention."}
-        </p>
+        <p class="footer-tagline">{tagline}</p>
         <ul class="footer-company-list">
           {companyLines.map((line) => <li>{line}</li>)}
         </ul>
       </div>
-      <div class="footer-col">
-        <h4>{colTitles.platform}</h4>
-        <ul>
-          {platformLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>{colTitles.knowledge}</h4>
-        <ul>
-          {knowledgeLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>{colTitles.company}</h4>
-        <ul>
-          {companyLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-        </ul>
-      </div>
+      {columns.map((column) => (
+        <div class="footer-col">
+          <h4>{column.title}</h4>
+          <ul>
+            {column.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </div>
+      ))}
     </div>
-    <p class="notice footer-note">
-      <strong>{isFa ? "یادداشت:" : "Note:"}</strong> {placeholderNote}
-    </p>
     <div class="footer-bottom">
       <span>{copyright}</span>
-      <span>{isFa ? "طراحی برای میزبانی استاتیک" : "Designed for static hosting"}</span>
+      <span>{isFa ? "تهران، ایران" : "Tehran, Iran"}</span>
     </div>
   </div>
 </footer>
