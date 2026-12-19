@@ -151,9 +151,9 @@ const initialStatus =
           {isFa
             ? "جست‌وجوی زنده به JavaScript نیاز دارد. می‌توانید از فهرست محصولات، مرکز دانش یا کتابخانه استانداردها استفاده کنید."
             : "Live search needs JavaScript. You can browse the product catalogue, Knowledge Center or standards library instead."}
-          <a href={`${base}/products`}>{isFa ? "محصولات" : "Products"}</a> ·
-          <a href={`${base}/knowledge`}>{isFa ? "مرکز دانش" : "Knowledge Center"}</a> ·
-          <a href={`${base}/standards`}>{isFa ? "استانداردها" : "Standards"}</a>
+          <a href={`${base}/products/`}>{isFa ? "محصولات" : "Products"}</a> ·
+          <a href={`${base}/knowledge/`}>{isFa ? "مرکز دانش" : "Knowledge Center"}</a> ·
+          <a href={`${base}/standards/`}>{isFa ? "استانداردها" : "Standards"}</a>
         </p>
       </noscript>
     </div>
@@ -171,7 +171,7 @@ const initialStatus =
             <li class="search-nav-group">
               <a
                 class="search-nav-link"
-                href={`${base}/search?domain=${category.id}`}
+                href={`${base}/search/?domain=${category.id}`}
                 data-search-domain={category.id}
               >
                 <span class="search-nav-name">

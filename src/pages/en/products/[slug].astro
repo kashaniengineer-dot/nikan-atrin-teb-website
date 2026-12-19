@@ -31,7 +31,7 @@ const counterpart = ctx.counterpart(entry, "fa");
 const productUrl = `/en/products/${entrySlug(entry)}`;
 const otherLocaleUrl = counterpart ? `/products/${entrySlug(counterpart)}` : "/";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "en" as const, href: productUrl }];
-if (counterpart) alternates.push({ locale: "fa" as const, href: `/products/${entrySlug(counterpart)}` });
+if (counterpart) alternates.push({ locale: "fa" as const, href: `/products/${entrySlug(counterpart)}/` });
 
 const catalogue = await getCatalogue(locale);
 const product = findCatalogueProduct(catalogue.products, entry);
@@ -67,21 +67,21 @@ const relatedResources = [
     kindLabel: "Scientific article",
     title: article.data.title,
     description: article.data.description,
-    href: `/en/articles/${entrySlug(article)}`,
+    href: `/en/articles/${entrySlug(article)}/`,
   })),
   ...relatedStandards.map((standard) => ({
     kind: "standard" as const,
     kindLabel: "Standard",
     title: `${standard.data.code} — ${standard.data.title}`,
     description: standard.data.edition ? `Edition ${standard.data.edition}` : undefined,
-    href: `/en/standards/${entrySlug(standard)}`,
+    href: `/en/standards/${entrySlug(standard)}/`,
   })),
   ...relatedGlossary.map((glossary) => ({
     kind: "glossary" as const,
     kindLabel: "Glossary",
     title: glossary.data.term,
     description: glossary.data.definition,
-    href: `/en/glossary/${entrySlug(glossary)}`,
+    href: `/en/glossary/${entrySlug(glossary)}/`,
   })),
 ];
 
@@ -89,7 +89,7 @@ const title = product.title;
 const description = product.description;
 const crumbs = [
   { label: "Home", href: "/en/" },
-  { label: "Product catalogue", href: "/en/products" },
+  { label: "Product catalogue", href: "/en/products/" },
   { label: title },
 ];
 const jsonLd = [

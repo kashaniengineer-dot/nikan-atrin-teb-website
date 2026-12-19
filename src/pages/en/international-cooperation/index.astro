@@ -6,7 +6,7 @@ import { breadcrumbList } from "../../../lib/structured-data";
 const locale = "en" as const;
 const title = "International cooperation";
 const description = "Current market: Iran. Objective: export and international cooperation.";
-const crumbs = [{ label: "Home", href: "/en/" }, { label: "About", href: "/en/about" }, { label: title }];
+const crumbs = [{ label: "Home", href: "/en/" }, { label: "About", href: "/en/about/" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/international-cooperation" })));
 ---
 <BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>

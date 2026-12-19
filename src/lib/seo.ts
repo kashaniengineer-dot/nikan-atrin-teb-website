@@ -1,3 +1,5 @@
+import { normalizePagePath } from "./routes";
+
 export function isPlaceholderSite(site: URL | undefined): boolean {
   if (!site) return true;
   const host = site.hostname.toLowerCase();
@@ -12,7 +14,7 @@ export function isPlaceholderSite(site: URL | undefined): boolean {
 export function canonicalUrl(site: URL | undefined, path: string): string | undefined {
   if (isPlaceholderSite(site)) return undefined;
   try {
-    return new URL(path, site).href;
+    return new URL(normalizePagePath(path), site).href;
   } catch {
     return undefined;
   }

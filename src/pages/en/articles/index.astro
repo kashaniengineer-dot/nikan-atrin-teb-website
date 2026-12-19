@@ -10,11 +10,11 @@ const articles = await getArticleSummaries(locale);
 
 const title = "Scientific articles";
 const description = "Independent, reviewed, evidence-based articles on sterilization, infection prevention and medical equipment.";
-const crumbs = [{ label: "Home", href: "/en/" }, { label: "Knowledge Center", href: "/en/knowledge" }, { label: title }];
+const crumbs = [{ label: "Home", href: "/en/" }, { label: "Knowledge Center", href: "/en/knowledge/" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/articles" })));
 const alternates = [
-  { locale: "fa" as const, href: "/articles" },
-  { locale: "en" as const, href: "/en/articles" },
+  { locale: "fa" as const, href: "/articles/" },
+  { locale: "en" as const, href: "/en/articles/" },
 ];
 ---
 
@@ -24,7 +24,7 @@ const alternates = [
   description={description}
   jsonLd={jsonLd}
   noindex={articles.length === 0}
-  canonicalPath="/en/articles"
+  canonicalPath="/en/articles/"
   alternates={alternates}
   languageSwitchHref="/articles"
 >

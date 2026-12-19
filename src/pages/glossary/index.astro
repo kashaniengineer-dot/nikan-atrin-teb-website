@@ -10,11 +10,11 @@ const terms = await getGlossaryEntries(locale);
 
 const title = "واژه‌نامه فنی";
 const description = "واژه‌نامه تخصصی استریلیزاسیون و تجهیزات پزشکی با جست‌وجوی فارسی، ناوبری الفبایی، تعریف فنی، واژه‌های مرتبط و منابع.";
-const crumbs = [{ label: "خانه", href: "/" }, { label: "مرکز دانش", href: "/knowledge" }, { label: title }];
+const crumbs = [{ label: "خانه", href: "/" }, { label: "مرکز دانش", href: "/knowledge/" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/glossary" })));
 const alternates = [
-  { locale: "fa" as const, href: "/glossary" },
-  { locale: "en" as const, href: "/en/glossary" },
+  { locale: "fa" as const, href: "/glossary/" },
+  { locale: "en" as const, href: "/en/glossary/" },
 ];
 ---
 
@@ -24,7 +24,7 @@ const alternates = [
   description={description}
   jsonLd={jsonLd}
   noindex={terms.length === 0}
-  canonicalPath="/glossary"
+  canonicalPath="/glossary/"
   alternates={alternates}
   languageSwitchHref="/en/glossary"
 >

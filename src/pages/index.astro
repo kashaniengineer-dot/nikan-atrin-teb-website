@@ -20,22 +20,22 @@ const knowledgeCards = [
   {
     title: "مقالات علمی",
     desc: "مقالات مستقل و مبتنی بر شواهد درباره استریلیزاسیون و پیشگیری از عفونت.",
-    href: "/articles",
+    href: "/articles/",
   },
   {
     title: "استانداردهای بین‌المللی",
     desc: "کتابخانه مرجع استانداردهای ISO، EN و AAMI با خلاصه و پیوند به منبع.",
-    href: "/standards",
+    href: "/standards/",
   },
   {
     title: "ابزارهای علمی",
     desc: "ابزارهای آموزشی و محاسباتی برای متخصصان CSSD.",
-    href: "/tools",
+    href: "/tools/",
   },
   {
     title: "واژه‌نامه فنی",
     desc: "تعریف اصطلاحات فنی با منابع و ارجاعات.",
-    href: "/glossary",
+    href: "/glossary/",
   },
 ];
 ---
@@ -55,7 +55,7 @@ const knowledgeCards = [
           <div class="hero-actions">
             <a class="btn btn--primary" href="#products">مشاهده گروه‌های محصول</a>
             <a class="btn btn--secondary" href="#knowledge">ورود به مرکز دانش</a>
-            <a class="btn btn--ghost" href="/search">جست‌وجوی یکپارچه</a>
+            <a class="btn btn--ghost" href="/search/">جست‌وجوی یکپارچه</a>
           </div>
           <div class="hero-meta">
             <span><strong>بازار فعلی:</strong> ایران</span>
@@ -98,7 +98,7 @@ const knowledgeCards = [
       <ol class="category-index home-category-index">
         {categories.map((cat, i) => (
           <li>
-            <a href="/products">
+            <a href="/products/">
               <span class="category-num">{String(i + 1).padStart(2, "0")}</span>
               <span class="category-name">{cat}</span>
               <span class="category-arrow" aria-hidden="true">→</span>
@@ -108,7 +108,7 @@ const knowledgeCards = [
       </ol>
 
       <div class="home-section-foot">
-        <a class="text-link" href="/products">مشاهده کاتالوگ محصولات</a>
+        <a class="text-link" href="/products/">مشاهده کاتالوگ محصولات</a>
         <p class="home-fineprint">
           این فهرست ساختار گروه‌های محصول را نشان می‌دهد. مشخصات فنی و گواهی‌ها فقط پس از تأیید منتشر می‌شوند.
         </p>
@@ -127,7 +127,7 @@ const knowledgeCards = [
             مرکز دانشی مستقل و مبتنی بر شواهد که جدا از کاتالوگ تجاری فعالیت می‌کند.
             موضوعات آموزشی حتی زمانی که شرکت محصول مرتبط نمی‌فروشد نیز پوشش داده می‌شوند.
           </p>
-          <a class="btn btn--light" href="/knowledge">ورود به مرکز دانش</a>
+          <a class="btn btn--light" href="/knowledge/">ورود به مرکز دانش</a>
         </div>
 
         <ol class="knowledge-index">
@@ -227,19 +227,19 @@ const knowledgeCards = [
           <span class="resource-index">01</span>
           <h3>ISO 17665</h3>
           <p>استریلیزاسیون تجهیزات پزشکی — گرما — الزامات برای توسعه، اعتبارسنجی و کنترل روتین.</p>
-          <a class="text-link" href="/standards">جزئیات استاندارد</a>
+          <a class="text-link" href="/standards/">جزئیات استاندارد</a>
         </article>
         <article class="resource-feature">
           <span class="resource-index">02</span>
           <h3>EN 556-1</h3>
           <p>استریلیزاسیون تجهیزات پزشکی — الزامات برای تجهیزات پزشکی به‌عنوان محصول نهایی استریل.</p>
-          <a class="text-link" href="/standards">جزئیات استاندارد</a>
+          <a class="text-link" href="/standards/">جزئیات استاندارد</a>
         </article>
         <article class="resource-feature">
           <span class="resource-index">03</span>
           <h3>ISO 11135</h3>
           <p>استریلیزاسیون تجهیزات پزشکی — اکسید اتیلن — الزامات برای توسعه، اعتبارسنجی و کنترل روتین.</p>
-          <a class="text-link" href="/standards">جزئیات استاندارد</a>
+          <a class="text-link" href="/standards/">جزئیات استاندارد</a>
         </article>
       </div>
 
@@ -264,7 +264,7 @@ const knowledgeCards = [
 
       <ul class="home-link-list">
         <li>
-          <a href="/tools">
+          <a href="/tools/">
             <span class="home-link-body">
               <strong>ماشین‌حساب پارامترهای استریلیزاسیون</strong>
               <span>ابزار محاسباتی برای پارامترهای فرآیند استریلیزاسیون (نمونهٔ توسعه).</span>
@@ -273,7 +273,7 @@ const knowledgeCards = [
           </a>
         </li>
         <li>
-          <a href="/tools">
+          <a href="/tools/">
             <span class="home-link-body">
               <strong>راهنمای اعتبارسنجی CSSD</strong>
               <span>چک‌لیست آموزشی برای اعتبارسنجی فرآیندها (نمونهٔ توسعه).</span>
@@ -315,7 +315,7 @@ const knowledgeCards = [
             بازار فعلی ایران است. چشم‌انداز: صادرات و همکاری بین‌المللی.
             هیچ ادعایی دربارهٔ حضور بین‌المللی فعلی یا گواهی‌های بین‌المللی بیان نمی‌شود.
           </p>
-          <a class="text-link" href="/about">درباره نیکان آترین طب</a>
+          <a class="text-link" href="/about/">درباره نیکان آترین طب</a>
         </div>
       </div>
     </div>
@@ -333,8 +333,8 @@ const knowledgeCards = [
           </p>
         </div>
         <div class="home-contact-actions">
-          <a class="btn btn--primary" href="/contact">صفحه تماس</a>
-          <a class="btn btn--secondary" href="/search">جست‌وجوی یکپارچه</a>
+          <a class="btn btn--primary" href="/contact/">صفحه تماس</a>
+          <a class="btn btn--secondary" href="/search/">جست‌وجوی یکپارچه</a>
         </div>
       </div>
       <p class="notice">

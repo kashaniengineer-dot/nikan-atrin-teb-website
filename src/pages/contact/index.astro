@@ -9,7 +9,7 @@ const description = "درخواست اطلاعات محصولات یا همکا�
 const crumbs = [{ label: "خانه", href: "/" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/contact" })));
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex>
   <section class="section">
     <div class="container container--narrow">
       <Breadcrumbs items={crumbs} locale={locale} />

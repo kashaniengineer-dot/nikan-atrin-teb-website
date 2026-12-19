@@ -10,11 +10,11 @@ const tools = await getToolSummaries(locale);
 
 const title = "ابزارهای علمی";
 const description = "فهرست ابزارهای آموزشی و محاسباتی تأییدشده برای متخصصان استریلیزاسیون و اعتبارسنجی.";
-const crumbs = [{ label: "خانه", href: "/" }, { label: "مرکز دانش", href: "/knowledge" }, { label: title }];
+const crumbs = [{ label: "خانه", href: "/" }, { label: "مرکز دانش", href: "/knowledge/" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/tools" })));
 const alternates = [
-  { locale: "fa" as const, href: "/tools" },
-  { locale: "en" as const, href: "/en/tools" },
+  { locale: "fa" as const, href: "/tools/" },
+  { locale: "en" as const, href: "/en/tools/" },
 ];
 ---
 
@@ -24,7 +24,7 @@ const alternates = [
   description={description}
   jsonLd={jsonLd}
   noindex={tools.length === 0}
-  canonicalPath="/tools"
+  canonicalPath="/tools/"
   alternates={alternates}
   languageSwitchHref="/en/tools"
 >
@@ -50,7 +50,7 @@ const alternates = [
                 <div class="article-kicker">
                   <span>{tool.toolType}</span>
                   {tool.topics.map((topic) => (
-                    <a href={`/knowledge/topics/${topic.slug}`}>{topic.label}</a>
+                    <a href={`/knowledge/topics/${topic.slug}/`}>{topic.label}</a>
                   ))}
                 </div>
                 <h2 class="editorial-title">{tool.title}</h2>

@@ -246,20 +246,21 @@ const EDITORIAL_ARTICLES = [
   },
   {
     contentId: "A001",
-    fa: "علم استریلیزاسیون",
-    en: "Sterilization science",
+    fa: "علم استریلیزاسیون: تعریف‌ها، سازوکارها و محدودیت‌ها",
+    en: "Sterilization Science: Definitions, Mechanisms and Limits",
     faSlug: "A001-sterilization-science-fa",
     enSlug: "A001-sterilization-science-en",
-    imported: false,
-    faSeoTitle: undefined,
-    enSeoTitle: undefined,
-    faMarker: undefined,
-    enMarker: undefined,
+    imported: true,
+    faSeoTitle: "علم استریلیزاسیون: تعریف‌ها، روش‌ها و پایش فرایند",
+    enSeoTitle: "Sterilization Science: Definitions, Methods and Process Monitoring",
+    faMarker: "استریلیزاسیون یکی از مراحل یک سامانه بازفرآوری کنترل‌شده",
+    enMarker: "Sterilization is one component of a controlled reprocessing system",
   },
 ] as const;
 
 const INTERNAL_EDITORIAL_ROOT = path.join(root, "editorial/knowledge/MANUS-005-006");
 const MANUS_007_ROOT = path.join(root, "editorial/knowledge/MANUS-007");
+const MANUS_008_ROOT = path.join(root, "editorial/knowledge/MANUS-008");
 const UNCHANGED_ARTICLES: Record<string, string> = {
   "src/content/articles/fa/A021-vaporized-hydrogen-peroxide-sterilization-fa.md":
     "7edaf947148c9b3f430d2c448999f39ec4f8a061e9f41ce21c5e0e12acc74132",
@@ -723,6 +724,100 @@ describe("real content pilot drafts", () => {
     expect(reviewRecord).toContain("MANUS-007-source-verification.csv");
   });
 
+  it("archives MANUS-008, preserves all 14 references and maps A001 related article IDs", () => {
+    // The supplied pack is archived byte-for-byte under editorial/knowledge/MANUS-008/.
+    expect(fs.existsSync(path.join(MANUS_008_ROOT, "README.md"))).toBe(true);
+    expect(fs.existsSync(path.join(MANUS_008_ROOT, "README.txt"))).toBe(true);
+    expect(fs.existsSync(path.join(MANUS_008_ROOT, "normalized/MANUS-008-source-verification.csv"))).toBe(true);
+    expect(fs.existsSync(path.join(MANUS_008_ROOT, "normalized/MANUS-008-internal-links.csv"))).toBe(true);
+    const sums008 = fs.readFileSync(path.join(MANUS_008_ROOT, "SHA256SUMS.txt"), "utf8");
+    const checksumLines008 = sums008.trim().split(/\r?\n/);
+    expect(checksumLines008.length).toBe(8);
+    for (const line of checksumLines008) {
+      const [expectedHash, relative] = line.trim().split(/\s+/, 2);
+      const file = path.join(MANUS_008_ROOT, relative);
+      expect(fs.existsSync(file), `${relative} must exist`).toBe(true);
+      const hash = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+      expect(hash, `${relative} must match MANUS-008 SHA256SUMS.txt`).toBe(expectedHash);
+    }
+
+    // Normalized CSV keeps 14 numbered references, including distinct R14 rows
+    // for citations [12] and [13].
+    const register = fs.readFileSync(
+      path.join(MANUS_008_ROOT, "normalized/MANUS-008-source-verification.csv"),
+      "utf8",
+    );
+    const registerLines = register.trim().split(/\r?\n/);
+    expect(registerLines.length).toBe(15);
+    expect(registerLines.some((line) => line.includes("A001,[12],R14") && line.includes("11607-1"))).toBe(true);
+    expect(registerLines.some((line) => line.includes("A001,[13],R14") && line.includes("70800.html"))).toBe(true);
+    expect(registerLines.some((line) => line.includes("A001,[14],R19"))).toBe(true);
+
+    const linksCsv = fs.readFileSync(
+      path.join(MANUS_008_ROOT, "normalized/MANUS-008-internal-links.csv"),
+      "utf8",
+    );
+    expect(linksCsv).toContain("A001,A002");
+    expect(linksCsv).toContain("A001,A005");
+    for (const target of ["A009", "A012", "A021", "A025", "A029", "A065"]) {
+      expect(linksCsv).toContain(`A001,${target}`);
+    }
+
+    const faA001 = readEntries("articles", "fa").find((entry) => entry.data.contentId === "A001")!;
+    const enA001 = readEntries("articles", "en").find((entry) => entry.data.contentId === "A001")!;
+    for (const entry of [faA001, enA001]) {
+      const definitions = [...entry.body.matchAll(/^\[(\d+)\]:\s*(\S+)/gm)];
+      expect(definitions.map((match) => Number(match[1]))).toEqual([
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
+      ]);
+      expect(entry.body).toContain('[12]: https://www.iso.org/standard/11607-1');
+      expect(entry.body).toContain('[13]: https://www.iso.org/standard/70800.html');
+      expect(entry.data.relatedArticles).toEqual(["A009", "A012", "A021", "A025", "A029", "A065"]);
+      expect(entry.data.relatedArticles).not.toContain("A002");
+      expect(entry.data.relatedArticles).not.toContain("A005");
+      expect(entry.body).not.toContain("Suggested original educational illustrations");
+      expect(entry.body).not.toContain("پیشنهاد تصویرهای آموزشی اصیل");
+    }
+
+    // Seven completed bilingual pairs / 14 full drafts remain unpublished.
+    const faArticles = readEntries("articles", "fa");
+    const enArticles = readEntries("articles", "en");
+    expect(faArticles).toHaveLength(7);
+    expect(enArticles).toHaveLength(7);
+    for (const entry of [...faArticles, ...enArticles]) {
+      expect(entry.data.status).toBe("draft");
+      expect(entry.data.publicationApproved).toBe(false);
+      expect(entry.data.editorialStatus).toBe("draft");
+      expect(entry.data.translationReviewStatus).toBe("not_started");
+      expect(entry.body).not.toMatch(/^# /m);
+      expect(entry.body).toContain("DRAFT — NOT APPROVED FOR PUBLICATION");
+    }
+  });
+
+  it("excludes the admin shell and empty or placeholder pages from production indexing", () => {
+    expect(existsInDist("admin")).toBe(false);
+    expect(existsInDist("admin/index.html")).toBe(false);
+    expect(existsInDist("admin/config.yml")).toBe(false);
+    for (const [page, token] of [
+      ["contact/index.html", "/contact/"],
+      ["en/contact/index.html", "/en/contact/"],
+      ["knowledge/index.html", "/knowledge/"],
+      ["en/knowledge/index.html", "/en/knowledge/"],
+    ] as const) {
+      const html = readDist(page);
+      expect(html).toContain('content="noindex, nofollow"');
+      expect(html).not.toContain('rel="alternate"');
+      const sitemapText = fs
+        .readdirSync(outDir)
+        .filter((name) => /^sitemap.*\.xml$/.test(name))
+        .map((name) => fs.readFileSync(path.join(outDir, name), "utf8"))
+        .join("\n");
+      expect(sitemapText).not.toContain(`ci-test.invalid${token}`);
+    }
+    expect(existsInDist("fonts/inter-latin-400-normal.woff2")).toBe(true);
+    expect(existsInDist("fonts/vazirmatn-arabic-400-normal.woff2")).toBe(true);
+  });
+
   it("keeps all real draft records out of the public production build", () => {
     expect(existsInDist("products")).toBe(true);
     for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS]) {
@@ -758,6 +853,8 @@ describe("real content pilot drafts", () => {
     expect(existsInDist("editorial/knowledge/MANUS-005-006/README-HANDOFF.md")).toBe(false);
     expect(existsInDist("editorial/knowledge/MANUS-007/README.md")).toBe(false);
     expect(existsInDist("editorial/knowledge/MANUS-007/evidence/MANUS-007-change-log.md")).toBe(false);
+    expect(existsInDist("editorial/knowledge/MANUS-008/README.md")).toBe(false);
+    expect(existsInDist("editorial/knowledge/MANUS-008/articles/A001-en.md")).toBe(false);
 
     const text = allTextFiles(outDir);
     for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS, ...EDITORIAL_ARTICLES]) {
@@ -779,6 +876,9 @@ describe("real content pilot drafts", () => {
       "README-HANDOFF",
       "MANUS-007-source-verification.csv",
       "MANUS-007-change-log.md",
+      "MANUS-008",
+      "Suggested original educational illustrations",
+      "پیشنهاد تصویرهای آموزشی اصیل",
     ]) {
       expect(text).not.toContain(marker);
     }

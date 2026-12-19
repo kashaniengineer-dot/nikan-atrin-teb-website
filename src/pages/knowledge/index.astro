@@ -18,6 +18,8 @@ const [articles, standards, glossary, tools, clusters] = await Promise.all([
   getToolSummaries(locale),
   getTopicClusters(locale),
 ]);
+const hasKnowledgeContent =
+  articles.length + standards.length + glossary.length + tools.length > 0;
 const latestArticles = articles.slice(0, 4);
 const highlightedStandards = standards.slice(0, 4);
 
@@ -27,7 +29,7 @@ const crumbs = [{ label: "خانه", href: "/" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/knowledge" })));
 ---
 
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex={!hasKnowledgeContent}>
   <section class="knowledge-masthead">
     <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
@@ -48,10 +50,10 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
         </dl>
       </div>
       <nav class="knowledge-nav" aria-label="بخش‌های مرکز دانش">
-        <a href="/articles">مقالات علمی</a>
-        <a href="/standards">کتابخانه استانداردها</a>
-        <a href="/glossary">واژه‌نامه فنی</a>
-        <a href="/tools">ابزارهای علمی</a>
+        <a href="/articles/">مقالات علمی</a>
+        <a href="/standards/">کتابخانه استانداردها</a>
+        <a href="/glossary/">واژه‌نامه فنی</a>
+        <a href="/tools/">ابزارهای علمی</a>
       </nav>
     </div>
   </section>
@@ -63,7 +65,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
           <span class="section-eyebrow">مقالات</span>
           <h2 id="latest-articles-heading">تازه‌ترین مقالات</h2>
         </div>
-        <a class="text-link" href="/articles">تمام مقالات</a>
+        <a class="text-link" href="/articles/">تمام مقالات</a>
       </div>
       {latestArticles.length > 0 ? (
         <div class="editorial-list">
@@ -74,7 +76,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
                 {article.topics.length > 0 && (
                   <div class="article-kicker">
                     {article.topics.map((topic) => (
-                      <a href={`/knowledge/topics/${topic.slug}`}>{topic.label}</a>
+                      <a href={`/knowledge/topics/${topic.slug}/`}>{topic.label}</a>
                     ))}
                   </div>
                 )}
@@ -110,7 +112,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
         <ul class="topic-index">
           {clusters.map((cluster) => (
             <li>
-              <a href={`/knowledge/topics/${cluster.slug}`}>
+              <a href={`/knowledge/topics/${cluster.slug}/`}>
                 <span class="topic-name">{cluster.label}</span>
                 <span class="topic-count">
                   {cluster.articleCount} مقاله · {cluster.standardCount} استاندارد · {cluster.total} منبع
@@ -130,7 +132,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
           <span class="section-eyebrow">استانداردها</span>
           <h2 id="standards-preview-heading">کتابخانه استانداردهای بین‌المللی</h2>
         </div>
-        <a class="text-link" href="/standards">مشاهده کتابخانه</a>
+        <a class="text-link" href="/standards/">مشاهده کتابخانه</a>
       </div>
       {highlightedStandards.length > 0 ? (
         <ul class="standard-preview-list">
@@ -162,7 +164,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
               <span class="section-eyebrow">واژه‌نامه</span>
               <h2 id="glossary-tools-heading">واژه‌نامه فنی</h2>
             </div>
-            <a class="text-link" href="/glossary">همه واژه‌ها</a>
+            <a class="text-link" href="/glossary/">همه واژه‌ها</a>
           </div>
           {glossary.length > 0 ? (
             <ul class="compact-term-list">
@@ -182,13 +184,13 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
               <span class="section-eyebrow">ابزارها</span>
               <h2>ابزارهای علمی</h2>
             </div>
-            <a class="text-link" href="/tools">همه ابزارها</a>
+            <a class="text-link" href="/tools/">همه ابزارها</a>
           </div>
           {tools.length > 0 ? (
             <ul class="compact-term-list">
               {tools.slice(0, 6).map((tool) => (
                 <li>
-                  <a href="/tools">{tool.title}</a>
+                  <a href="/tools/">{tool.title}</a>
                   <span class="compact-term-meta">{tool.description}</span>
                 </li>
               ))}

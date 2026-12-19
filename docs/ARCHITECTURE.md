@@ -74,7 +74,7 @@
 
 ## Real content pilot
 
-- Real draft records live in `src/content` (MARGAL product families, draft brand/categories, scientific articles A001/A009/A012/A021/A025/A029/A065, plus the PROMPT-014/015 4A catalogue expansion: eleven families, the `4a` non-exclusive brand and three categories with field-level page evidence). The centralized publication gate excludes them from every public surface. Six article pairs (A009, A012, A021, A025, A029, A065) are complete drafts and A001 remains a plan. Supplied article originals, source registers, change logs, specialist-review checklists and illustration notes live outside public output under `editorial/knowledge/MANUS-005-006/` and `editorial/knowledge/MANUS-007/`; review findings are in `docs/KNOWLEDGE_DRAFT_REVIEW.md`.
+- Real draft records live in `src/content` (MARGAL product families, draft brand/categories, scientific articles A001/A009/A012/A021/A025/A029/A065, plus the PROMPT-014/015 4A catalogue expansion: eleven families, the `4a` non-exclusive brand and three categories with field-level page evidence). The centralized publication gate excludes them from every public surface. Seven article pairs (A001, A009, A012, A021, A025, A029, A065) are complete drafts (14 drafts, all unapproved). Supplied article originals, source registers, change logs, specialist-review checklists, normalized CSVs and illustration notes live outside public output under `editorial/knowledge/MANUS-005-006/`, `editorial/knowledge/MANUS-007/` and `editorial/knowledge/MANUS-008/`; review findings are in `docs/KNOWLEDGE_DRAFT_REVIEW.md`.
 - Raw 4A catalogue source material lives outside `public/` under `media/source/4A/`; only referenced approved product media can be copied to `dist/media`. All 4A image/document assets remain `publicationApproved: false` in this pilot, so even if a product were later published, its assets would stay unapproved until explicitly reviewed.
 - `scripts/editorial-preview.mjs` builds a private local-only HTML preview in git-ignored `.editorial-preview/` from real drafts; it is deliberately separate from Astro routes and the public build. Article previews use RTL for Persian and LTR for English and render safe Markdown tables, headings, citations and reference lists. See `docs/CONTENT_PILOT.md`.
 - The article `figures` field is exposed in the Sveltia CMS form with localized caption/alt, illustration provenance, rights and approval.
@@ -82,8 +82,8 @@
 ## Build and CI
 
 - `npm run check`, `npm test` (unit + catalogue/CMS schema tests + search tests + real-draft content-pilot tests + fixture integration build), preview build/scan, production-mode test build/scan (`https://ci-test.invalid`), and both audits run in GitHub Actions. Test files run sequentially to protect the shared `.astro` content store during build-based tests.
-- Output scanning is mode-aware and fails on forbidden paths/tokens, broken links, missing canonicals, bad hreflang/x-default, sitemap mismatch/leaks, or preview indexability.
+- Output scanning is mode-aware and fails on forbidden paths/tokens, broken internal links, page links without trailing slashes, missing local assets in HTML `src`/`srcset`/inline CSS and emitted CSS `url()`/`@import`, missing canonicals, bad hreflang/x-default, sitemap mismatch/leaks, production admin-shell presence, or preview indexability.
 
 ## Hosting
 
-Static files only; no serverless functions, paid service or proprietary hosting dependency. The `/admin` static page is present but requires production auth configuration before live use.
+Static files only; no serverless functions, paid service or proprietary hosting dependency. The unauthenticated `/admin` shell is excluded from production builds (source remains under `public/admin/` for local CMS workflow) and requires production auth configuration before any live use. Self-hosted woff2 fonts live under `/fonts/`; public pages use trailing-slash canonical URLs and links.

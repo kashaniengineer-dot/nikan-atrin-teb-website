@@ -35,37 +35,37 @@ const reviewerProfiles = resolvePeople(entry.data.reviewers, profiles);
 
 const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles)
   .filter((item) => item.id !== entry.id)
-  .map((item) => ({ title: item.data.title, url: `/articles/${entrySlug(item)}` }));
+  .map((item) => ({ title: item.data.title, url: `/articles/${entrySlug(item)}/` }));
 const relatedStandards = filterRelated(await getPublicCollection("standards", locale), [
   ...entry.data.relatedStandards,
   ...entry.data.standards.map((standard) => standard.id),
 ]).map((item) => ({
   code: item.data.code,
   title: item.data.title,
-  url: `/standards/${entrySlug(item)}`,
+  url: `/standards/${entrySlug(item)}/`,
 }));
 const relatedGlossary = filterRelated(
   await getPublicCollection("glossary", locale),
   entry.data.relatedGlossary,
-).map((item) => ({ term: item.data.term, url: `/glossary/${entrySlug(item)}` }));
+).map((item) => ({ term: item.data.term, url: `/glossary/${entrySlug(item)}/` }));
 const relatedProducts = filterRelated(
   await getPublicCollection("products", locale),
   entry.data.relatedProducts,
-).map((item) => ({ title: item.data.title, url: `/products/${entrySlug(item)}` }));
+).map((item) => ({ title: item.data.title, url: `/products/${entrySlug(item)}/` }));
 
 const title = entry.data.title;
 const description = entry.data.description;
 const crumbs = [
   { label: "خانه", href: "/" },
-  { label: "مرکز دانش", href: "/knowledge" },
-  { label: "مقالات", href: "/articles" },
+  { label: "مرکز دانش", href: "/knowledge/" },
+  { label: "مقالات", href: "/articles/" },
   { label: title },
 ];
 const slug = entrySlug(entry);
 const articleUrl = `/articles/${slug}`;
 const otherLocaleUrl = counterpart ? `/en/articles/${entrySlug(counterpart)}` : "/en/knowledge";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale, href: articleUrl }];
-if (counterpart) alternates.push({ locale: "en", href: `/en/articles/${entrySlug(counterpart)}` });
+if (counterpart) alternates.push({ locale: "en", href: `/en/articles/${entrySlug(counterpart)}/` });
 
 const citation = buildArticleCitation({
   authorNames: authorProfiles.map((person) => person.name),

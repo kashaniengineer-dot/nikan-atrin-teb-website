@@ -40,13 +40,13 @@ const counterpart = otherClusters.find((item) => item.slug === cluster.slug);
 const entryUrl = `/knowledge/topics/${cluster.slug}`;
 const otherLocaleUrl = counterpart ? `/en/knowledge/topics/${cluster.slug}` : "/en/knowledge";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale, href: entryUrl }];
-if (counterpart) alternates.push({ locale: "en", href: `/en/knowledge/topics/${cluster.slug}` });
+if (counterpart) alternates.push({ locale: "en", href: `/en/knowledge/topics/${cluster.slug}/` });
 
 const title = `موضوع: ${cluster.label}`;
 const description = `خوشه موضوعی ${cluster.label} در مرکز دانش علمی نیکان: مقالات، استانداردها، واژه‌ها و ابزارهای مرتبط.`;
 const crumbs = [
   { label: "خانه", href: "/" },
-  { label: "مرکز دانش", href: "/knowledge" },
+  { label: "مرکز دانش", href: "/knowledge/" },
   { label: cluster.label, href: entryUrl },
 ];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? entryUrl })));
@@ -71,10 +71,10 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
         {cluster.glossaryCount} واژه و {cluster.toolCount} ابزار.
       </p>
       <nav class="knowledge-nav" aria-label="نقشه موضوعی">
-        <a href="/knowledge">مرکز دانش</a>
-        <a href="/articles">مقالات علمی</a>
-        <a href="/standards">استانداردها</a>
-        <a href="/glossary">واژه‌نامه</a>
+        <a href="/knowledge/">مرکز دانش</a>
+        <a href="/articles/">مقالات علمی</a>
+        <a href="/standards/">استانداردها</a>
+        <a href="/glossary/">واژه‌نامه</a>
       </nav>
     </div>
   </section>
@@ -148,7 +148,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
               <ul class="compact-term-list">
                 {clusterTools.map((tool) => (
                   <li>
-                    <a href="/tools">{tool.title}</a>
+                    <a href="/tools/">{tool.title}</a>
                     <span class="compact-term-meta">{tool.description}</span>
                   </li>
                 ))}

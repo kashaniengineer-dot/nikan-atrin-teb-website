@@ -66,7 +66,7 @@ const jsonLd = [
               <span class="section-eyebrow">Categories</span>
               <h2>Product groups</h2>
             </div>
-            <a class="text-link" href="/en/categories">All categories</a>
+            <a class="text-link" href="/en/categories/">All categories</a>
           </div>
           <ol class="category-index">
             {categories.map((category, index) => {
@@ -75,7 +75,7 @@ const jsonLd = [
               ).length;
               return (
                 <li>
-                  <a href={`/en/categories/${entrySlug(category)}`}>
+                  <a href={`/en/categories/${entrySlug(category)}/`}>
                     <span class="category-num">{String(index + 1).padStart(2, "0")}</span>
                     <span class="category-name">{category.data.name}</span>
                     <span class="category-count">{count} {count === 1 ? "product" : "products"}</span>

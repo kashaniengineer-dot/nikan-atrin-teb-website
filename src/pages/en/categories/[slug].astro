@@ -21,7 +21,7 @@ const counterpart = ctx.counterpart(entry, "fa");
 const entryUrl = `/en/categories/${entrySlug(entry)}`;
 const otherLocaleUrl = counterpart ? `/categories/${entrySlug(counterpart)}` : "/";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "en" as const, href: entryUrl }];
-if (counterpart) alternates.push({ locale: "fa" as const, href: `/categories/${entrySlug(counterpart)}` });
+if (counterpart) alternates.push({ locale: "fa" as const, href: `/categories/${entrySlug(counterpart)}/` });
 
 const catalogue = await getCatalogue(locale);
 const products = catalogue.products.filter((product) => productMatchesCategory(product, entry));
@@ -30,8 +30,8 @@ const title = entry.data.name;
 const description = entry.data.description ?? "Product group";
 const crumbs = [
   { label: "Home", href: "/en/" },
-  { label: "Product catalogue", href: "/en/products" },
-  { label: "Categories", href: "/en/categories" },
+  { label: "Product catalogue", href: "/en/products/" },
+  { label: "Categories", href: "/en/categories/" },
   { label: title },
 ];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? entryUrl })));
@@ -66,7 +66,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
         showCategoryFilter={false}
       />
       <p class="catalogue-back">
-        <a class="card-link" href="/en/categories">Back to all categories</a>
+        <a class="card-link" href="/en/categories/">Back to all categories</a>
       </p>
     </div>
   </section>

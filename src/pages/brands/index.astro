@@ -28,7 +28,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
       ) : (
         <div class="grid">
           {brands.map((b) => (
-            <a class="brand-row" href={`/brands/${entrySlug(b)}`} style="text-decoration:none;color:inherit;">
+            <a class="brand-row" href={`/brands/${entrySlug(b)}/`} style="text-decoration:none;color:inherit;">
               <div>
                 <h3 class="brand-name">{b.data.name}</h3>
                 <span class={`brand-rel ${b.data.relationshipType === "current_exclusive" ? "rel-exclusive" : b.data.relationshipType === "current_nonexclusive" ? "rel-current" : "rel-former"}`}>

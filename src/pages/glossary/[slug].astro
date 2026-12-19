@@ -22,7 +22,7 @@ const counterpart = ctx.counterpart(entry, "en");
 const entryUrl = `/glossary/${entrySlug(entry)}`;
 const otherLocaleUrl = counterpart ? `/en/glossary/${entrySlug(counterpart)}` : "/en/knowledge";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale, href: entryUrl }];
-if (counterpart) alternates.push({ locale: "en", href: `/en/glossary/${entrySlug(counterpart)}` });
+if (counterpart) alternates.push({ locale: "en", href: `/en/glossary/${entrySlug(counterpart)}/` });
 
 const profiles = await getApprovedAuthorProfiles();
 const authorProfiles = resolvePeople([entry.data.author], profiles);
@@ -34,21 +34,21 @@ const relatedTerms = (entry.data.relatedTerms ?? []).map((term) => ({
 }));
 const references = normalizeReferenceList(entry.data.references);
 const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles).map(
-  (item) => ({ title: item.data.title, url: `/articles/${entrySlug(item)}` }),
+  (item) => ({ title: item.data.title, url: `/articles/${entrySlug(item)}/` }),
 );
 const relatedStandards = filterRelated(await getPublicCollection("standards", locale), entry.data.relatedStandards).map(
-  (item) => ({ code: item.data.code, title: item.data.title, url: `/standards/${entrySlug(item)}` }),
+  (item) => ({ code: item.data.code, title: item.data.title, url: `/standards/${entrySlug(item)}/` }),
 );
 const relatedProducts = filterRelated(await getPublicCollection("products", locale), entry.data.relatedProducts).map(
-  (item) => ({ title: item.data.title, url: `/products/${entrySlug(item)}` }),
+  (item) => ({ title: item.data.title, url: `/products/${entrySlug(item)}/` }),
 );
 
 const title = entry.data.term;
 const description = entry.data.definition;
 const crumbs = [
   { label: "خانه", href: "/" },
-  { label: "مرکز دانش", href: "/knowledge" },
-  { label: "واژه‌نامه", href: "/glossary" },
+  { label: "مرکز دانش", href: "/knowledge/" },
+  { label: "واژه‌نامه", href: "/glossary/" },
   { label: title },
 ];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? entryUrl })));

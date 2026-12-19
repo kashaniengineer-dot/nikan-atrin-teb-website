@@ -14,8 +14,8 @@ const description =
 const crumbs = [{ label: "Home", href: "/en/" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/search" })));
 const alternates = [
-  { locale: "fa" as const, href: "/search" },
-  { locale: "en" as const, href: "/en/search" },
+  { locale: "fa" as const, href: "/search/" },
+  { locale: "en" as const, href: "/en/search/" },
 ];
 ---
 
@@ -25,7 +25,7 @@ const alternates = [
   description={description}
   jsonLd={jsonLd}
   noindex={index.total === 0}
-  canonicalPath="/en/search"
+  canonicalPath="/en/search/"
   alternates={alternates}
   languageSwitchHref="/search"
 >

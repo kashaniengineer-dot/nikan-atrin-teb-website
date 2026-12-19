@@ -19,7 +19,7 @@ describe("SEO canonical configuration", () => {
   });
 
   it("returns absolute canonical for configured site", () => {
-    expect(canonicalUrl(new URL("https://example.com"), "/products")).toBe("https://example.com/products");
+    expect(canonicalUrl(new URL("https://example.com"), "/products")).toBe("https://example.com/products/");
   });
 
   it("escapes HTML in JSON-LD serialization", () => {

@@ -14,26 +14,26 @@ const isFa = locale === "fa";
 const base = isFa ? "" : "/en";
 const nav = isFa
   ? [
-      { href: `${base}/products`, label: "محصولات" },
-      { href: `${base}/brands`, label: "برندها" },
-      { href: `${base}/knowledge`, label: "مرکز دانش" },
-      { href: `${base}/standards`, label: "استانداردها" },
-      { href: `${base}/tools`, label: "ابزارهای علمی" },
-      { href: `${base}/about`, label: "درباره ما" },
-      { href: `${base}/contact`, label: "تماس" },
+      { href: `${base}/products/`, label: "محصولات" },
+      { href: `${base}/brands/`, label: "برندها" },
+      { href: `${base}/knowledge/`, label: "مرکز دانش" },
+      { href: `${base}/standards/`, label: "استانداردها" },
+      { href: `${base}/tools/`, label: "ابزارهای علمی" },
+      { href: `${base}/about/`, label: "درباره ما" },
+      { href: `${base}/contact/`, label: "تماس" },
     ]
   : [
-      { href: `${base}/products`, label: "Products" },
-      { href: `${base}/brands`, label: "Brands" },
-      { href: `${base}/knowledge`, label: "Knowledge Center" },
-      { href: `${base}/standards`, label: "Standards" },
-      { href: `${base}/tools`, label: "Scientific Tools" },
-      { href: `${base}/about`, label: "About" },
-      { href: `${base}/contact`, label: "Contact" },
+      { href: `${base}/products/`, label: "Products" },
+      { href: `${base}/brands/`, label: "Brands" },
+      { href: `${base}/knowledge/`, label: "Knowledge Center" },
+      { href: `${base}/standards/`, label: "Standards" },
+      { href: `${base}/tools/`, label: "Scientific Tools" },
+      { href: `${base}/about/`, label: "About" },
+      { href: `${base}/contact/`, label: "Contact" },
     ];
 
 const menuLabel = isFa ? "منو" : "Menu";
-const searchHref = `${base}/search`;
+const searchHref = `${base}/search/`;
 const searchLabel = isFa ? "جست‌وجو در سایت" : "Search the site";
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 

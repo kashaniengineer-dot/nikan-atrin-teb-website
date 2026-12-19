@@ -41,6 +41,14 @@ const collections = ["products", "categories", "brands", "standards", "authors",
 const emptyCollections = new Set(collections.filter((name) => !hasApprovedContent(name)));
 const searchableCollections = ["products", "categories", "brands", "standards", "articles", "glossary", "tools", "downloads"];
 const emptySearchIndex = searchableCollections.every((name) => emptyCollections.has(name));
+const knowledgeCollections = ["articles", "standards", "glossary", "tools"];
+const emptyKnowledgeCenter = knowledgeCollections.every((name) => emptyCollections.has(name));
+// Placeholder pages with no verified unique content stay out of indexing and sitemaps.
+const placeholderPaths = new Set(["/contact", "/en/contact"]);
+if (emptyKnowledgeCenter) {
+  placeholderPaths.add("/knowledge");
+  placeholderPaths.add("/en/knowledge");
+}
 
 const collectionListPaths = {
   products: ["/products", "/en/products"],
@@ -104,6 +112,8 @@ if (isProduction && configuredSite) {
         try {
           const pathname = new URL(page).pathname.replace(/\/$/, "") || "/";
           if (pathname === "/public-media.json") return false;
+          if (pathname === "/admin" || pathname.startsWith("/admin/")) return false;
+          if (placeholderPaths.has(pathname)) return false;
           for (const [collection, paths] of Object.entries(collectionListPaths)) {
             if (emptyCollections.has(collection) && paths.includes(pathname)) {
               return false;
@@ -120,6 +130,26 @@ if (isProduction && configuredSite) {
     }),
   );
 }
+// The Sveltia CMS shell is a credential-free local authoring prototype. Keep its
+// source in public/admin/, but do not ship the unauthenticated shell in a
+// production build.
+function excludeAdminShellFromProduction() {
+  return {
+    name: "exclude-admin-shell-from-production",
+    hooks: {
+      "astro:build:done": async ({ dir, logger }) => {
+        if (!isProduction) return;
+        const adminDir = path.join(fileURLToPath(dir), "admin");
+        if (fs.existsSync(adminDir)) {
+          fs.rmSync(adminDir, { recursive: true, force: true });
+          logger.info("Excluded unauthenticated CMS admin shell from production build.");
+        }
+      },
+    },
+  };
+}
+
+integrations.push(excludeAdminShellFromProduction());
 integrations.push(syncPublicMedia());
 
 export default defineConfig({

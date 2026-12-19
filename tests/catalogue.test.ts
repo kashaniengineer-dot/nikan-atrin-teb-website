@@ -107,7 +107,7 @@ describe("catalogue model, localized labels and statuses", () => {
   it("resolves brand/category IDs to human-readable localized names", () => {
     expect(productA.brand).toEqual({ id: "brand-a", label: "برند الف", href: "/brands/alpha" });
     expect(productA.category).toEqual({ id: "cat-a", label: "دسته الف", href: "/categories/alpha" });
-    expect(productA.url).toBe("/products/product-a");
+    expect(productA.url).toBe("/products/product-a/");
   });
 
   it("keeps unknown brand/category references as an honest fallback", () => {

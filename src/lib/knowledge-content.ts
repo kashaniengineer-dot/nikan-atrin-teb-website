@@ -88,7 +88,7 @@ export async function getArticleSummaries(
     return buildArticleSummary({
       contentId: entry.data.contentId,
       slug,
-      url: `${prefix}/articles/${slug}`,
+      url: `${prefix}/articles/${slug}/`,
       title: entry.data.title,
       description: entry.data.description,
       body: entryBody(entry as { body?: string }),
@@ -113,7 +113,7 @@ export async function getStandardSummaries(
     return buildKnowledgeStandard(locale, {
       contentId: entry.data.contentId,
       slug,
-      url: `${prefix}/standards/${slug}`,
+      url: `${prefix}/standards/${slug}/`,
       code: entry.data.code,
       title: entry.data.title,
       organization: entry.data.organization,
@@ -141,7 +141,7 @@ export async function getGlossaryEntries(
     return buildGlossaryTerm(locale, {
       contentId: entry.data.contentId,
       slug,
-      url: `${prefix}/glossary/${slug}`,
+      url: `${prefix}/glossary/${slug}/`,
       term: entry.data.term,
       definition: entry.data.definition,
       relatedTerms: entry.data.relatedTerms,

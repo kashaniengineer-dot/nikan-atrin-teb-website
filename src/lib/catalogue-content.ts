@@ -32,7 +32,7 @@ async function loadBrandLookup(locale: CatalogueLocale): Promise<LabelLookup> {
         keys: [brand.data.contentId, slug, brand.id, brand.data.name],
         id: brand.data.contentId,
         label: brand.data.name,
-        href: `${base}/${slug}`,
+        href: `${base}/${slug}/`,
       };
     }),
   );
@@ -48,7 +48,7 @@ async function loadCategoryLookup(locale: CatalogueLocale): Promise<LabelLookup>
         keys: [category.data.contentId, slug, category.id, category.data.name],
         id: category.data.contentId,
         label: category.data.name,
-        href: `${base}/${slug}`,
+        href: `${base}/${slug}/`,
       };
     }),
   );

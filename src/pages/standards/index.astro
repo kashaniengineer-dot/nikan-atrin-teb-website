@@ -10,11 +10,11 @@ const standards = await getStandardSummaries(locale);
 
 const title = "کتابخانه استانداردها";
 const description = "کتابخانه مرجع استانداردهای بین‌المللی با جست‌وجو، دسته‌بندی موضوعی، تاریخچه نسخه و اصلاحیه و پیوند به منبع رسمی.";
-const crumbs = [{ label: "خانه", href: "/" }, { label: "مرکز دانش", href: "/knowledge" }, { label: title }];
+const crumbs = [{ label: "خانه", href: "/" }, { label: "مرکز دانش", href: "/knowledge/" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/standards" })));
 const alternates = [
-  { locale: "fa" as const, href: "/standards" },
-  { locale: "en" as const, href: "/en/standards" },
+  { locale: "fa" as const, href: "/standards/" },
+  { locale: "en" as const, href: "/en/standards/" },
 ];
 ---
 
@@ -24,7 +24,7 @@ const alternates = [
   description={description}
   jsonLd={jsonLd}
   noindex={standards.length === 0}
-  canonicalPath="/standards"
+  canonicalPath="/standards/"
   alternates={alternates}
   languageSwitchHref="/en/standards"
 >

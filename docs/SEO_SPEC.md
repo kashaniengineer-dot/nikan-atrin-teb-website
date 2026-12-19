@@ -3,9 +3,10 @@
 - Crawlable static HTML.
 - Semantic HTML and accessible navigation.
 - Unique localized titles and meta descriptions.
-- Canonical URLs.
-- Reciprocal hreflang for approved translations.
-- XML sitemap for approved public pages only.
+- Canonical URLs in one trailing-slash form (`/path/`); internal links, hreflang, canonicals, sitemap URLs and search-index page URLs use the same form to avoid unnecessary redirect chains.
+- Reciprocal hreflang for every equivalent Persian/English page (static pages and counterpart-backed dynamic pages), with a page-local Persian `x-default` when a Persian version exists.
+- Language switch points to the equivalent page in the other locale, not the other homepage.
+- XML sitemap for approved, indexable public pages only. Placeholder pages (`/contact/`, `/en/contact/`), empty collection/search pages and empty Knowledge Center hubs are `noindex` with no hreflang and are excluded from the sitemap. The unauthenticated CMS admin shell is excluded from production builds.
 - Robots configuration.
 - Breadcrumb navigation.
 - Valid Organization, Product, Article and BreadcrumbList structured data when applicable.

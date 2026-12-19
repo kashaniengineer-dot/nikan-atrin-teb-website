@@ -2,6 +2,12 @@
 import { localeDir } from "../lib/i18n";
 import { brand } from "../lib/brand";
 import { isPlaceholderSite, canonicalUrl, isPreviewBuild, serializeJsonLd } from "../lib/seo";
+import {
+  defaultAlternates,
+  defaultLanguageSwitch,
+  isStaticBilingualPath,
+  normalizePagePath,
+} from "../lib/routes";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import "../styles/global.css";
@@ -32,18 +38,7 @@ const dir = localeDir[locale];
 const otherLocale = locale === "fa" ? "en" : "fa";
 const isFa = locale === "fa";
 
-// Locally hosted fonts
-if (isFa) {
-  await import("@fontsource/vazirmatn/arabic-400.css");
-  await import("@fontsource/vazirmatn/arabic-500.css");
-  await import("@fontsource/vazirmatn/arabic-600.css");
-  await import("@fontsource/vazirmatn/arabic-700.css");
-} else {
-  await import("@fontsource/inter/400.css");
-  await import("@fontsource/inter/500.css");
-  await import("@fontsource/inter/600.css");
-  await import("@fontsource/inter/700.css");
-}
+// Self-hosted fonts are declared once in src/styles/global.css.
 
 const siteName = isFa ? brand.legalFa : brand.legal;
 const site = Astro.site;
@@ -53,16 +48,19 @@ const noindexFinal = Boolean(noindex) || preview;
 // keep absolute hreflang URLs for local verification.
 const emitAlternates = !(Boolean(noindex) && !preview);
 
-const currentPath = Astro.url.pathname;
-const resolvedCanonicalPath = canonicalPath ?? currentPath;
+const currentPath = normalizePagePath(Astro.url.pathname);
+const resolvedCanonicalPath = normalizePagePath(canonicalPath ?? currentPath);
 const canonicalHref = preview
   ? undefined
   : canonicalUrl(site, resolvedCanonicalPath);
 
+const staticBilingual = isStaticBilingualPath(currentPath);
 const resolvedAlternates =
   alternates && alternates.length > 0
-    ? alternates
-    : [{ locale, href: currentPath }];
+    ? alternates.map((alt) => ({ ...alt, href: normalizePagePath(alt.href) }))
+    : staticBilingual
+      ? defaultAlternates(currentPath)
+      : [{ locale, href: currentPath }];
 
 function absoluteUrl(path: string): string {
   try {
@@ -80,9 +78,14 @@ const xDefaultHref =
   resolvedAlternates[0]?.href ??
   currentPath;
 
-const otherLocaleHref =
+const otherLocaleHref = normalizePagePath(
   languageSwitchHref ??
-  (otherLocale === "fa" ? "/" : "/en/");
+    (staticBilingual
+      ? defaultLanguageSwitch(locale, currentPath)
+      : otherLocale === "fa"
+        ? "/"
+        : "/en/"),
+);
 
 function absolutizeJsonLd(value: any): any {
   if (typeof value === "string" && value.startsWith("/") && !value.startsWith("//")) {

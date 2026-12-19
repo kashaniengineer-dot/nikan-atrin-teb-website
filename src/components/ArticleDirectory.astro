@@ -70,7 +70,7 @@ const countLabel = (visible: number, total: number) =>
             {article.topics.length > 0 && (
               <div class="article-kicker">
                 {article.topics.map((topic) => (
-                  <a href={`${isFa ? "" : "/en"}/knowledge/topics/${topic.slug}`}>{topic.label}</a>
+                  <a href={`${isFa ? "" : "/en"}/knowledge/topics/${topic.slug}/`}>{topic.label}</a>
                 ))}
               </div>
             )}

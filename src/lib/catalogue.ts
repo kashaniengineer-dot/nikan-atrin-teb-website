@@ -440,7 +440,7 @@ function resolveLabel(raw: string, lookup: LabelLookup): LabelRef {
 }
 
 function productUrl(locale: CatalogueLocale, slug: string): string {
-  return locale === "fa" ? `/products/${slug}` : `/en/products/${slug}`;
+  return locale === "fa" ? `/products/${slug}/` : `/en/products/${slug}/`;
 }
 
 function buildRawSpecs(input: {

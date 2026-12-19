@@ -1,0 +1,2 @@
+MANUS-008 | A001 | DRAFT ONLY
+articles/ and evidence/ contain the five original files with normalized filenames. Preserve privately. Use normalized/ for parsing CSV. Quoting repaired in source [3] claims and link rows A002 and A029 (labels and A029 scope). Both drafts match the 14 numbered reference URLs in the register. No independent scientific validation. Keep both R14 entries distinct by article and citation number [12] vs [13]. A002 and A005 are planning targets only. No draft links on public pages.

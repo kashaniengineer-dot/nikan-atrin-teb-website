@@ -69,7 +69,7 @@ describe("temporary publication fixtures (integration build)", () => {
     expect(fa).toContain("/en/articles/fixture-approved-translation-en");
     expect(en).toContain("/articles/fixture-approved-original-fa");
     // x-default points to the Persian version of this deep page, not the homepage.
-    expect(fa).toMatch(/hreflang="x-default" href="https:\/\/example\.invalid\/articles\/fixture-approved-original-fa"/);
+    expect(fa).toMatch(/hreflang="x-default" href="https:\/\/example\.invalid\/articles\/fixture-approved-original-fa\/"/);
   });
 
   it("renders Markdown through Astro 7 render(entry) and drops raw HTML", () => {
@@ -280,14 +280,50 @@ describe("temporary publication fixtures (integration build)", () => {
     expect(verifiedEn).toContain("2030-12-31");
   });
 
+
+  it("connects every equivalent Persian and English static page with reciprocal hreflang and language switch", () => {
+    const pairs = [
+      ["/", "/en/"],
+      ["/about/", "/en/about/"],
+      ["/contact/", "/en/contact/"],
+      ["/knowledge/", "/en/knowledge/"],
+      ["/international-cooperation/", "/en/international-cooperation/"],
+      ["/products/", "/en/products/"],
+      ["/categories/", "/en/categories/"],
+      ["/brands/", "/en/brands/"],
+      ["/downloads/", "/en/downloads/"],
+      ["/search/", "/en/search/"],
+      ["/standards/", "/en/standards/"],
+      ["/glossary/", "/en/glossary/"],
+      ["/tools/", "/en/tools/"],
+      ["/articles/", "/en/articles/"],
+    ] as const;
+    const fileFor = (page: string) =>
+      page === "/" ? "index.html" : `${page.replace(/^\//, "")}index.html`;
+    for (const [faPath, enPath] of pairs) {
+      const fa = output(fileFor(faPath));
+      const en = output(fileFor(enPath));
+      for (const [path, page] of [
+        [faPath, fa],
+        [enPath, en],
+      ] as const) {
+        expect(page, `${path} self hreflang`).toContain(`hreflang="fa" href="https://example.invalid${faPath}"`);
+        expect(page, `${path} en hreflang`).toContain(`hreflang="en" href="https://example.invalid${enPath}"`);
+        expect(page, `${path} x-default`).toContain(`hreflang="x-default" href="https://example.invalid${faPath}"`);
+      }
+      expect(fa, `${faPath} language switch`).toContain(`<a class="lang-switch" href="${enPath}"`);
+      expect(en, `${enPath} language switch`).toContain(`<a class="lang-switch" href="${faPath}"`);
+    }
+  });
+
   it("renders bilingual Knowledge Center hubs and topic cluster pages with reciprocal hreflang", () => {
     for (const page of [output("knowledge/index.html"), output("en/knowledge/index.html")]) {
       expect(page).toContain("knowledge-masthead");
       expect(page).toContain("knowledge-nav");
     }
     for (const href of ["/articles", "/standards", "/glossary", "/tools"]) {
-      expect(output("knowledge/index.html")).toContain(`href="${href}"`);
-      expect(output("en/knowledge/index.html")).toContain(`href="/en${href}"`);
+      expect(output("knowledge/index.html")).toContain(`href="${href}/"`);
+      expect(output("en/knowledge/index.html")).toContain(`href="/en${href}/"`);
     }
     expect(output("knowledge/index.html")).toContain("مقاله آزمایشی چرخه استریلیزاسیون");
     expect(output("en/knowledge/index.html")).toContain("Fixture sterilization workflow article");
@@ -630,7 +666,7 @@ describe("temporary publication fixtures (integration build)", () => {
     expect(fa).toContain("روش‌های استریلیزاسیون");
     expect(en).toContain("Scientific navigation");
     expect(en).toContain("Sterilization methods");
-    expect(output("index.html")).toContain('href="/search"');
-    expect(output("en/index.html")).toContain('href="/en/search"');
+    expect(output("index.html")).toContain('href="/search/"');
+    expect(output("en/index.html")).toContain('href="/en/search/"');
   });
 });

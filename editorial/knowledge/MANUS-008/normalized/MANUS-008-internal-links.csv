@@ -1,0 +1,9 @@
+Source_Article_ID,Target_Article_ID,Language,Proposed_anchor_or_label,Relationship,Placement_or_editorial_purpose,Distinct_scope_note
+A001,A002,fa + en,"Cleaning, disinfection, and sterilization: where each process fits",Direct roadmap relation,Early section defining process boundaries,Keep A001 as the scientific overview; A002 owns deeper process sequencing
+A001,A005,fa + en,CSSD workflow architecture: dirty-to-clean process boundaries,Direct roadmap relation,Quality assurance and reprocessing-system context,A005 owns workflow design and CSSD zoning details
+A001,A009,fa + en,Chemical indicator Types 1–6: classification and interpretation,Conceptual relation,Monitoring section after the CI definition,A009 owns Type-by-Type classification; A001 must not duplicate it
+A001,A012,fa + en,Chemical versus biological indicators: complementary roles,Conceptual relation,Monitoring table and FAQ, A012 owns the deeper CI/BI comparison and evidence boundaries
+A001,A021,fa + en,Vaporized hydrogen peroxide sterilization: process overview and monitoring,Conceptual relation,Technology overview row for VH2O2, A021 owns cycle-specific method and indicator detail
+A001,A025,fa + en,Ethylene oxide sterilization: process stages and validation,Conceptual relation,Technology overview row for EO, A025 owns EO process stages and monitoring detail
+A001,A029,fa + en,"Bowie-Dick testing: principle, purpose, limitations, and standards",Conceptual relation,Steam method / monitoring subsection," A029 distinguishes Bowie-Dick, steam penetration, air removal, PCD, and Helix concepts"
+A001,A065,fa + en,Type 4 vs Type 5 vs Type 6 chemical indicators,Conceptual relation,Common misconception about indicator classes, A065 owns the focused comparison; no Type ranking in A001

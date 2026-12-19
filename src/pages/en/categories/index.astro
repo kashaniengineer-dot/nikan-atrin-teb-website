@@ -10,7 +10,7 @@ const categories = await getPublicCollection("categories", locale);
 
 const title = "Product categories";
 const description = "Approved product groups.";
-const crumbs = [{ label: "Home", href: "/en/" }, { label: "Product catalogue", href: "/en/products" }, { label: title }];
+const crumbs = [{ label: "Home", href: "/en/" }, { label: "Product catalogue", href: "/en/products/" }, { label: title }];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/categories" })));
 ---
 <BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex={categories.length === 0}>
@@ -28,7 +28,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
       ) : (
         <div class="grid grid-3">
           {categories.map((cat) => (
-            <a class="cat-tile" href={`/en/categories/${entrySlug(cat)}`}>
+            <a class="cat-tile" href={`/en/categories/${entrySlug(cat)}/`}>
               <h3>{cat.data.name}</h3>
               {cat.data.description && <p>{cat.data.description}</p>}
             </a>

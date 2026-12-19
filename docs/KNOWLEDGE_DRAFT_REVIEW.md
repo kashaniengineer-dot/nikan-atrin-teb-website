@@ -1,10 +1,11 @@
-# Imported Scientific Article Drafts — Review Findings (PROMPT-016 / PROMPT-017)
+# Imported Scientific Article Drafts — Review Findings (PROMPT-016 / PROMPT-017 / PROMPT-018)
 
 ## Current draft inventory
 
 Source package (PROMPT-016): `NIKAN-Knowledge-Draft-Pack-005-006.zip` (MANUS-005 and MANUS-006), preserved under `editorial/knowledge/MANUS-005-006/`.
 Source package (PROMPT-017): `NIKAN-MANUS-007.zip` (MANUS-007), preserved under `editorial/knowledge/MANUS-007/`.
-Both internal source directories are outside `public/`, `dist/`, search indexes, sitemaps, feeds and structured data. Original supplied texts, source registers, change log, handoff note, specialist-review checklists and illustration notes are preserved byte-for-byte there; `tests/content-pilot.test.ts` verifies both supplied `SHA256SUMS.txt` files.
+Source package (PROMPT-018): `NIKAN-MANUS-008.zip` (MANUS-008), preserved under `editorial/knowledge/MANUS-008/` (original files plus supplied `normalized/` CSVs).
+All three internal source directories are outside `public/`, `dist/`, search indexes, sitemaps, feeds and structured data. Original supplied texts, source registers, change logs, handoff note, specialist-review checklists, normalized CSVs and illustration notes are preserved byte-for-byte there; `tests/content-pilot.test.ts` verifies all three supplied `SHA256SUMS.txt` files.
 
 | Article ID | Persian draft | English draft | Source manuscript(s) | Status |
 |---|---|---|---|---|
@@ -14,9 +15,9 @@ Both internal source directories are outside `public/`, `dist/`, search indexes,
 | A025 | `src/content/articles/fa/A025-ethylene-oxide-sterilization-fa.md` | `src/content/articles/en/A025-ethylene-oxide-sterilization-en.md` | MANUS-005 (unchanged in PROMPT-017) | draft, unapproved |
 | A029 | `src/content/articles/fa/A029-bowie-dick-testing-fa.md` | `src/content/articles/en/A029-bowie-dick-testing-en.md` | MANUS-007 | draft, unapproved |
 | A065 | `src/content/articles/fa/A065-type-4-vs-type-5-vs-type-6-indicators-fa.md` | `src/content/articles/en/A065-type-4-vs-type-5-vs-type-6-indicators-en.md` | MANUS-006, revised in MANUS-007 | draft, unapproved |
-| A001 | `src/content/articles/fa/A001-sterilization-science-fa.md` | `src/content/articles/en/A001-sterilization-science-en.md` | editorial planning record only | draft, unapproved |
+| A001 | `src/content/articles/fa/A001-sterilization-science-fa.md` | `src/content/articles/en/A001-sterilization-science-en.md` | MANUS-008 (completed in PROMPT-018) | draft, unapproved |
 
-Every record has `status: draft`, `publicationApproved: false`, `editorialStatus: draft`, `originalLocale: fa`, `translationReviewStatus: not_started`, empty `figures`, no author, no reviewers, empty verified reference collection, no editorial/translation approval and no publication/review dates. Six article pairs (A009, A012, A021, A025, A029, A065) have full supplied drafts; A001 remains an editorial plan. A009, A012, A029 and A065 keep their existing content IDs and URL slugs. A021 and A025 are byte-for-byte unchanged.
+Every record has `status: draft`, `publicationApproved: false`, `editorialStatus: draft`, `originalLocale: fa`, `translationReviewStatus: not_started`, empty `figures`, no author, no reviewers, empty verified reference collection, no editorial/translation approval and no publication/review dates. Seven article pairs (A001, A009, A012, A021, A025, A029, A065) now have full supplied drafts (14 drafts, all unpublished). A001, A009, A012, A029 and A065 keep their existing content IDs and URL slugs. A021 and A025 are byte-for-byte unchanged.
 
 ## PROMPT-017 findings from MANUS-007
 
@@ -30,6 +31,16 @@ The supplied `MANUS-007-change-log.md` and `MANUS-007-source-verification.csv` a
 6. **A021 and A025 were not changed.** Their prior findings and unresolved review items below remain open.
 7. **Illustration suggestions remain private.** All eight MANUS-007 drafts contain suggested figure sections (Persian heading “پیشنهاد شکل‌های علمی اصیل”; English headings “Suggested original scientific illustrations” for A009/A065 and “Suggested original scientific figures” for A012/A029). They were extracted verbatim to `editorial/knowledge/MANUS-007/editorial-notes/` and removed from article bodies. No figure asset was created, approved or added to the media manifest.
 8. **Unresolved internal-link IDs.** A012/A029 suggested internal links mention future article IDs (for example A008, A010, A011, A013, A017, A028, A030, A033) that do not yet exist in the content collection. They remain plain editorial link suggestions, not verified URLs; resolve them from the article registry before publication and do not invent slugs.
+
+## PROMPT-018 findings from MANUS-008
+
+The supplied `editorial-notes.md`, `MANUS-008-source-verification.csv` and `MANUS-008-internal-links.csv` (and their normalized CSV counterparts) are preserved in `editorial/knowledge/MANUS-008/`. They are source-reported verification notes, not independent scientific review or approval.
+
+1. **A001 completed in both languages.** The existing A001 Persian and English planning records were replaced at their existing content IDs, paths and URL slugs with the supplied drafts. The supplied H1 and SEO metadata are stored in structured frontmatter; the draft warning, tables, FAQs, misconceptions, limitations and 14 numbered reference definitions are preserved. Suggested illustration text remains only in the archived original, not in the imported draft body.
+2. **All 14 references preserved.** The source-verification register has 14 citation rows; the two R14 rows stay distinct by citation number: `[12]` ISO 11607-1 and `[13]` ISO 11607-2. `[14]` ISO 15883-1 is also preserved. No reference was merged, invented or silently altered.
+3. **Related article mapping.** `relatedArticles` maps the six existing article IDs A009, A012, A021, A025, A029 and A065. A002 (cleaning/disinfection/sterilization boundaries) and A005 (CSSD workflow architecture) remain future planning targets in the supplied internal-link CSV; no records or slugs were invented for them.
+4. **Standards status is time-sensitive and not independently reviewed.** The supplied register records ISO catalogue status checked on 18 December 2026, including ISO 11135's published edition/revision successor record and ISO 17665 amendment work item. Public catalogue metadata is not a substitute for licensed-standard review, national adoption checks or local regulatory advice. Recheck every lifecycle page immediately before publication.
+5. **Specialist and bilingual review remain pending.** Licensed ISO 11140-1 Type 4/5/6 criteria, A021 references [3]/[9] reconciliation, EO/VH₂O₂ safety points, WFHSS source limits, A001 terminology and standards statements, real identity-verified authors/reviewers, verified reference records, COI/review dates and editorial/translation approvals are still outstanding. No claim of specialist review is made.
 
 ## Remaining editorial issues before publication
 

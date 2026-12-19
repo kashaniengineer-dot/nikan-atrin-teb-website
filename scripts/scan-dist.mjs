@@ -139,7 +139,101 @@ for (const full of htmlFiles) {
     if (!fileExistsForHref(href)) {
       fail(`Broken internal link "${href}" in ${path.relative(root, full)}`);
     }
+    if (href.startsWith("/")) {
+      const clean = href.split("#")[0].split("?")[0];
+      const last = clean.split("/").pop() ?? "";
+      if (clean !== "/" && !clean.endsWith("/") && !last.includes(".")) {
+        fail(`Internal page link is missing a trailing slash "${href}" in ${path.relative(root, full)}`);
+      }
+    }
   }
+}
+
+// Local asset integrity: HTML src/srcset, emitted CSS url() references, and
+// inline <style> url() references. External URLs, data URIs and fragments are ignored.
+function isLocalAssetReference(value) {
+  if (!value) return false;
+  const clean = value.trim().replace(/^['"]|['"]$/g, "");
+  if (!clean || clean.startsWith("#") || clean.startsWith("//")) return false;
+  if (/^(?:data|blob|mailto|tel|javascript):/i.test(clean)) return false;
+  if (/^https?:/i.test(clean)) return false;
+  return true;
+}
+
+function assetFileExists(reference, sourceFile) {
+  const clean = reference.trim().replace(/^['"]|['"]$/g, "").split("#")[0].split("?")[0];
+  if (!clean) return false;
+  let decoded = clean;
+  try {
+    decoded = decodeURIComponent(clean);
+  } catch {
+    decoded = clean;
+  }
+  const candidate = decoded.startsWith("/")
+    ? path.join(root, decoded.replace(/^\//, ""))
+    : path.resolve(path.dirname(sourceFile), decoded);
+  const relative = path.relative(root, candidate);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) return false;
+  return fs.existsSync(candidate) && fs.statSync(candidate).isFile();
+}
+
+function parseSrcset(value) {
+  return value
+    .split(",")
+    .map((candidate) => candidate.trim())
+    .filter(Boolean)
+    .map((candidate) => candidate.split(/\s+/)[0]);
+}
+
+function cssAssetReferences(text) {
+  const refs = [];
+  for (const match of text.matchAll(/url\(\s*([^)]+?)\s*\)/g)) {
+    const raw = match[1].trim().replace(/^['"]|['"]$/g, "");
+    if (isLocalAssetReference(raw)) refs.push(raw);
+  }
+  for (const match of text.matchAll(/@import\s+(?:url\(\s*)?['"]([^'"]+)['"]/g)) {
+    if (isLocalAssetReference(match[1])) refs.push(match[1]);
+  }
+  return refs;
+}
+
+for (const full of htmlFiles) {
+  const text = readHtml(full);
+  const rel = path.relative(root, full).replace(/\\/g, "/");
+  for (const match of text.matchAll(/\bsrc="([^"]+)"/g)) {
+    if (isLocalAssetReference(match[1]) && !assetFileExists(match[1], full)) {
+      fail(`Missing local asset "${match[1]}" referenced by src in ${rel}`);
+    }
+  }
+  for (const match of text.matchAll(/\bsrcset="([^"]+)"/g)) {
+    for (const reference of parseSrcset(match[1])) {
+      if (isLocalAssetReference(reference) && !assetFileExists(reference, full)) {
+        fail(`Missing local asset "${reference}" referenced by srcset in ${rel}`);
+      }
+    }
+  }
+  for (const match of text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+    for (const reference of cssAssetReferences(match[1])) {
+      if (!assetFileExists(reference, full)) {
+        fail(`Missing local asset "${reference}" referenced by inline CSS in ${rel}`);
+      }
+    }
+  }
+}
+
+walk(root, (full, name) => {
+  if (!name.endsWith(".css")) return;
+  const text = fs.readFileSync(full, "utf8");
+  const rel = path.relative(root, full).replace(/\\/g, "/");
+  for (const reference of cssAssetReferences(text)) {
+    if (!assetFileExists(reference, full)) {
+      fail(`Missing local asset "${reference}" referenced by CSS url() in ${rel}`);
+    }
+  }
+});
+
+if (isProduction && fs.existsSync(path.join(root, "admin"))) {
+  fail("Unauthenticated CMS admin shell must not be present in production output.");
 }
 
 const pages = htmlFiles.map((full) => analyseHtml(full, readHtml(full)));
@@ -304,6 +398,9 @@ if (!isProduction) {
     hosts.add(parsed.host);
     if (expectedOrigin && parsed.origin !== expectedOrigin) {
       fail(`Sitemap URL uses an unexpected origin: ${url}`);
+    }
+    if (!parsed.pathname.endsWith("/")) {
+      fail(`Sitemap page URL is missing a trailing slash: ${url}`);
     }
     const page = pageByPath.get(normalizePathname(parsed.pathname));
     if (!page) {

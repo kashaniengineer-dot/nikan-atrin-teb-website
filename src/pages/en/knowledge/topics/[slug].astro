@@ -40,13 +40,13 @@ const counterpart = otherClusters.find((item) => item.slug === cluster.slug);
 const entryUrl = `/en/knowledge/topics/${cluster.slug}`;
 const otherLocaleUrl = counterpart ? `/knowledge/topics/${cluster.slug}` : "/knowledge";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale, href: entryUrl }];
-if (counterpart) alternates.push({ locale: "fa", href: `/knowledge/topics/${cluster.slug}` });
+if (counterpart) alternates.push({ locale: "fa", href: `/knowledge/topics/${cluster.slug}/` });
 
 const title = `Topic: ${cluster.label}`;
 const description = `Topic cluster ${cluster.label} in the Nikan scientific Knowledge Center: related articles, standards, glossary terms and tools.`;
 const crumbs = [
   { label: "Home", href: "/en/" },
-  { label: "Knowledge Center", href: "/en/knowledge" },
+  { label: "Knowledge Center", href: "/en/knowledge/" },
   { label: cluster.label, href: entryUrl },
 ];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? entryUrl })));
@@ -71,10 +71,10 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
         {cluster.glossaryCount} glossary terms and {cluster.toolCount} tools.
       </p>
       <nav class="knowledge-nav" aria-label="Topic navigation">
-        <a href="/en/knowledge">Knowledge Center</a>
-        <a href="/en/articles">Scientific articles</a>
-        <a href="/en/standards">Standards library</a>
-        <a href="/en/glossary">Glossary</a>
+        <a href="/en/knowledge/">Knowledge Center</a>
+        <a href="/en/articles/">Scientific articles</a>
+        <a href="/en/standards/">Standards library</a>
+        <a href="/en/glossary/">Glossary</a>
       </nav>
     </div>
   </section>
@@ -148,7 +148,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
               <ul class="compact-term-list">
                 {clusterTools.map((tool) => (
                   <li>
-                    <a href="/en/tools">{tool.title}</a>
+                    <a href="/en/tools/">{tool.title}</a>
                     <span class="compact-term-meta">{tool.description}</span>
                   </li>
                 ))}

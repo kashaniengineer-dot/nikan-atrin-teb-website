@@ -21,7 +21,9 @@ Run in CI and before committing:
     - related links contain only public entries;
     - bilingual catalogue listing/category/product pages include search/filter/compare/basket controls, galleries, variants, technical specs, approved documents, related links, localized expired/verified states and no draft product or unapproved media.
   - `tests/knowledge.test.ts`: TOC generation, reading-time estimate, citation builder, standards status derivation/search/facets/verification dates, glossary Persian normalization/alphabet buckets/related-term resolution, article summaries/search/topic filtering, topic cluster aggregation and tool summaries.
-  - `tests/content-pilot.test.ts`: validates real draft MARGAL product/brand/category records, seven bilingual scientific article records (six full draft pairs A009/A012/A021/A025/A029/A065 and the A001 plan) against schemas and the fail-closed gate, verifies no invented identifiers/media/approvals, preserved draft warnings/tables/FAQs/references/SEO metadata, empty approved figures, internal editorial source checksums (MANUS-005-006 and MANUS-007) and extracted illustration notes, unique article IDs/routes with citation integrity and valid translation mappings, and byte preservation of A021/A025. It runs a production-mode build with real drafts and the output scan, and asserts draft routes/content IDs/titles/body markers/private material are absent from product catalogue data, article directories, production search index JSON, search pages, sitemaps, metadata/structured data and all output text; also checks the private editorial preview stays git-ignored and localhost-only.
+  - `tests/content-pilot.test.ts`: validates real draft MARGAL product/brand/category records, seven bilingual scientific article records (seven full draft pairs A001/A009/A012/A021/A025/A029/A065) against schemas and the fail-closed gate, verifies no invented identifiers/media/approvals, preserved draft warnings/tables/FAQs/references/SEO metadata, empty approved figures, internal editorial source checksums (MANUS-005-006, MANUS-007 and MANUS-008 including normalized CSVs with distinct R14 rows for [12]/[13]) and illustration notes, A001 related-ID mapping with A002/A005 left as future targets, unique article IDs/routes with citation integrity and valid translation mappings, and byte preservation of A021/A025. It runs a production-mode build with real drafts and the output scan, and asserts draft routes/content IDs/titles/body markers/private material are absent from product catalogue data, article directories, production search index JSON, search pages, sitemaps, metadata/structured data and all output text; it also checks the production admin shell is absent, empty/placeholder contact and knowledge pages are noindex and excluded from the sitemap, fonts are emitted, and the private editorial preview stays git-ignored and localhost-only.
+  - `tests/routes-seo.test.ts`: trailing-slash normalization (pages vs assets), canonical URL normalization, bilingual pair mapping, language switch targets and page-local x-default alternates for every static route.
+  - `tests/fonts-assets.test.ts`: verifies only the 12 required self-hosted Vazirmatn/Inter woff2 files exist, each `@font-face` is declared once with an existing URL, licenses are present, no fontsource CSS import remains, and scan-dist regression fixtures fail for missing HTML `src`, `srcset` and CSS `url()` assets.
   - Fixture integration also asserts Knowledge Center hubs and topic pages (with reciprocal hreflang), article directory/reader (TOC, citation, figures, references, notices, print note, no raw HTML), standards library/detail (search, filters, amendments, status history, verification dates, legal/copyright notes), glossary directory/detail (alphabet navigation, normalized search data, related-term links) and tools directories, with no draft/unapproved entries or figures.
   - Fixture integration also asserts search index integrity for both locales (version, counts, all eight content types, every result URL resolves to a built page or approved media file, article body tokens present without copying body prose, forbidden draft/private markers and IDs absent, unapproved English translation absent) and accessible search pages (RTL/LTR, labeled role=search form, live status, aria-pressed type chips, data-index URL, all six navigation categories, header/footer search links).
   - Fixture build output is cleaned after the suite.
@@ -39,13 +41,14 @@ Run in CI and before committing:
 
 - Forbidden paths/tokens (fixtures, private/secret/draft markers, placeholder links, leaked media manifest).
 - Required outputs (`index.html`, `en/index.html`, `robots.txt`) and valid JSON-LD.
-- Broken internal links.
+- Broken internal links; internal page links and sitemap URLs must use the trailing-slash form.
+- Missing local assets referenced by HTML `src`/`srcset`, inline styles and emitted CSS `url()`/`@import`.
 - Absolute canonicals and expected origin in production; mandatory canonical for indexable pages; no canonical in preview.
 - Reciprocal hreflang targets exist and are indexable; self hreflang points to the page; noindex pages emit no hreflang; x-default points to a language alternate of the same page, never the homepage for deep pages.
 - Sitemap index child files exist, every sitemap URL has a generated indexable page, consistent host/origin, indexable pages are present, noindex pages are absent.
 - Preview has no sitemaps, disallows crawling and marks all public pages `noindex`.
 - Production robots allows crawling and declares the expected sitemap URL.
-- Admin page is noindex and exempt from public-page preview hreflang checks.
+- Preview builds keep the noindex admin shell; production builds must not contain `/admin/` (the unauthenticated shell is removed while `public/admin/` source is preserved), and production scan fails if it is present. Noindex pages emit no hreflang and are excluded from sitemaps.
 
 ## Catalogue fixture preview and browser checks
 
@@ -143,8 +146,16 @@ Manual local CMS checks:
 4. Open a product form and fields, then inspect a test edit with `git diff`; use a disposable branch or discard local edits so test content is not committed.
 5. Confirm production OAuth is not configured yet; do not enter real credentials into any test page.
 
+## PROMPT-018 static and HTTP checks
+
+- `npm run check`: passed.
+- `npm test`: all test files passed, including the new multilingual route, font/asset scan, MANUS-008 integrity and production admin/sitemap tests.
+- `npm run build:preview` and `npm run scan:dist:preview`: passed; all 28 pages reference the 12 emitted `/fonts/*.woff2` files and the preview scan verifies they exist.
+- Production-mode build with `SITE_URL=https://ci-test.invalid` and `npm run scan:dist:production`: passed; the sitemap contains only indexable pages (no contact, knowledge, empty collection pages or admin), and the admin directory is absent.
+- Local static HTTP checks (not a browser): font URLs under `/fonts/` return HTTP 200; language switches and hreflang pairs were checked in generated HTML for all equivalent static routes; no browser viewport, keyboard or Lighthouse test was performed in this environment.
+
 ## Future
 
-- End-to-end tests against a stable preview URL.
+- End-to-end browser tests against a stable preview URL at desktop and mobile widths.
 - Lighthouse/Web Vitals after a real domain exists.
 - Optional CSP/reverse-proxy allowlist for Sveltia's ancillary runtime font/version/status requests.

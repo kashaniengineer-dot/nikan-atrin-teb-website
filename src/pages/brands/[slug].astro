@@ -20,7 +20,7 @@ const counterpart = ctx.counterpart(entry, "en");
 const entryUrl = `/brands/${entrySlug(entry)}`;
 const otherLocaleUrl = counterpart ? `/en/brands/${entrySlug(counterpart)}` : "/en/";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale: "fa" as const, href: entryUrl }];
-if (counterpart) alternates.push({ locale: "en" as const, href: `/en/brands/${entrySlug(counterpart)}` });
+if (counterpart) alternates.push({ locale: "en" as const, href: `/en/brands/${entrySlug(counterpart)}/` });
 const products = (await getPublicCollection("products", locale)).filter(
   (p) => p.data.brand === entry.data.name || p.data.brand === entry.data.contentId,
 );
@@ -38,7 +38,7 @@ const title = entry.data.name;
 const description = entry.data.notes ?? title;
 const crumbs = [
   { label: "خانه", href: "/" },
-  { label: "برندها", href: "/brands" },
+  { label: "برندها", href: "/brands/" },
   { label: title },
 ];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? entryUrl })));
@@ -65,7 +65,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
         ) : (
           <div class="grid grid-3">
             {products.map((p) => (
-              <a class="card" href={`/products/${entrySlug(p)}`}>
+              <a class="card" href={`/products/${entrySlug(p)}/`}>
                 <h3>{p.data.title}</h3>
                 <p>{p.data.description}</p>
               </a>

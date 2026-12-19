@@ -26,16 +26,16 @@ const counterpart = ctx.counterpart(entry, "fa");
 const entryUrl = `/en/standards/${entrySlug(entry)}`;
 const otherLocaleUrl = counterpart ? `/standards/${entrySlug(counterpart)}` : "/knowledge";
 const alternates: { locale: "fa" | "en"; href: string }[] = [{ locale, href: entryUrl }];
-if (counterpart) alternates.push({ locale: "fa", href: `/standards/${entrySlug(counterpart)}` });
+if (counterpart) alternates.push({ locale: "fa", href: `/standards/${entrySlug(counterpart)}/` });
 
 const relatedArticles = filterRelated(await getPublicCollection("articles", locale), entry.data.relatedArticles).map(
-  (item) => ({ title: item.data.title, url: `/en/articles/${entrySlug(item)}` }),
+  (item) => ({ title: item.data.title, url: `/en/articles/${entrySlug(item)}/` }),
 );
 const relatedGlossary = filterRelated(await getPublicCollection("glossary", locale), entry.data.relatedGlossary).map(
-  (item) => ({ term: item.data.term, url: `/en/glossary/${entrySlug(item)}` }),
+  (item) => ({ term: item.data.term, url: `/en/glossary/${entrySlug(item)}/` }),
 );
 const relatedProducts = filterRelated(await getPublicCollection("products", locale), entry.data.relatedProducts).map(
-  (item) => ({ title: item.data.title, url: `/en/products/${entrySlug(item)}` }),
+  (item) => ({ title: item.data.title, url: `/en/products/${entrySlug(item)}/` }),
 );
 
 const officialUrl = entry.data.officialUrl ?? entry.data.url;
@@ -55,8 +55,8 @@ const title = `${entry.data.code} — ${entry.data.title}`;
 const description = entry.data.summary ?? entry.data.title;
 const crumbs = [
   { label: "Home", href: "/en/" },
-  { label: "Knowledge Center", href: "/en/knowledge" },
-  { label: "Standards", href: "/en/standards" },
+  { label: "Knowledge Center", href: "/en/knowledge/" },
+  { label: "Standards", href: "/en/standards/" },
   { label: entry.data.code },
 ];
 const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? entryUrl })));
@@ -79,7 +79,7 @@ const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ??
           <div class="article-kicker">
             <span>{entry.data.organization}</span>
             {topics.map((topic) => (
-              <a href={`/en/knowledge/topics/${topic.slug}`}>{topic.label}</a>
+              <a href={`/en/knowledge/topics/${topic.slug}/`}>{topic.label}</a>
             ))}
           </div>
           <h1 class="mono">{entry.data.code}</h1>

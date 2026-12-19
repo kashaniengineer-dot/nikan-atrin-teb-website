@@ -133,7 +133,7 @@ async function createIndex(locale: SearchLocale): Promise<SearchIndex> {
       title: entry.data.name,
       description:
         entry.data.description ?? (isFa ? "دسته‌بندی محصولات" : "Product category"),
-      url: `${prefix}/categories/${slug}`,
+      url: `${prefix}/categories/${slug}/`,
       keywords: [entry.data.contentId, slug, entry.data.parent],
       content: entry.data.seo?.description,
     });
@@ -149,7 +149,7 @@ async function createIndex(locale: SearchLocale): Promise<SearchIndex> {
       type: "brand",
       title: entry.data.name,
       description: entry.data.notes ?? relation,
-      url: `${prefix}/brands/${slug}`,
+      url: `${prefix}/brands/${slug}/`,
       keywords: [entry.data.contentId, slug, relation, entry.data.notes],
       content: entry.data.seo?.description,
     });
@@ -239,7 +239,7 @@ async function createIndex(locale: SearchLocale): Promise<SearchIndex> {
       type: "tool",
       title: tool.title,
       description: tool.description,
-      url: `${prefix}/tools`,
+      url: `${prefix}/tools/`,
       keywords: [tool.contentId, tool.toolType, ...tool.topics.map((topic) => topic.label)],
     });
   }
