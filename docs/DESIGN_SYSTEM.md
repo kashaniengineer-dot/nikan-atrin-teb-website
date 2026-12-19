@@ -65,8 +65,8 @@ Rules:
 - Focus outlines use the accessible teal accent with a visible offset.
 
 ## Typography
-- Persian (RTL): Vazirmatn (weights 400, 500, 600, 700), locally hosted via @fontsource.
-- English (LTR): Inter (weights 400, 500, 600, 700), locally hosted via @fontsource.
+- Persian (RTL): Vazirmatn (weights 400, 500, 600, 700), self-hosted woff2 files under `public/fonts/` and declared once in `src/styles/global.css`.
+- English (LTR): Inter (weights 400, 500, 600, 700), self-hosted woff2 files under `public/fonts/` and declared once in `src/styles/global.css`.
 - Monospace: system monospace stack for technical indexes, standard codes and numeric metadata.
 - Scale: xs 0.75rem to 6xl 3.75rem; hero display uses a fluid clamp from 2.25rem to 4.25rem.
 - Headings use tight leading and tracking; Persian RTL resets uppercase tracking where it does not apply.
@@ -117,15 +117,14 @@ Scale based on 0.25rem increments: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32.
 
 ## Footer
 - Deep navy surface with approved logo on a white plate, company facts, platform/knowledge/company link columns and an approved-contact notice.
-- Footer note uses a turquoise edge on a translucent white surface with readable light text.
+- Footer and header link destinations are data-driven from approved public content; empty sections and placeholder contact links are hidden, and the placeholder contact notice is not shown publicly.
 
 ## Homepage composition
-- Hero: off-white editorial split layout. Left: eyebrow with turquoise rule, display heading, lead, primary/secondary/ghost actions and factual metadata. Right: white brand panel with hairline border, navy top rule, approved logo and factual company/platform captions. No fake facility imagery or statistics.
-- Product categories: two-column editorial index with monospace numbers, names and mirrored arrows; one fineprint note explains that specifications are published only after approval.
-- Knowledge Center entrance: deep navy band with bright turquoise accent, concise introduction and numbered editorial links to articles, standards, tools and glossary.
-- Brands: hairline rows, not cards; MARGAL and other brand relationships keep honest confirmed relationship labels.
-- Scientific resources: standards shown as rule-topped editorial features with monospace codes; tools as a hairline link list.
-- About and contact: factual definition list and prose, contact CTA without invented contact details.
+- Shared components: `src/components/HomePage.astro` and `src/components/HomeArtwork.astro` render both locales from `src/lib/homepage-copy.ts`; the approved full logo stays in the header (and footer), never repeated as a large hero panel.
+- Hero: off-white editorial split layout with text first in the DOM and on small screens; desktop balances copy and a custom lightweight SVG of layered translucent packaging rolls with fine cut edges. Dark navy text, teal accents, generous whitespace, eyebrow with turquoise rule, exact localized H1/lead copy, primary CTA to the expertise sections (or public products when available) and secondary CTA to the localized About page. No fake imagery, statistics, carousel or animation.
+- Expertise: three anchor-linked, readable, non-clickable rule-topped areas (instrument cleaning, packaging, sterilization monitoring) with original line icons; a compact anchor index links to each area. These describe company scope, not inventory.
+- Public listings: repositories use existing public-only loaders for products, brands and knowledge; empty sections are omitted entirely. Knowledge links appear only for approved public articles/standards/glossary/tools.
+- Removed generic platform/development language, dummy standards/tools, empty search CTAs, placeholder contact blocks and oversized repeated hero logo. Navigation and footer hide empty destinations.
 
 ## Unified search consistency
 - Keeps the same editorial masthead, hairline rules, navy primary controls, accessible teal links, turquoise-accented synonym panel and generous whitespace.
@@ -140,9 +139,11 @@ Scale based on 0.25rem increments: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32.
 - Motion is minimal and respects `prefers-reduced-motion`.
 
 ## Reusable component architecture
-- `src/components/BrandLogo.astro` — approved logo picture component with header/footer/hero contexts.
-- `src/components/SiteHeader.astro` — brand logo, navigation, search, language switcher, mobile panel.
-- `src/components/SiteFooter.astro` — logo plate, company facts and footer links.
+- `src/components/BrandLogo.astro` — approved logo picture component with header/footer contexts (legacy hero context unused on homepages).
+- `src/components/HomePage.astro` and `src/components/HomeArtwork.astro` — shared localized homepage sections and decorative packaging-roll SVG.
+- `src/lib/site-navigation.ts` — cached public-only availability for conditional header/footer links.
+- `src/components/SiteHeader.astro` — brand logo, conditional navigation/search, language switcher, mobile panel.
+- `src/components/SiteFooter.astro` — logo plate, company facts, concise scope tagline and conditional footer links.
 - Catalogue components (`CatalogueBrowser`, `ProductCard`, `ProductDetailView`, `ProductGallery`, `TechnicalSpecTable`, `QuotationBasket`), Knowledge Center components (`ArticleReader`, `TableOfContents`, `ReferenceList`, `ArticleDirectory`, `StandardsBrowser`, `GlossaryBrowser`) and `SearchExperience` keep their existing editorial behaviour with the updated palette.
 - `src/lib/brand.ts` holds brand and approved logo metadata.
 - `src/layouts/BaseLayout.astro` composes head metadata (favicon, theme-color, Open Graph/Twitter image), header, main and footer.

@@ -256,11 +256,36 @@ const EDITORIAL_ARTICLES = [
     faMarker: "استریلیزاسیون یکی از مراحل یک سامانه بازفرآوری کنترل‌شده",
     enMarker: "Sterilization is one component of a controlled reprocessing system",
   },
+  {
+    contentId: "A002",
+    fa: "پاک‌سازی، ضدعفونی و استریلیزاسیون: جایگاه، هدف و محدودیت هر فرایند",
+    en: "Cleaning, Disinfection and Sterilization: Where Each Process Fits",
+    faSlug: "A002-cleaning-disinfection-sterilization-fa",
+    enSlug: "A002-cleaning-disinfection-sterilization-en",
+    imported: true,
+    faSeoTitle: "تفاوت پاک‌سازی، ضدعفونی و استریلیزاسیون ابزار پزشکی",
+    enSeoTitle: "Cleaning vs Disinfection vs Sterilization of Medical Devices",
+    faMarker: "پاک‌سازی، ضدعفونی و استریلیزاسیون سه فرایند با هدف‌ها و شواهد متفاوت‌اند",
+    enMarker: "Cleaning, disinfection, and sterilization are distinct processes with different purposes and evidence boundaries.",
+  },
+  {
+    contentId: "A038",
+    fa: "آزمون باقی‌مانده پروتئین روی ابزار پزشکی بازفرآوری‌شده: اصول، تفسیر و محدودیت‌ها",
+    en: "Protein Residue Testing on Reprocessed Medical Instruments: Principles, Interpretation, and Limitations",
+    faSlug: "A038-protein-residue-testing-fa",
+    enSlug: "A038-protein-residue-testing-en",
+    imported: true,
+    faSeoTitle: "آزمون پروتئین باقیمانده روی ابزار پزشکی: روش‌ها و محدودیت‌ها",
+    enSeoTitle: "Residual Protein Testing on Medical Instruments: Methods and Limits",
+    faMarker: "آزمون باقی‌مانده پروتئین می‌تواند بخشی از ارزیابی پاک‌سازی ابزار پزشکی قابل استفاده مجدد باشد",
+    enMarker: "Residual-protein testing can contribute to evaluation of cleaning for reusable medical devices",
+  },
 ] as const;
 
 const INTERNAL_EDITORIAL_ROOT = path.join(root, "editorial/knowledge/MANUS-005-006");
 const MANUS_007_ROOT = path.join(root, "editorial/knowledge/MANUS-007");
 const MANUS_008_ROOT = path.join(root, "editorial/knowledge/MANUS-008");
+const MANUS_009_ROOT = path.join(root, "editorial/knowledge/MANUS-009");
 const UNCHANGED_ARTICLES: Record<string, string> = {
   "src/content/articles/fa/A021-vaporized-hydrogen-peroxide-sterilization-fa.md":
     "7edaf947148c9b3f430d2c448999f39ec4f8a061e9f41ce21c5e0e12acc74132",
@@ -273,6 +298,26 @@ const UNCHANGED_ARTICLES: Record<string, string> = {
 };
 
 type RawEntry = { relative: string; data: Record<string, any>; body: string };
+
+function expandCitationNumbers(text: string): number[] {
+  const numbers = new Set<number>();
+  for (const match of text.matchAll(/\[([0-9][0-9,–\- ]*)\](?!\()/g)) {
+    for (const rawPart of match[1].split(",")) {
+      const part = rawPart.trim();
+      if (/^\d+$/.test(part)) {
+        numbers.add(Number(part));
+        continue;
+      }
+      const range = part.match(/^(\d+)\s*[–-]\s*(\d+)$/);
+      if (range) {
+        for (let value = Number(range[1]); value <= Number(range[2]); value += 1) {
+          numbers.add(value);
+        }
+      }
+    }
+  }
+  return [...numbers].sort((a, b) => a - b);
+}
 
 function readEntries(collection: string, locale: string): RawEntry[] {
   const base = path.join(contentRoot, collection, locale);
@@ -595,13 +640,16 @@ describe("real content pilot drafts", () => {
           expect(match[2], `${entry.relative} reference [${match[1]}] must use http(s)`).toMatch(/^https?:\/\//);
         }
         const withoutDefinitions = entry.body.replace(/^\[\d+\]:.*$/gm, "");
-        const citations = [...withoutDefinitions.matchAll(/\[(\d+)\](?!\()/g)].map((match) => Number(match[1]));
+        const citations = expandCitationNumbers(withoutDefinitions);
         expect(
-          [...new Set(citations)].filter((number) => !numbers.includes(number)),
+          citations.filter((number) => !numbers.includes(number)),
           `${entry.relative} cites missing reference numbers`,
         ).toEqual([]);
+        // A002 preserves supplied reference [9] even though the supplied body
+        // does not cite it; this remains an explicit editorial-review item.
+        const preservedUncited = entry.relative.includes("/A002-") ? [9] : [];
         expect(
-          numbers.filter((number) => !citations.includes(number)),
+          numbers.filter((number) => !citations.includes(number) && !preservedUncited.includes(number)),
           `${entry.relative} defines uncited reference numbers`,
         ).toEqual([]);
       }
@@ -779,11 +827,11 @@ describe("real content pilot drafts", () => {
       expect(entry.body).not.toContain("پیشنهاد تصویرهای آموزشی اصیل");
     }
 
-    // Seven completed bilingual pairs / 14 full drafts remain unpublished.
+    // Nine completed bilingual pairs / 18 full drafts remain unpublished.
     const faArticles = readEntries("articles", "fa");
     const enArticles = readEntries("articles", "en");
-    expect(faArticles).toHaveLength(7);
-    expect(enArticles).toHaveLength(7);
+    expect(faArticles).toHaveLength(9);
+    expect(enArticles).toHaveLength(9);
     for (const entry of [...faArticles, ...enArticles]) {
       expect(entry.data.status).toBe("draft");
       expect(entry.data.publicationApproved).toBe(false);
@@ -791,6 +839,77 @@ describe("real content pilot drafts", () => {
       expect(entry.data.translationReviewStatus).toBe("not_started");
       expect(entry.body).not.toMatch(/^# /m);
       expect(entry.body).toContain("DRAFT — NOT APPROVED FOR PUBLICATION");
+    }
+  });
+
+  it("archives MANUS-009, preserves 9 and 15 references and maps only existing related article IDs", () => {
+    expect(fs.existsSync(path.join(MANUS_009_ROOT, "articles/A002-fa.md"))).toBe(true);
+    expect(fs.existsSync(path.join(MANUS_009_ROOT, "evidence/MANUS-009-editorial-notes.md"))).toBe(true);
+    expect(fs.existsSync(path.join(MANUS_009_ROOT, "PROMPT-020.md"))).toBe(false);
+    const sums009 = fs.readFileSync(path.join(MANUS_009_ROOT, "SHA256SUMS.txt"), "utf8");
+    const checksumLines009 = sums009.trim().split(/\r?\n/);
+    expect(checksumLines009.length).toBe(7);
+    for (const line of checksumLines009) {
+      const [expectedHash, relative] = line.trim().split(/\s+/, 2);
+      const file = path.join(MANUS_009_ROOT, relative);
+      expect(fs.existsSync(file), `${relative} must exist`).toBe(true);
+      const hash = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+      expect(hash, `${relative} must match MANUS-009 SHA256SUMS.txt`).toBe(expectedHash);
+    }
+
+    const register = fs.readFileSync(
+      path.join(MANUS_009_ROOT, "evidence/MANUS-009-source-register.csv"),
+      "utf8",
+    );
+    expect(register).toContain('"A002","A002-9"');
+    expect(register).toContain('"A038","A038-15"');
+    expect(register).toContain("Roadmap mapping only");
+
+    const linksCsv = fs.readFileSync(
+      path.join(MANUS_009_ROOT, "evidence/MANUS-009-internal-links.csv"),
+      "utf8",
+    );
+    for (const futureTarget of ["A003", "A005", "A037", "A039", "A036", "A041"]) {
+      expect(linksCsv).toContain(futureTarget);
+    }
+
+    for (const locale of ["fa", "en"] as const) {
+      const a002 = readEntries("articles", locale).find((entry) => entry.data.contentId === "A002")!;
+      const a038 = readEntries("articles", locale).find((entry) => entry.data.contentId === "A038")!;
+      for (const [entry, expectedCount, preservedUncited] of [
+        [a002, 9, [9]],
+        [a038, 15, []],
+      ] as const) {
+        const definitions = [...entry.body.matchAll(/^\[(\d+)\]:\s*(\S+)(?:\s+"[^"]*")?\s*$/gm)];
+        expect(definitions.map((match) => Number(match[1]))).toEqual(
+          Array.from({ length: expectedCount }, (_, index) => index + 1),
+        );
+        for (const match of entry.body.matchAll(/^\[(\d+)\]:\s*(\S+)(.*)$/gm)) {
+          expect(match[2]).toMatch(/^https?:\/\//);
+          expect(match[3], "reference descriptions use supported quoted-title syntax").toMatch(/^\s+"[^"]+"\s*$/);
+        }
+        const bodyWithoutDefs = entry.body.replace(/^\[\d+\]:.*$/gm, "");
+        const citations = expandCitationNumbers(bodyWithoutDefs);
+        expect(
+          definitions.map((match) => Number(match[1])).filter((number) => !citations.includes(number)),
+        ).toEqual([...preservedUncited]);
+        expect(entry.body).not.toContain("پیوندهای داخلی پیشنهادی");
+        expect(entry.body).not.toContain("Suggested internal links");
+        expect(entry.body).not.toContain("پیشنهاد شکل");
+        expect(entry.body).not.toContain("Suggested original");
+        expect(entry.body).not.toContain("**SEO title:**");
+        expect(entry.body).not.toContain("**عنوان SEO:**");
+        expect(entry.body).not.toMatch(/\]\((?:\/en)?\/articles\//);
+        expect(entry.body).not.toMatch(/\]\((?:\/en)?\/products\//);
+      }
+      expect(a002.data.relatedArticles).toEqual(["A001", "A038"]);
+      expect(a038.data.relatedArticles).toEqual(["A002"]);
+      for (const futureTarget of ["A003", "A005", "A037", "A039", "A036", "A041"]) {
+        expect(a002.data.relatedArticles).not.toContain(futureTarget);
+        expect(a038.data.relatedArticles).not.toContain(futureTarget);
+      }
+      expect(a002.data.sourcesCheckedAt).toBe("2026-12-19");
+      expect(a038.data.sourcesCheckedAt).toBe("2026-12-19");
     }
   });
 
@@ -855,6 +974,8 @@ describe("real content pilot drafts", () => {
     expect(existsInDist("editorial/knowledge/MANUS-007/evidence/MANUS-007-change-log.md")).toBe(false);
     expect(existsInDist("editorial/knowledge/MANUS-008/README.md")).toBe(false);
     expect(existsInDist("editorial/knowledge/MANUS-008/articles/A001-en.md")).toBe(false);
+    expect(existsInDist("editorial/knowledge/MANUS-009/articles/A002-en.md")).toBe(false);
+    expect(existsInDist("editorial/knowledge/MANUS-009/evidence/MANUS-009-editorial-notes.md")).toBe(false);
 
     const text = allTextFiles(outDir);
     for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS, ...EDITORIAL_ARTICLES]) {
@@ -877,6 +998,7 @@ describe("real content pilot drafts", () => {
       "MANUS-007-source-verification.csv",
       "MANUS-007-change-log.md",
       "MANUS-008",
+      "MANUS-009",
       "Suggested original educational illustrations",
       "پیشنهاد تصویرهای آموزشی اصیل",
     ]) {
@@ -1012,6 +1134,7 @@ describe("real content pilot drafts", () => {
         "MANUS-005",
         "MANUS-006",
         "MANUS-007",
+        "MANUS-009",
         "DRAFT — NOT APPROVED FOR PUBLICATION.",
         "Suggested original scientific illustrations",
         "Suggested original scientific figures",
