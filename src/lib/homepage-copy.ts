@@ -22,8 +22,7 @@ export const homeCopy = {
     expertiseEyebrow: "دامنه فعالیت",
     expertiseTitle: "حوزه‌های تخصصی",
     expertiseDeck:
-      "دامنه کاری نیکان آترین طب در سه حوزه شست‌وشوی ابزار، بسته‌بندی و پایش استریلیزاسیون تعریف می‌شود. این سه حوزه بیانگر محدوده فعالیت شرکت هستند.",
-    expertiseNavLabel: "پیوند سریع به حوزه‌های تخصصی",
+      "نمونه‌هایی از اقلام مرتبط: برس‌های شست‌وشوی ابزار، رول‌های بسته‌بندی و نشانگرهای شیمیایی.",
     expertise: [
       {
         id: "expertise-cleaning",
@@ -81,8 +80,7 @@ export const homeCopy = {
     expertiseEyebrow: "Company scope",
     expertiseTitle: "Areas of expertise",
     expertiseDeck:
-      "Nikan Atrin Teb works across three areas: instrument cleaning, packaging and sterilization monitoring. These areas describe the company’s scope.",
-    expertiseNavLabel: "Quick links to areas of expertise",
+      "Examples of related supplies include cleaning brushes, packaging rolls and chemical indicators.",
     expertise: [
       {
         id: "expertise-cleaning",

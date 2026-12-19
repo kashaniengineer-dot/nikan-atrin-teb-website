@@ -169,6 +169,12 @@ export default defineConfig({
       hastPlugins: [dropRawHtml],
     }),
   },
+  // Keep conventional media queries and older-browser-safe CSS in the built bundle.
+  vite: {
+    build: {
+      cssTarget: ["chrome83", "safari13"],
+    },
+  },
   build: {
     format: "directory",
   },

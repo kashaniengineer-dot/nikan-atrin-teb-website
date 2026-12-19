@@ -112,17 +112,17 @@ Scale based on 0.25rem increments: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32.
 ## Navigation and header
 - Sticky header on white with a bottom hairline; approved full logo on the left in LTR and right in RTL via logical layout.
 - Desktop: primary navigation with `aria-current="page"` and a 2px turquoise underline for the active item.
-- Mobile: menu toggle with `aria-expanded`/`aria-controls`; full navigation and search link open in the slide-down panel.
+- Mobile: menu toggle with `aria-expanded`/`aria-controls`; full navigation and search link open in the slide-down panel. The panel closes on Escape, link activation and crossing the 1024px desktop breakpoint; Escape restores focus to the toggle. The skip link is clipped until keyboard focus, uses RTL-aware physical/logical placement and targets `<main id="main" tabindex="-1">`.
 - Header actions: search icon button, language switcher, mobile menu button.
 
 ## Footer
 - Deep navy surface with approved logo on a white plate, company facts, platform/knowledge/company link columns and an approved-contact notice.
-- Footer and header link destinations are data-driven from approved public content; empty sections and placeholder contact links are hidden, and the placeholder contact notice is not shown publicly.
+- Footer and header link destinations are data-driven from approved public content; empty sections and placeholder contact links are hidden, and the placeholder contact notice is not shown publicly. When only two footer columns exist (brand plus company), they balance into two equal columns on desktop.
 
 ## Homepage composition
 - Shared components: `src/components/HomePage.astro` and `src/components/HomeArtwork.astro` render both locales from `src/lib/homepage-copy.ts`; the approved full logo stays in the header (and footer), never repeated as a large hero panel.
-- Hero: off-white editorial split layout with text first in the DOM and on small screens; desktop balances copy and a custom lightweight SVG of layered translucent packaging rolls with fine cut edges. Dark navy text, teal accents, generous whitespace, eyebrow with turquoise rule, exact localized H1/lead copy, primary CTA to the expertise sections (or public products when available) and secondary CTA to the localized About page. No fake imagery, statistics, carousel or animation.
-- Expertise: three anchor-linked, readable, non-clickable rule-topped areas (instrument cleaning, packaging, sterilization monitoring) with original line icons; a compact anchor index links to each area. These describe company scope, not inventory.
+- Hero: off-white editorial split layout with text first in the DOM and on small screens; desktop balances copy and a custom lightweight SVG of three clearly separated, slightly staggered packaging rolls with distinct opaque paper and translucent film edges, fine cut ends and subtle shadows, with no fictitious markings. Dark navy text, teal accents, generous whitespace, eyebrow with turquoise rule, exact localized H1/lead copy, primary CTA to the expertise sections (or public products when available) and secondary CTA to the localized About page. No fake imagery, statistics, carousel or animation.
+- Expertise: three readable, non-clickable rule-topped areas (instrument cleaning, packaging, sterilization monitoring) with original line icons and preserved card anchor IDs. A concise buyer-focused deck gives examples (cleaning brushes, packaging rolls, chemical indicators); the redundant numbered link strip is removed. These describe company scope, not inventory, approvals or stock.
 - Public listings: repositories use existing public-only loaders for products, brands and knowledge; empty sections are omitted entirely. Knowledge links appear only for approved public articles/standards/glossary/tools.
 - Removed generic platform/development language, dummy standards/tools, empty search CTAs, placeholder contact blocks and oversized repeated hero logo. Navigation and footer hide empty destinations.
 
@@ -134,13 +134,13 @@ Scale based on 0.25rem increments: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32.
 
 ## Accessibility
 - Skip link, semantic landmarks, visible focus styles, sufficient contrast, labelled controls.
-- RTL/LTR direction set on the `html` element; logical properties used throughout.
+- RTL/LTR direction set on the `html` element; logical properties used throughout, with targeted physical fallbacks for container centering/side padding, header actions and hero button spacing in older engines. Vite `cssTarget` keeps conventional `min-width`/`max-width` media queries in the built CSS bundle.
 - Arrow glyphs are mirrored in RTL; the logo itself is never mirrored.
 - Motion is minimal and respects `prefers-reduced-motion`.
 
 ## Reusable component architecture
 - `src/components/BrandLogo.astro` — approved logo picture component with header/footer contexts (legacy hero context unused on homepages).
-- `src/components/HomePage.astro` and `src/components/HomeArtwork.astro` — shared localized homepage sections and decorative packaging-roll SVG.
+- `src/components/HomePage.astro` and `src/components/HomeArtwork.astro` — shared localized homepage sections and decorative three-roll packaging SVG.
 - `src/lib/site-navigation.ts` — cached public-only availability for conditional header/footer links.
 - `src/components/SiteHeader.astro` — brand logo, conditional navigation/search, language switcher, mobile panel.
 - `src/components/SiteFooter.astro` — logo plate, company facts, concise scope tagline and conditional footer links.

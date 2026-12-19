@@ -13,92 +13,108 @@ const { class: className } = Astro.props;
   focusable="false"
 >
   <defs>
-    <linearGradient id="homeRollTeal" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#00a8a2" stop-opacity="0.24" />
-      <stop offset="100%" stop-color="#00a8a2" stop-opacity="0.06" />
+    <linearGradient id="homeFilmTeal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7edbd6" stop-opacity="0.66" />
+      <stop offset="48%" stop-color="#c3efeb" stop-opacity="0.46" />
+      <stop offset="100%" stop-color="#35b5b0" stop-opacity="0.54" />
     </linearGradient>
-    <linearGradient id="homeRollNavy" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#03284d" stop-opacity="0.16" />
-      <stop offset="100%" stop-color="#03284d" stop-opacity="0.04" />
+    <linearGradient id="homeFilmBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a9c9e0" stop-opacity="0.62" />
+      <stop offset="48%" stop-color="#dcebf4" stop-opacity="0.44" />
+      <stop offset="100%" stop-color="#6fa6c6" stop-opacity="0.52" />
     </linearGradient>
-    <linearGradient id="homeRollLight" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#00a8a2" stop-opacity="0.18" />
-      <stop offset="100%" stop-color="#03284d" stop-opacity="0.05" />
+    <linearGradient id="homePaper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
+      <stop offset="52%" stop-color="#eef6f5" stop-opacity="0.97" />
+      <stop offset="100%" stop-color="#d5e5e4" stop-opacity="0.98" />
+    </linearGradient>
+    <linearGradient id="homeFilmSheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
     </linearGradient>
   </defs>
 
-  <circle cx="420" cy="135" r="155" fill="none" stroke="#00a8a2" stroke-opacity="0.12" />
-  <circle cx="130" cy="430" r="110" fill="none" stroke="#03284d" stroke-opacity="0.07" />
+  <circle cx="466" cy="104" r="126" fill="none" stroke="#00a8a2" stroke-opacity="0.09" />
+  <ellipse cx="290" cy="176" rx="190" ry="13" fill="#03284d" opacity="0.07" />
+  <ellipse cx="330" cy="342" rx="205" ry="14" fill="#03284d" opacity="0.075" />
+  <ellipse cx="285" cy="496" rx="175" ry="12" fill="#03284d" opacity="0.065" />
 
-  <!-- Upper translucent packaging roll -->
-  <g transform="rotate(-13 300 230)">
+  <!-- Upper roll: translucent film with a fine double edge and cut end -->
+  <g class="home-roll home-roll--film" transform="rotate(-4 300 118)">
     <path
-      d="M420 148 L500 132 L514 158 L498 178 L530 202 L506 226 L536 254 L432 286 Z"
-      fill="url(#homeRollTeal)"
-      stroke="#03284d"
-      stroke-opacity="0.34"
-      stroke-width="1.4"
+      d="M414 72 L520 65 L510 82 L528 95 L509 109 L526 123 L507 137 L517 150 L414 156 Z"
+      fill="url(#homeFilmTeal)"
+      stroke="#006d73"
+      stroke-opacity="0.62"
+      stroke-width="1.8"
+      stroke-linejoin="round"
     />
-    <path d="M506 226 L432 248 M516 206 L436 230 M496 252 L426 272" fill="none" stroke="#03284d" stroke-opacity="0.16" stroke-width="1" />
+    <path d="M432 83 H504 M432 145 H500" fill="none" stroke="#006d73" stroke-opacity="0.3" stroke-width="1.2" />
     <path
-      d="M118 146 H410 A76 76 0 0 1 410 298 H118 A76 76 0 0 1 118 146 Z"
-      fill="url(#homeRollTeal)"
-      stroke="#03284d"
-      stroke-opacity="0.48"
-      stroke-width="1.6"
+      d="M120 70 H408 A44 44 0 0 1 408 158 H120 A30 44 0 0 1 120 70 Z"
+      fill="url(#homeFilmTeal)"
+      stroke="#006d73"
+      stroke-opacity="0.74"
+      stroke-width="1.9"
     />
-    <ellipse cx="124" cy="222" rx="48" ry="76" fill="#ffffff" fill-opacity="0.58" stroke="#03284d" stroke-opacity="0.5" stroke-width="1.6" />
-    <ellipse cx="124" cy="222" rx="34" ry="59" fill="none" stroke="#006d73" stroke-opacity="0.4" stroke-width="1.2" />
-    <ellipse cx="124" cy="222" rx="20" ry="40" fill="none" stroke="#006d73" stroke-opacity="0.3" stroke-width="1.2" />
-    <ellipse cx="124" cy="222" rx="8" ry="19" fill="#ffffff" fill-opacity="0.75" stroke="#006d73" stroke-opacity="0.45" stroke-width="1.2" />
-    <path d="M196 150 H392 M196 294 H390" fill="none" stroke="#03284d" stroke-opacity="0.14" stroke-width="1" />
+    <path d="M176 84 H396" fill="none" stroke="url(#homeFilmSheen)" stroke-width="9" stroke-linecap="round" />
+    <path d="M154 74 H408 M154 154 H408" fill="none" stroke="#ffffff" stroke-opacity="0.58" stroke-width="1.3" />
+    <ellipse cx="120" cy="114" rx="30" ry="44" fill="#eefbfa" fill-opacity="0.9" stroke="#006d73" stroke-opacity="0.7" stroke-width="1.8" />
+    <ellipse cx="120" cy="114" rx="22" ry="35" fill="none" stroke="#006d73" stroke-opacity="0.42" stroke-width="1.3" />
+    <ellipse cx="120" cy="114" rx="14" ry="26" fill="#d2f3f1" fill-opacity="0.55" stroke="#006d73" stroke-opacity="0.38" stroke-width="1.2" />
+    <ellipse cx="120" cy="114" rx="6" ry="15" fill="#ffffff" fill-opacity="0.86" stroke="#006d73" stroke-opacity="0.48" stroke-width="1.2" />
   </g>
 
-  <!-- Middle translucent packaging roll -->
-  <g transform="rotate(8 300 325)">
+  <!-- Middle roll: opaque paper with a thicker cut edge, staggered to the right -->
+  <g class="home-roll home-roll--paper" transform="rotate(3 320 270)">
     <path
-      d="M468 284 L548 300 L532 324 L556 350 L528 374 L548 402 L462 426 Z"
-      fill="url(#homeRollNavy)"
+      d="M448 226 L546 219 L536 237 L553 250 L534 264 L552 278 L533 292 L544 306 L446 314 Z"
+      fill="url(#homePaper)"
       stroke="#03284d"
-      stroke-opacity="0.4"
-      stroke-width="1.4"
+      stroke-opacity="0.58"
+      stroke-width="1.8"
+      stroke-linejoin="round"
     />
-    <path d="M528 374 L466 394 M548 354 L470 370 M536 400 L462 416" fill="none" stroke="#03284d" stroke-opacity="0.16" stroke-width="1" />
+    <path d="M466 238 H534 M466 302 H532" fill="none" stroke="#006d73" stroke-opacity="0.32" stroke-width="1.2" />
     <path
-      d="M112 274 H438 A64 64 0 0 1 438 402 H112 A64 64 0 0 1 112 274 Z"
-      fill="url(#homeRollNavy)"
+      d="M150 222 H452 A48 48 0 0 1 452 318 H150 A32 48 0 0 1 150 222 Z"
+      fill="url(#homePaper)"
       stroke="#03284d"
-      stroke-opacity="0.5"
-      stroke-width="1.6"
+      stroke-opacity="0.68"
+      stroke-width="2"
     />
-    <ellipse cx="118" cy="338" rx="42" ry="64" fill="#ffffff" fill-opacity="0.55" stroke="#03284d" stroke-opacity="0.5" stroke-width="1.6" />
-    <ellipse cx="118" cy="338" rx="29" ry="49" fill="none" stroke="#03284d" stroke-opacity="0.34" stroke-width="1.2" />
-    <ellipse cx="118" cy="338" rx="16" ry="32" fill="none" stroke="#03284d" stroke-opacity="0.26" stroke-width="1.2" />
-    <ellipse cx="118" cy="338" rx="6" ry="14" fill="#ffffff" fill-opacity="0.7" stroke="#03284d" stroke-opacity="0.35" stroke-width="1.1" />
-    <path d="M184 278 H416 M184 398 H416" fill="none" stroke="#03284d" stroke-opacity="0.13" stroke-width="1" />
+    <path d="M188 236 H438" fill="none" stroke="#ffffff" stroke-opacity="0.72" stroke-width="4" stroke-linecap="round" />
+    <path d="M178 228 H452 M178 312 H452" fill="none" stroke="#006d73" stroke-opacity="0.28" stroke-width="1.3" />
+    <ellipse cx="150" cy="270" rx="32" ry="48" fill="#fbfdfc" fill-opacity="0.97" stroke="#03284d" stroke-opacity="0.64" stroke-width="2" />
+    <ellipse cx="150" cy="270" rx="24" ry="38" fill="none" stroke="#006d73" stroke-opacity="0.46" stroke-width="1.4" />
+    <ellipse cx="150" cy="270" rx="15" ry="28" fill="none" stroke="#03284d" stroke-opacity="0.36" stroke-width="1.3" />
+    <ellipse cx="150" cy="270" rx="6" ry="16" fill="#e1efee" stroke="#006d73" stroke-opacity="0.48" stroke-width="1.2" />
   </g>
 
-  <!-- Lower translucent packaging roll -->
-  <g transform="rotate(-3 300 430)">
+  <!-- Lower roll: translucent blue-tinted film, staggered left -->
+  <g class="home-roll home-roll--film home-roll--film-blue" transform="rotate(-2.5 280 432)">
     <path
-      d="M470 386 L552 378 L542 402 L566 422 L542 444 L560 468 L466 478 Z"
-      fill="url(#homeRollLight)"
-      stroke="#006d73"
-      stroke-opacity="0.36"
-      stroke-width="1.3"
+      d="M392 391 L512 383 L500 400 L519 414 L498 428 L516 443 L495 457 L507 470 L390 477 Z"
+      fill="url(#homeFilmBlue)"
+      stroke="#03284d"
+      stroke-opacity="0.56"
+      stroke-width="1.8"
+      stroke-linejoin="round"
     />
-    <path d="M542 444 L468 450 M552 424 L470 430 M546 466 L468 472" fill="none" stroke="#006d73" stroke-opacity="0.18" stroke-width="1" />
+    <path d="M410 402 H496 M410 466 H492" fill="none" stroke="#03284d" stroke-opacity="0.26" stroke-width="1.2" />
     <path
-      d="M168 374 H448 A52 52 0 0 1 448 478 H168 A52 52 0 0 1 168 374 Z"
-      fill="url(#homeRollLight)"
-      stroke="#006d73"
-      stroke-opacity="0.42"
-      stroke-width="1.5"
+      d="M118 388 H398 A44 44 0 0 1 398 476 H118 A30 44 0 0 1 118 388 Z"
+      fill="url(#homeFilmBlue)"
+      stroke="#03284d"
+      stroke-opacity="0.68"
+      stroke-width="1.9"
     />
-    <ellipse cx="174" cy="426" rx="34" ry="52" fill="#ffffff" fill-opacity="0.6" stroke="#006d73" stroke-opacity="0.45" stroke-width="1.4" />
-    <ellipse cx="174" cy="426" rx="23" ry="40" fill="none" stroke="#006d73" stroke-opacity="0.3" stroke-width="1.1" />
-    <ellipse cx="174" cy="426" rx="12" ry="25" fill="none" stroke="#006d73" stroke-opacity="0.24" stroke-width="1.1" />
-    <ellipse cx="174" cy="426" rx="4" ry="10" fill="#ffffff" fill-opacity="0.75" stroke="#006d73" stroke-opacity="0.35" stroke-width="1" />
-    <path d="M230 378 H430 M230 474 H430" fill="none" stroke="#006d73" stroke-opacity="0.12" stroke-width="1" />
+    <path d="M166 402 H386" fill="none" stroke="url(#homeFilmSheen)" stroke-width="8" stroke-linecap="round" />
+    <path d="M148 392 H398 M148 472 H396" fill="none" stroke="#ffffff" stroke-opacity="0.56" stroke-width="1.3" />
+    <ellipse cx="118" cy="432" rx="30" ry="44" fill="#eef7fb" fill-opacity="0.9" stroke="#03284d" stroke-opacity="0.6" stroke-width="1.8" />
+    <ellipse cx="118" cy="432" rx="22" ry="35" fill="none" stroke="#03284d" stroke-opacity="0.36" stroke-width="1.3" />
+    <ellipse cx="118" cy="432" rx="14" ry="26" fill="#dbeef7" fill-opacity="0.56" stroke="#006d73" stroke-opacity="0.36" stroke-width="1.2" />
+    <ellipse cx="118" cy="432" rx="6" ry="15" fill="#ffffff" fill-opacity="0.84" stroke="#03284d" stroke-opacity="0.42" stroke-width="1.2" />
   </g>
 </svg>

@@ -146,19 +146,6 @@ const iconPaths: Record<HomeExpertiseIcon, string[]> = {
       <p class="home-section-deck">{copy.expertiseDeck}</p>
     </div>
 
-    <nav class="home-expertise-index" aria-label={copy.expertiseNavLabel}>
-      <ul>
-        {copy.expertise.map((item, index) => (
-          <li>
-            <a href={`#${item.id}`}>
-              <span class="home-expertise-index-num">{String(index + 1).padStart(2, "0")}</span>
-              <span>{item.title}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
     <div class="home-expertise-grid">
       {copy.expertise.map((item) => (
         <article class="home-expertise-card" id={item.id}>

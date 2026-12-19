@@ -150,7 +150,7 @@ const jsonLdList = (Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map
   <body>
     <a class="skip-link" href="#main">{isFa ? "پرش به محتوا" : "Skip to content"}</a>
     <SiteHeader locale={locale} otherLocaleHref={otherLocaleHref} navigation={navigation} />
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <SiteFooter locale={locale} navigation={navigation} />

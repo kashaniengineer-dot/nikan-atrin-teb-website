@@ -1057,12 +1057,14 @@ describe("real content pilot drafts", () => {
       h1: "تجهیزات و ملزومات بخش استریل بیمارستانی",
       lead: "نیکان آترین طب از سال ۱۳۹۵ در تهران فعالیت می‌کند. تمرکز ما بر تأمین ملزومات شست‌وشو، بسته‌بندی و پایش فرایند استریلیزاسیون برای بیمارستان‌ها و مراکز درمانی است.",
       areas: ["شست‌وشوی ابزار", "بسته‌بندی", "پایش استریلیزاسیون"],
+      examples: "برس‌های شست‌وشوی ابزار، رول‌های بسته‌بندی و نشانگرهای شیمیایی",
       about: "/about/",
     };
     const enCopy = {
       h1: "Sterile processing supplies for hospitals",
       lead: "Based in Tehran, Nikan Atrin Teb supplies hospitals and healthcare facilities with products for cleaning, packaging and sterilization monitoring.",
       areas: ["Instrument cleaning", "Packaging", "Sterilization monitoring"],
+      examples: "cleaning brushes, packaging rolls and chemical indicators",
       about: "/en/about/",
     };
     for (const [html, copy] of [
@@ -1077,12 +1079,26 @@ describe("real content pilot drafts", () => {
       expect(html).not.toContain("brand-logo--hero");
       expect(html).not.toContain("hero-brand-logo");
       for (const area of copy.areas) expect(html).toContain(area);
+      expect(html).toContain(copy.examples);
+      expect(html).not.toContain("این سه حوزه بیانگر محدوده فعالیت شرکت هستند");
+      expect(html).not.toContain("These areas describe the company");
+      expect(html).not.toContain('class="home-expertise-index"');
       for (const id of ["expertise", "expertise-cleaning", "expertise-packaging", "expertise-monitoring"]) {
         expect(html).toContain(`id="${id}"`);
       }
-      for (const anchor of ["#expertise", "#expertise-cleaning", "#expertise-packaging", "#expertise-monitoring"]) {
-        expect(html).toContain(`href="${anchor}"`);
-      }
+      expect(html).toContain('href="#expertise"');
+      expect(html).toContain('class="home-roll home-roll--film"');
+      expect(html).toContain('class="home-roll home-roll--paper"');
+      expect(html).toContain('class="home-roll home-roll--film home-roll--film-blue"');
+      expect(html).not.toMatch(/<svg class="home-artwork"[\s\S]*?<text/);
+      expect(html).toContain('<a class="skip-link" href="#main">');
+      expect(html).toContain('<main id="main" tabindex="-1">');
+      expect(html).toContain('data-columns="2"');
+      expect(html).toContain("matchMedia(`(min-width: 1024px)`)");
+      expect(html).toContain("keydown");
+      expect(html).toContain("Escape");
+      expect(html).toContain(".focus()");
+      expect(html).toContain('closest(`a`)');
       expect(html).toContain(`href="${copy.about}"`);
       expect(html).not.toContain('href="/search/"');
       expect(html).not.toContain('href="/standards/"');
@@ -1102,6 +1118,43 @@ describe("real content pilot drafts", () => {
       expect(html).not.toContain("platform");
       expect(html).not.toContain("development preview");
     }
+
+    const assetsDir = path.join(outDir, "_astro");
+    const cssFile = fs.readdirSync(assetsDir).find((name) => name.startsWith("BaseLayout.") && name.endsWith(".css"));
+    expect(cssFile, "generated BaseLayout CSS bundle").toBeTruthy();
+    const css = readDist(`_astro/${cssFile}`);
+    for (const width of [640, 700, 768, 900, 960, 1024]) {
+      expect(css, `conventional min-width ${width}px survived`).toContain(`@media (min-width:${width}px)`);
+      expect(css, `no range syntax for ${width}px`).not.toContain(`@media (width>=${width}px)`);
+    }
+    for (const width of [359, 639]) {
+      expect(css, `conventional max-width ${width}px survived`).toContain(`@media (max-width:${width}px)`);
+    }
+    expect(css).not.toContain("@media (width>=");
+    expect(css).not.toContain("@media (width<=");
+    const rule = (selector: string) => {
+      const start = css.indexOf(`${selector}{`);
+      expect(start, `rule ${selector}`).toBeGreaterThanOrEqual(0);
+      const end = css.indexOf("}", start);
+      return css.slice(start, end + 1);
+    };
+    const container = rule(".container");
+    expect(container).toContain("margin-left:auto");
+    expect(container).toContain("margin-right:auto");
+    expect(container).toContain("padding-left:var(--space-6)");
+    expect(container).toContain("padding-right:var(--space-6)");
+    const skip = rule(".skip-link");
+    expect(skip).toContain("clip:rect(0 0 0 0)");
+    expect(skip).toContain("clip-path:inset(50%)");
+    expect(skip).not.toContain("inset-inline-start:-9999px");
+    const skipFocus = rule(".skip-link:focus");
+    expect(skipFocus).toContain("clip:auto");
+    expect(skipFocus).toContain("clip-path:none");
+    expect(rule("html[dir=rtl] .skip-link:focus")).toContain("right:var(--space-4)");
+    expect(css).toContain("@supports not (margin-inline-start:1px)");
+    expect(rule("html[dir=rtl] .header-actions>*+*")).toContain("margin-right:var(--space-2)");
+    expect(rule("html[dir=rtl] .home-hero-actions .btn+.btn")).toContain("margin-right:var(--space-3)");
+    expect(css).toContain('grid-template-columns:repeat(2,minmax(0,1fr))');
   });
 
   it("keeps the private editorial preview output outside the public build folder", () => {

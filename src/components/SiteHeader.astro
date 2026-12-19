@@ -162,12 +162,37 @@ function isCurrent(href: string): boolean {
 </header>
 
 <script>
-  const toggle = document.querySelector("[data-nav-toggle]");
-  const nav = document.querySelector("[data-mobile-nav]");
+  const toggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]");
+  const nav = document.querySelector<HTMLElement>("[data-mobile-nav]");
   if (toggle && nav) {
-    toggle.addEventListener("click", () => {
-      const open = nav.classList.toggle("open");
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+
+    const setOpen = (open: boolean, restoreFocus = false) => {
+      nav.classList.toggle("open", open);
       toggle.setAttribute("aria-expanded", String(open));
+      if (!open && restoreFocus) toggle.focus();
+    };
+
+    toggle.addEventListener("click", () => {
+      setOpen(!nav.classList.contains("open"));
     });
+
+    nav.addEventListener("click", (event) => {
+      const target = event.target as Element | null;
+      if (target && target.closest("a")) setOpen(false);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && nav.classList.contains("open")) {
+        event.preventDefault();
+        setOpen(false, true);
+      }
+    });
+
+    const handleBreakpoint = (event: MediaQueryList | MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    handleBreakpoint(desktopQuery);
+    desktopQuery.addEventListener("change", handleBreakpoint);
   }
 </script>

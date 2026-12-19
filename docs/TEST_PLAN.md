@@ -161,6 +161,12 @@ Manual local CMS checks:
 - MANUS-009: archive checksum verification (7/7), A002/A038 schema/content/reference checks (9 and 15 quoted-title references), roadmap-row exclusion, citation-range expansion and related-ID assertions.
 - Local/static checks run in this environment are recorded in the final handoff. Browser visual/viewport/keyboard/font checks at 320, 390, 768, 1024 and 1440px are only claimed if a free local browser was actually available; otherwise they are listed as untested. Offline `NIKAN-Home-020.zip` is checked for only `fa.html`/`en.html`, inlined CSS/fonts/graphics, no remote loading requests, working language switch, preserved anchors and disabled unavailable offline links.
 
+## PROMPT-021 homepage polish and compatibility checks
+
+- Generated-output regression checks in `tests/content-pilot.test.ts` verify conventional `@media (min-width: …)` and `@media (max-width: …)` queries survive optimization (including 640/700/768/900/960/1024px and 359/639px), no range-syntax media queries remain, physical `.container` centering/padding fallbacks exist, the skip link is clipped until focus (including RTL focus placement), `@supports not (margin-inline-start: 1px)` RTL-aware button/header spacing fallbacks exist, and the two-column footer grid is present.
+- Homepage assertions cover mobile-nav script hooks (`Escape`, `keydown`, focus restoration, `matchMedia("(min-width: 1024px)")`, link click close), `<main id="main" tabindex="-1">`, removed numbered strip with preserved anchor IDs, buyer-focused FA/EN examples, three film/paper roll groups with no SVG `<text>`, and `data-columns` in empty (`2`) and approved-fixture (`4`) states.
+- Browser visual, viewport, keyboard and real font checks at 320/390/768/1024/1440px are only claimed if a free local browser is available; otherwise they are listed as untested. Offline `NIKAN-Home-021.zip` is checked for only `fa.html`/`en.html`, inlined CSS/fonts/graphics, no remote requests, local language switch, preserved anchors/IDs and disabled unavailable offline links.
+
 ## Future
 
 - End-to-end browser tests against a stable preview URL at desktop and mobile widths.

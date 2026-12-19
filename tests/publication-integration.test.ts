@@ -690,6 +690,8 @@ describe("temporary publication fixtures (integration build)", () => {
     expect(fa).toContain('id="knowledge"');
     expect(fa).toContain('href="/products/"');
     expect(fa).toContain('href="/search/"');
+    expect(fa).toContain('data-columns="4"');
+    expect(fa).toContain('<main id="main" tabindex="-1">');
     expect(fa).not.toContain("PRIVATE_DRAFT_MARKER");
     expect(fa).not.toContain("fixture-private-draft");
     expect(fa).not.toContain("CMS_DRAFT_MARKER");
