@@ -155,6 +155,7 @@ Scale based on 0.25rem increments: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32.
 - Comparison and quotation dialogs keep logical properties, mirrored arrows and inner table scrolling on narrow screens.
 - Approved image placeholders and fixture media remain clearly labelled; no generated image is presented as a product photo.
 - The private offline product preview (PROMPT-022) reuses the same tokens, Logo Design 06, typography, neutral product-image surfaces, card/list rhythm, two-column detail layout and balanced footer. Its small draft banner, featured-card grid and five-item collection extend existing classes through preview-only CSS under `editorial/product-preview/`; no public inventory or approval state changes.
+- PROMPT-023 replaces the private preview hero SVG with the authentic 4A flat-reel photograph on a white frame (`object-fit: contain`, natural colour, no crop/tint/text) while keeping the same hero grid, heading, Logo Design 06 and navigation. The MARGAL packaging concept appears once below the collection as a centered design study on a white frame with a small visible caption in both languages; it is never used as a product card/detail image. The public homepage hero keeps its decorative SVG pending owner approval. All preview-only styling stays under `editorial/product-preview/styles/preview.css` and does not enter public CSS or output.
 
 ## Scientific Knowledge Center
 - Editorial publication character using the approved palette, hairline rules, numbered editorial lists, generous whitespace and readable measure.

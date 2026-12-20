@@ -5,6 +5,7 @@ import PreviewLayout from "../layouts/PreviewLayout.astro";
 import {
   PREVIEW_COPY,
   detailFile,
+  getPreviewImage,
   homeFile,
 } from "../../products/preview-data.mjs";
 
@@ -21,6 +22,7 @@ const counterpartHref = detailFile(otherLocale, product.slug);
 const title = product.title[locale];
 const summary = product.summary?.[locale];
 const sourceNote = product.sourceNote?.[locale];
+const image = getPreviewImage(product.imageId);
 const facts = (product.facts ?? []).map((fact: any) => ({
   label: fact.label[locale],
   value: fact.value[locale],
@@ -43,13 +45,13 @@ const crumbs = [
       <Breadcrumbs items={crumbs} locale={locale} />
       <div class="product-layout">
         <figure class="product-gallery preview-detail-gallery">
-          {product.image ? (
+          {image ? (
             <div class="gallery-frame">
               <img
-                src={product.image.src}
-                alt={product.image.alt[locale]}
-                width={product.image.width}
-                height={product.image.height}
+                src={image.asset}
+                alt={image.alt[locale]}
+                width={image.width}
+                height={image.height}
                 loading="eager"
                 decoding="async"
               />

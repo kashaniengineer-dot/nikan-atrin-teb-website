@@ -1,12 +1,14 @@
 ---
-import HomeArtwork from "../../../src/components/HomeArtwork.astro";
 import { homeCopy } from "../../../src/lib/homepage-copy";
 import PreviewLayout from "../layouts/PreviewLayout.astro";
 import {
   FEATURED_PRODUCTS,
+  PREVIEW_CONCEPT_IMAGE_ID,
   PREVIEW_COPY,
+  PREVIEW_HERO_IMAGE_ID,
   PREVIEW_PRODUCTS,
   detailFile,
+  getPreviewImage,
   homeFile,
 } from "../../products/preview-data.mjs";
 
@@ -17,6 +19,8 @@ const { locale } = Astro.props;
 const copy = PREVIEW_COPY[locale];
 const home = homeCopy[locale];
 const otherLocale: "fa" | "en" = locale === "fa" ? "en" : "fa";
+const heroImage = getPreviewImage(PREVIEW_HERO_IMAGE_ID);
+const conceptImage = getPreviewImage(PREVIEW_CONCEPT_IMAGE_ID);
 ---
 
 <PreviewLayout
@@ -38,7 +42,21 @@ const otherLocale: "fa" | "en" = locale === "fa" ? "en" : "fa";
           </div>
         </div>
         <div class="home-hero-art">
-          <HomeArtwork />
+          {heroImage ? (
+            <div class="preview-hero-photo-frame">
+              <img
+                class="home-artwork preview-hero-photo"
+                src={heroImage.asset}
+                alt={heroImage.alt[locale]}
+                width={heroImage.width}
+                height={heroImage.height}
+                loading="eager"
+                decoding="async"
+              />
+            </div>
+          ) : (
+            <span class="preview-missing-image">{copy.missingImage}</span>
+          )}
         </div>
       </div>
     </div>
@@ -57,15 +75,16 @@ const otherLocale: "fa" | "en" = locale === "fa" ? "en" : "fa";
       <div class="preview-card-grid">
         {FEATURED_PRODUCTS.map((product) => {
           const href = detailFile(locale, product.slug);
+          const image = getPreviewImage(product.imageId);
           return (
             <article class="preview-card">
               <a class="preview-card-media" href={href} tabindex="-1" aria-hidden="true">
-                {product.image ? (
+                {image ? (
                   <img
-                    src={product.image.src}
-                    alt={product.image.alt[locale]}
-                    width={product.image.width}
-                    height={product.image.height}
+                    src={image.asset}
+                    alt={image.alt[locale]}
+                    width={image.width}
+                    height={image.height}
                     loading="lazy"
                     decoding="async"
                   />
@@ -104,16 +123,17 @@ const otherLocale: "fa" | "en" = locale === "fa" ? "en" : "fa";
       <ul class="preview-collection-grid">
         {PREVIEW_PRODUCTS.map((product) => {
           const href = detailFile(locale, product.slug);
+          const image = getPreviewImage(product.imageId);
           return (
             <li>
               <a class="preview-collection-card" href={href}>
                 <span class="preview-collection-thumb">
-                  {product.image ? (
+                  {image ? (
                     <img
-                      src={product.image.src}
+                      src={image.asset}
                       alt=""
-                      width={product.image.width}
-                      height={product.image.height}
+                      width={image.width}
+                      height={image.height}
                       loading="lazy"
                       decoding="async"
                     />
@@ -132,6 +152,23 @@ const otherLocale: "fa" | "en" = locale === "fa" ? "en" : "fa";
           );
         })}
       </ul>
+
+      {conceptImage && (
+        <figure class="preview-concept-study">
+          <div class="preview-concept-frame">
+            <img
+              class="preview-concept-image"
+              src={conceptImage.asset}
+              alt={conceptImage.alt[locale]}
+              width={conceptImage.width}
+              height={conceptImage.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <figcaption class="preview-concept-caption">{copy.conceptCaption}</figcaption>
+        </figure>
+      )}
     </div>
   </section>
 </PreviewLayout>

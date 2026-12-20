@@ -1033,6 +1033,10 @@ describe("real content pilot drafts", () => {
     expect(text).not.toContain("Draft record for the 4A");
     expect(text).not.toContain("طرح تحریریه برای مقاله علمی");
     expect(text).not.toContain("Editorial plan for a scientific article");
+    expect(text).not.toContain("MARGAL packaging concept");
+    expect(text).not.toContain("طرح پیشنهادی بسته‌بندی مارگال");
+    expect(text).not.toContain("preview-hero-photo");
+    expect(text).not.toContain("preview-concept-study");
 
     const catalogue = readDist("products/index.html");
     expect(catalogue).not.toContain("data-product-row");
@@ -1188,11 +1192,14 @@ describe("real content pilot drafts", () => {
     ];
     for (const rel of previewHtml) expect(existsInDist(rel), `preview file ${rel} leaked to dist`).toBe(false);
     expect(existsInDist("products-022/index.html")).toBe(false);
+    expect(existsInDist("products-023/index.html")).toBe(false);
     expect(existsInDist("_astro/preview-data.mjs")).toBe(false);
     for (const name of [
       "margal-single-use-endoscope-cleaning-brush.webp",
       "margal-reusable-endoscope-cleaning-brush.webp",
       "margal-surface-residual-protein-test.webp",
+      "4A-Flat-Reels.png",
+      "MARGAL-Concept.png",
     ]) {
       expect(fs.existsSync(path.join(root, "public", name))).toBe(false);
     }
@@ -1203,6 +1210,8 @@ describe("real content pilot drafts", () => {
       "4ba907b22f9837f1fb8df67a6ebe953bb771806733d0d42c72c69371146c2ee4",
       "792174928d2bcba870323520467a36b183c3784e9d0cb0ab5124c74c44202d34",
       "c0102ab245c1e94bdceb6c40b2d6667021fcb7407ff21689750a80eafe882528",
+      "956a592dc51883a76dbc2dd1b522304aa4c4b3cdd459accba81b464b56497850",
+      "b903fdc6a86bd391f2f179a5c727f1c0be0dd45b17ffd0a888b43bc63e5bbf2f",
     ]);
     const walk = (dir: string) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -1216,6 +1225,10 @@ describe("real content pilot drafts", () => {
             expect(text).not.toContain("class=\"preview-banner\"");
             expect(text).not.toContain("مشاهده مجموعه ۵ محصولی");
             expect(text).not.toContain("Five products for review");
+            expect(text).not.toContain("preview-hero-photo");
+            expect(text).not.toContain("preview-concept-study");
+            expect(text).not.toContain("MARGAL packaging concept");
+            expect(text).not.toContain("طرح پیشنهادی بسته‌بندی مارگال");
           }
         }
       }

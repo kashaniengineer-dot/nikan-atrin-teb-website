@@ -3,15 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { verifyProductPreview, PREVIEW_ROOT } from "./verify-product-preview.mjs";
 
-// Build the private bilingual product preview offline (PROMPT-022).
-// Output: git-ignored .editorial-preview/products-022/ plus the private
-// NIKAN-Products-022.zip outside Git and dist. Never run for public builds.
+// Build the private bilingual product preview offline (PROMPT-022 / PROMPT-023).
+// Output: git-ignored .editorial-preview/products-023/ plus the private
+// NIKAN-Products-023.zip outside Git and dist. Never run for public builds.
 
 const root = process.cwd();
 const outDir = path.resolve(root, process.env.PRODUCT_PREVIEW_OUT_DIR || PREVIEW_ROOT);
 const zipPath = path.resolve(
   root,
-  process.env.PRODUCT_PREVIEW_ZIP_PATH || "NIKAN-Products-022.zip",
+  process.env.PRODUCT_PREVIEW_ZIP_PATH || "NIKAN-Products-023.zip",
 );
 const makeZip = process.env.PRODUCT_PREVIEW_SKIP_ZIP !== "1";
 

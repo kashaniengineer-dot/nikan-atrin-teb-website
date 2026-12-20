@@ -1,21 +1,147 @@
-// Private product-preview mapping (PROMPT-022).
+// Private product-preview mapping (PROMPT-022 / PROMPT-023).
 // Used only by the offline owner preview under editorial/product-preview/.
 // Nothing in this file is imported by src/, public/ or the production build.
+//
+// All preview images are declared once in PREVIEW_IMAGES with asset, localized
+// alt text, kind, source and approval status. The default approval status is
+// "unapproved": replacing an asset file or mapping entry never approves it.
 //
 // The three MARGAL WEBPs under editorial/products/MARGAL-022/ are kept
 // byte-for-byte as supplied. Their filenames are owner-described candidate
 // associations only, pending confirmation of exact model, rights and final
 // approval. No cannula or colonoscope substitutions are made.
-// The two 4A images are the existing private media/products/4a files used with
-// their existing draft evidence (official 4A Medical catalogue p. 8 and p. 21).
+// The supplied 4A-Flat-Reels.png (editorial/products/visuals-023/) is the
+// authentic page 8 catalogue image used in both private preview heroes. The
+// existing card/detail WebP was compared with it and is the same genuine photo
+// at lower resolution, so it remains unchanged for the product card/detail.
+// MARGAL-Concept.png is a packaging design study only, never a real product
+// photo, and is shown once below the private collection.
 
-import singleUseBrushImage from "./MARGAL-022/margal-single-use-endoscope-cleaning-brush.webp?url";
-import reusableBrushImage from "./MARGAL-022/margal-reusable-endoscope-cleaning-brush.webp?url";
-import proteinTestImage from "./MARGAL-022/margal-surface-residual-protein-test.webp?url";
-import flatReelImage from "../../media/products/4a/4a-sterilization-flat-reel.webp?url";
-import type5IntegratorImage from "../../media/products/4a/4a-steam-type5-integrator.webp?url";
+import singleUseBrushAsset from "./MARGAL-022/margal-single-use-endoscope-cleaning-brush.webp?url";
+import reusableBrushAsset from "./MARGAL-022/margal-reusable-endoscope-cleaning-brush.webp?url";
+import proteinTestAsset from "./MARGAL-022/margal-surface-residual-protein-test.webp?url";
+import flatReelsHeroAsset from "./visuals-023/4A-Flat-Reels.png?url";
+import margalConceptAsset from "./visuals-023/MARGAL-Concept.png?url";
+import flatReelProductAsset from "../../media/products/4a/4a-sterilization-flat-reel.webp?url";
+import type5IntegratorAsset from "../../media/products/4a/4a-steam-type5-integrator.webp?url";
 
 export const PREVIEW_LOCALES = ["fa", "en"];
+
+export const DEFAULT_IMAGE_APPROVAL_STATUS = "unapproved";
+
+function definePreviewImage({
+  asset,
+  width,
+  height,
+  alt,
+  kind,
+  source,
+  approvalStatus = DEFAULT_IMAGE_APPROVAL_STATUS,
+}) {
+  return Object.freeze({
+    asset,
+    width,
+    height,
+    alt: Object.freeze({ fa: alt.fa, en: alt.en }),
+    kind,
+    source,
+    approvalStatus,
+  });
+}
+
+export const PREVIEW_IMAGES = Object.freeze({
+  "margal-single-use-brush": definePreviewImage({
+    asset: singleUseBrushAsset,
+    width: 447,
+    height: 447,
+    alt: {
+      fa: "تصویر ارسالی مالک برای برس شست‌وشوی آندوسکوپ یک‌بارمصرف",
+      en: "Owner-supplied photo for the single-use endoscope cleaning brush",
+    },
+    kind: "product-candidate-photo",
+    source:
+      "Owner-supplied candidate WEBP in NIKAN-022, archived under editorial/products/MARGAL-022/; exact model, rights and approval are not confirmed.",
+  }),
+  "margal-reusable-brush": definePreviewImage({
+    asset: reusableBrushAsset,
+    width: 554,
+    height: 554,
+    alt: {
+      fa: "تصویر ارسالی مالک برای برس شست‌وشوی آندوسکوپ قابل استفاده مجدد",
+      en: "Owner-supplied photo for the reusable endoscope cleaning brush",
+    },
+    kind: "product-candidate-photo",
+    source:
+      "Owner-supplied candidate WEBP in NIKAN-022, archived under editorial/products/MARGAL-022/; exact model, rights and approval are not confirmed.",
+  }),
+  "margal-protein-test": definePreviewImage({
+    asset: proteinTestAsset,
+    width: 554,
+    height: 554,
+    alt: {
+      fa: "تصویر ارسالی مالک برای تست پروتئین باقیمانده سطوح",
+      en: "Owner-supplied photo for the surface residual protein test",
+    },
+    kind: "product-candidate-photo",
+    source:
+      "Owner-supplied candidate WEBP in NIKAN-022, archived under editorial/products/MARGAL-022/; exact model, rights and approval are not confirmed.",
+  }),
+  "4a-flat-reels-hero": definePreviewImage({
+    asset: flatReelsHeroAsset,
+    width: 1055,
+    height: 1028,
+    alt: {
+      fa: "سه رول تخت استریلیزاسیون 4A با فیلم سبز، کاغذ پزشکی، چاپ مشخصات و هسته مقوایی روی زمینه روشن",
+      en: "Three 4A sterilization flat reels with green film, medical paper, printed markings and brown cores on a light background",
+    },
+    kind: "hero-photo",
+    source:
+      "Owner-supplied authentic 4A-Flat-Reels.png, actual page 8 image of the official 4A Medical Product Catalogue (flat sterilization reels family 4AFR), archived under editorial/products/visuals-023/ for NIKAN-023.",
+  }),
+  "margal-packaging-concept": definePreviewImage({
+    asset: margalConceptAsset,
+    width: 1536,
+    height: 1024,
+    alt: {
+      fa: "طرح مفهومی سه جعبه بسته‌بندی مارگال برای دو برس شست‌وشو و تست پروتئین باقیمانده",
+      en: "Concept artwork of three MARGAL boxes for two cleaning brushes and a surface protein test",
+    },
+    kind: "packaging-concept",
+    source:
+      "Owner-supplied MARGAL conceptual packaging artwork MARGAL-Concept.png from NIKAN-023, archived under editorial/products/visuals-023/; design study only, not a real product photo, with no product claims, certification, dimensions or availability.",
+  }),
+  "4a-flat-reel-product": definePreviewImage({
+    asset: flatReelProductAsset,
+    width: 459,
+    height: 453,
+    alt: {
+      fa: "سه رول تخت استریلیزاسیون 4A با فیلم سبز و کاغذ پزشکی",
+      en: "Three 4A sterilization flat reels with green film and medical paper",
+    },
+    kind: "product-catalogue-photo",
+    source:
+      "Existing private catalogue image media/products/4a/4a-sterilization-flat-reel.webp (printed page 8); compared with the supplied 4A-Flat-Reels.png and confirmed as the same genuine photo at lower resolution, so kept for card/detail.",
+  }),
+  "4a-type5-integrator-product": definePreviewImage({
+    asset: type5IntegratorAsset,
+    width: 459,
+    height: 454,
+    alt: {
+      fa: "بسته آبی و نوارهای انتگراتور شیمیایی بخار نوع ۵ برند 4A در کاتالوگ رسمی",
+      en: "Blue packet and strips of the 4A Type 5 steam chemical integrator from the official catalogue",
+    },
+    kind: "product-catalogue-photo",
+    source:
+      "Existing private catalogue image media/products/4a/4a-steam-type5-integrator.webp (printed page 21), from the official 4A Medical Product Catalogue.",
+  }),
+});
+
+export const PREVIEW_HERO_IMAGE_ID = "4a-flat-reels-hero";
+export const PREVIEW_CONCEPT_IMAGE_ID = "margal-packaging-concept";
+
+export function getPreviewImage(imageId) {
+  return PREVIEW_IMAGES[imageId] ?? null;
+}
 
 export function homeFile(locale) {
   return `${locale}.html`;
@@ -24,9 +150,6 @@ export function homeFile(locale) {
 export function detailFile(locale, slug) {
   return `${locale}-${slug}.html`;
 }
-
-const MARGAL_CANDIDATE_NOTE =
-  "Owner-supplied candidate photo; exact model, rights and final approval are not confirmed.";
 
 export const PREVIEW_PRODUCTS = [
   {
@@ -42,16 +165,7 @@ export const PREVIEW_PRODUCTS = [
       fa: "برس شوینده آندوسکوپ یک‌بارمصرف",
       en: "Single-use endoscope cleaning brush",
     },
-    image: {
-      src: singleUseBrushImage,
-      width: 447,
-      height: 447,
-      alt: {
-        fa: "تصویر ارسالی مالک برای برس شست‌وشوی آندوسکوپ یک‌بارمصرف",
-        en: "Owner-supplied photo for the single-use endoscope cleaning brush",
-      },
-    },
-    privateNote: MARGAL_CANDIDATE_NOTE,
+    imageId: "margal-single-use-brush",
   },
   {
     contentId: "margal-reusable-endoscope-cleaning-brush",
@@ -66,16 +180,7 @@ export const PREVIEW_PRODUCTS = [
       fa: "برس شوینده آندوسکوپ قابل استفاده مجدد",
       en: "Reusable endoscope cleaning brush",
     },
-    image: {
-      src: reusableBrushImage,
-      width: 554,
-      height: 554,
-      alt: {
-        fa: "تصویر ارسالی مالک برای برس شست‌وشوی آندوسکوپ قابل استفاده مجدد",
-        en: "Owner-supplied photo for the reusable endoscope cleaning brush",
-      },
-    },
-    privateNote: MARGAL_CANDIDATE_NOTE,
+    imageId: "margal-reusable-brush",
   },
   {
     contentId: "margal-surface-residual-protein-test",
@@ -90,16 +195,7 @@ export const PREVIEW_PRODUCTS = [
       fa: "تست پروتئین باقیمانده سطوح",
       en: "Surface residual protein test",
     },
-    image: {
-      src: proteinTestImage,
-      width: 554,
-      height: 554,
-      alt: {
-        fa: "تصویر ارسالی مالک برای تست پروتئین باقیمانده سطوح",
-        en: "Owner-supplied photo for the surface residual protein test",
-      },
-    },
-    privateNote: MARGAL_CANDIDATE_NOTE,
+    imageId: "margal-protein-test",
   },
   {
     contentId: "4a-sterilization-flat-reel",
@@ -160,15 +256,7 @@ export const PREVIEW_PRODUCTS = [
       fa: "منبع اطلاعات: کاتالوگ رسمی 4A Medical، صفحه چاپی ۸.",
       en: "Information source: official 4A Medical Product Catalogue, printed page 8.",
     },
-    image: {
-      src: flatReelImage,
-      width: 459,
-      height: 453,
-      alt: {
-        fa: "سه رول تخت استریلیزاسیون 4A با فیلم سبز و کاغذ پزشکی",
-        en: "Three 4A sterilization flat reels with green film and medical paper",
-      },
-    },
+    imageId: "4a-flat-reel-product",
   },
   {
     contentId: "4a-steam-type5-integrator",
@@ -218,15 +306,7 @@ export const PREVIEW_PRODUCTS = [
       fa: "منبع اطلاعات: کاتالوگ رسمی 4A Medical، صفحه چاپی ۲۱.",
       en: "Information source: official 4A Medical Product Catalogue, printed page 21.",
     },
-    image: {
-      src: type5IntegratorImage,
-      width: 459,
-      height: 454,
-      alt: {
-        fa: "بسته آبی و نوارهای انتگراتور شیمیایی بخار نوع ۵ برند 4A در کاتالوگ رسمی",
-        en: "Blue packet and strips of the 4A Type 5 steam chemical integrator from the official catalogue",
-      },
-    },
+    imageId: "4a-type5-integrator-product",
   },
 ];
 
@@ -257,6 +337,7 @@ export const PREVIEW_COPY = {
     factsCaption: "مشخصات محصول",
     missingImage: "تصویر خصوصی این محصول در دسترس نیست.",
     productImageLabel: "تصویر محصول",
+    conceptCaption: "طرح پیشنهادی بسته‌بندی مارگال — بسته‌بندی نهایی ممکن است متفاوت باشد.",
     otherLanguage: "English",
     otherLocale: "en",
     footerNavTitle: "پیوندهای پیش‌نمایش",
@@ -292,6 +373,7 @@ export const PREVIEW_COPY = {
     factsCaption: "Product details",
     missingImage: "The private image for this product is not available.",
     productImageLabel: "Product image",
+    conceptCaption: "MARGAL packaging concept — final packaging may differ.",
     otherLanguage: "فارسی",
     otherLocale: "fa",
     footerNavTitle: "Preview links",

@@ -1,4 +1,4 @@
-/* Private offline product-preview chrome (PROMPT-022).
+/* Private offline product-preview chrome (PROMPT-022 / PROMPT-023).
    Bundled only by editorial/product-preview/astro.config.mjs.
    Reuses the public design tokens from src/styles/global.css. */
 
@@ -65,6 +65,25 @@ html[dir="rtl"] .preview-header .site-nav {
 }
 
 .preview-hero-actions a { text-decoration: none; }
+
+/* PROMPT-023: genuine 4A reel photograph in both private heroes.
+   White backing, natural colour and uncropped contain fit. */
+.preview-hero-photo-frame {
+  padding: var(--space-3);
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+}
+.preview-hero-photo {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+  object-fit: contain;
+}
 
 .preview-expertise-cta {
   margin-top: var(--space-8);
@@ -240,6 +259,34 @@ html[dir="rtl"] .preview-header .site-nav {
   color: var(--color-text-subtle);
   font-size: var(--text-xs);
   line-height: var(--leading-normal);
+  text-align: center;
+}
+
+/* PROMPT-023: MARGAL packaging design study below the private collection.
+   Shown once, always with its visible caption, never as a product image. */
+.preview-concept-study {
+  max-width: 880px;
+  margin: var(--space-12) auto 0;
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+.preview-concept-frame {
+  padding: var(--space-4);
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.preview-concept-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.preview-concept-caption {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
   text-align: center;
 }
 

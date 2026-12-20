@@ -2,11 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
-// Offline verifier for the private bilingual product preview (PROMPT-022).
+// Offline verifier for the private bilingual product preview (PROMPT-022 / PROMPT-023).
 // It checks file:// style relative links, local assets, image byte hashes,
 // locale pairing, draft-banner presence and absence of remote/private data.
 
-export const PREVIEW_ROOT = ".editorial-preview/products-022";
+export const PREVIEW_ROOT = ".editorial-preview/products-023";
 
 export const PREVIEW_PRODUCT_IDS = [
   "margal-single-use-endoscope-cleaning-brush",
@@ -28,6 +28,13 @@ const EXPECTED_IMAGE_HASHES = {
   "margal-surface-residual-protein-test": "4ba907b22f9837f1fb8df67a6ebe953bb771806733d0d42c72c69371146c2ee4",
   "4a-sterilization-flat-reel": "792174928d2bcba870323520467a36b183c3784e9d0cb0ab5124c74c44202d34",
   "4a-steam-type5-integrator": "c0102ab245c1e94bdceb6c40b2d6667021fcb7407ff21689750a80eafe882528",
+  "4a-flat-reels-hero": "956a592dc51883a76dbc2dd1b522304aa4c4b3cdd459accba81b464b56497850",
+  "margal-packaging-concept": "b903fdc6a86bd391f2f179a5c727f1c0be0dd45b17ffd0a888b43bc63e5bbf2f",
+};
+
+const CONCEPT_CAPTIONS = {
+  fa: "طرح پیشنهادی بسته‌بندی مارگال — بسته‌بندی نهایی ممکن است متفاوت باشد.",
+  en: "MARGAL packaging concept — final packaging may differ.",
 };
 
 const LOGO_HASHES = new Set([
@@ -49,7 +56,15 @@ const PRIVATE_TOKENS = [
   "4A_MedicalCatalogue_official",
   ".pdf",
   "PROMPT-022",
+  "PROMPT-023",
   "NIKAN-Products-022",
+  "NIKAN-Products-023",
+  "NIKAN-022",
+  "NIKAN-023",
+  "MARGAL-022",
+  "visuals-023",
+  "approvalStatus",
+  "unapproved",
   "IRC",
   "cannula",
   "colonoscope",
@@ -87,6 +102,31 @@ function parseSrcset(value) {
     .map((candidate) => candidate.trim())
     .filter(Boolean)
     .map((candidate) => candidate.split(/\s+/)[0]);
+}
+
+function findImageAttributesByClass(text, requiredClasses) {
+  for (const match of text.matchAll(/<img\b[^>]*>/gi)) {
+    const attrs = parseAttributes(match[0]);
+    const names = (attrs.class || "").split(/\s+/).filter(Boolean);
+    if (requiredClasses.every((name) => names.includes(name))) return attrs;
+  }
+  return null;
+}
+
+function failImageHash(fail, absOut, attrs, expectedHash, label) {
+  if (!attrs?.src) {
+    fail(`${label}: missing image src`);
+    return;
+  }
+  const clean = decodeURIComponent(attrs.src.split("?")[0].split("#")[0]);
+  const target = path.resolve(absOut, clean);
+  if (!target.startsWith(absOut + path.sep) || !fs.existsSync(target)) {
+    fail(`${label}: broken local image target ${attrs.src}`);
+    return;
+  }
+  if (sha256(target) !== expectedHash) {
+    fail(`${label}: image bytes do not match the supplied asset`);
+  }
 }
 
 export function verifyProductPreview(outDir, { root = process.cwd() } = {}) {
@@ -138,8 +178,8 @@ export function verifyProductPreview(outDir, { root = process.cwd() } = {}) {
   for (const [rel, hash] of assetHashes) {
     if (!allowedHashes.has(hash)) fail(`Unexpected image/logo asset in preview: ${rel}`);
   }
-  if (assetHashes.size !== 8) {
-    fail(`Expected exactly 8 image/logo/favicon assets, found ${assetHashes.size}`);
+  if (assetHashes.size !== 10) {
+    fail(`Expected exactly 10 image/logo/favicon assets, found ${assetHashes.size}`);
   }
   if (!seenHashes.has(FAVICON_HASH)) fail("Approved favicon asset missing from preview");
   for (const logoHash of LOGO_HASHES) {
@@ -231,6 +271,17 @@ export function verifyProductPreview(outDir, { root = process.cwd() } = {}) {
       const locale = rel.slice(0, 2);
       const otherLocale = locale === "fa" ? "en" : "fa";
       const slug = rel.slice(3, -5);
+      if (text.includes("preview-hero-photo")) {
+        fail(`${rel}: hero reel photo must appear only on the homepages`);
+      }
+      if (
+        text.includes("preview-concept-study") ||
+        text.includes("preview-concept-caption") ||
+        text.includes("preview-concept-image") ||
+        Object.values(CONCEPT_CAPTIONS).some((caption) => text.includes(caption))
+      ) {
+        fail(`${rel}: packaging concept study must appear only on the collection homepage`);
+      }
       if (!PREVIEW_PRODUCT_IDS.includes(slug)) fail(`${rel}: unknown product detail page`);
       if (!text.includes(`href="${otherLocale}-${slug}.html"`)) {
         fail(`${rel}: missing linked language pair detail`);
@@ -261,7 +312,61 @@ export function verifyProductPreview(outDir, { root = process.cwd() } = {}) {
         ? "تجهیزات و ملزومات بخش استریل بیمارستانی"
         : "Sterile processing supplies for hospitals";
     if (!html.includes(`<h1>${expectedH1}</h1>`)) fail(`${locale}.html: homepage H1 changed`);
-    if (!html.includes('class="home-artwork"')) fail(`${locale}.html: homepage artwork missing`);
+    const heroImage = findImageAttributesByClass(html, ["home-artwork", "preview-hero-photo"]);
+    if (!heroImage) fail(`${locale}.html: 4A reel hero photograph missing`);
+    if (/<svg\b[^>]*class="[^"]*home-artwork/.test(html)) {
+      fail(`${locale}.html: decorative SVG artwork remains in the hero`);
+    }
+    if (heroImage) {
+      if (!heroImage.alt || !heroImage.alt.trim()) fail(`${locale}.html: hero photo alt text missing`);
+      failImageHash(
+        fail,
+        absOut,
+        heroImage,
+        EXPECTED_IMAGE_HASHES["4a-flat-reels-hero"],
+        `${locale}.html hero`,
+      );
+    }
+    const conceptCaption = CONCEPT_CAPTIONS[locale];
+    const otherConceptCaption = CONCEPT_CAPTIONS[otherLocale];
+    const conceptCaptionCount = html.split(conceptCaption).length - 1;
+    if (conceptCaptionCount !== 1) {
+      fail(`${locale}.html: packaging concept caption must appear exactly once (found ${conceptCaptionCount})`);
+    }
+    if (html.includes(otherConceptCaption)) {
+      fail(`${locale}.html: wrong-language packaging concept caption`);
+    }
+    const conceptStudyCount = (html.match(/class="preview-concept-study"/g) || []).length;
+    const conceptImageCount = (html.match(/class="preview-concept-image"/g) || []).length;
+    if (conceptStudyCount !== 1 || conceptImageCount !== 1) {
+      fail(`${locale}.html: packaging concept study must be shown exactly once`);
+    }
+    const conceptImage = findImageAttributesByClass(html, ["preview-concept-image"]);
+    if (!conceptImage) {
+      fail(`${locale}.html: packaging concept image missing`);
+    } else {
+      if (!conceptImage.alt || !conceptImage.alt.trim()) {
+        fail(`${locale}.html: packaging concept alt text missing`);
+      }
+      failImageHash(
+        fail,
+        absOut,
+        conceptImage,
+        EXPECTED_IMAGE_HASHES["margal-packaging-concept"],
+        `${locale}.html concept`,
+      );
+    }
+    const collectionPosition = html.indexOf('id="collection"');
+    const conceptPosition = html.indexOf('class="preview-concept-study"');
+    const collectionEnd = collectionPosition >= 0 ? html.indexOf("</ul>", collectionPosition) : -1;
+    if (
+      collectionPosition < 0 ||
+      conceptPosition < 0 ||
+      collectionEnd < 0 ||
+      conceptPosition < collectionEnd
+    ) {
+      fail(`${locale}.html: packaging concept study must appear below the collection list`);
+    }
     if (!html.includes(`href="${otherLocale}.html"`)) fail(`${locale}.html: language switch link missing`);
     if (!html.includes('id="expertise"') || !html.includes('id="collection"')) {
       fail(`${locale}.html: expertise/collection anchors missing`);
@@ -311,6 +416,13 @@ export function verifyProductPreview(outDir, { root = process.cwd() } = {}) {
     fail("Preview CSS lost conventional min-width media queries");
   }
   if (!cssText.includes("gap:0")) fail("Preview CSS lost older-engine physical fallbacks");
+  if (!cssText.includes(".preview-hero-photo")) fail("Preview CSS is missing the hero photo styles");
+  if (!/\.preview-hero-photo\{[^}]*object-fit:contain/.test(cssText)) {
+    fail("Preview CSS hero photo must use object-fit: contain");
+  }
+  if (!cssText.includes(".preview-concept-caption")) {
+    fail("Preview CSS is missing the packaging concept caption styles");
+  }
 
   if (errors.length > 0) {
     const error = new Error(`Product preview verification failed (${errors.length}):\n- ${errors.join("\n- ")}`);
