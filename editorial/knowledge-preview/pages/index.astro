@@ -1,0 +1,103 @@
+---
+import "../../../src/styles/global.css";
+import "../styles/knowledge-preview.css";
+import BrandLogo from "../../../src/components/BrandLogo.astro";
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Private Knowledge Center preview — Nikan Atrin Teb</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <script is:inline src="/knowledge-preview.js" defer></script>
+  </head>
+  <body class="knowledge-preview">
+    <a class="skip-link" href="#main">Skip to content / پرش به محتوا</a>
+    <div class="kn-banner" role="note">
+      پیش‌نمایش خصوصی دانشنامه — پیش‌نویس تأییدنشده · Private Knowledge Center preview — unapproved draft. Not published; owner review only.
+    </div>
+    <header class="site-header kn-header">
+      <div class="container kn-header-inner">
+        <a class="brand-logo-link" href="/fa.html" aria-label="Nikan Atrin Teb — Knowledge Center preview">
+          <BrandLogo locale="en" context="header" loading="eager" fetchpriority="high" />
+        </a>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="container kn-index-main">
+        <p class="kn-eyebrow">NIKAN Knowledge Center · private offline preview</p>
+        <div class="kn-badges">
+          <span class="kn-badge kn-badge--draft">Unapproved draft</span>
+          <span class="kn-badge kn-badge--private">Private preview</span>
+        </div>
+        <h1>Private Knowledge Center preview</h1>
+        <p class="kn-lead">
+          Choose a language to open the private offline preview of nine bilingual draft articles. Every page is an unapproved draft for owner review only and must not be published.
+        </p>
+        <p class="kn-lead" dir="rtl" lang="fa" style="margin-top: var(--space-4);">
+          برای بازکردن پیش‌نمایش خصوصی و آفلاین نه جفت مقاله پیش‌نویس دوزبانه، زبان را انتخاب کنید. همه صفحه‌ها پیش‌نویس تأییدنشده و فقط برای بازبینی مالک هستند و نباید منتشر شوند.
+        </p>
+        <ul class="kn-index-choices">
+          <li>
+            <a class="kn-index-choice" href="/fa.html" lang="fa" hreflang="fa" dir="rtl">
+              <strong>فارسی (راست‌به‌چپ)</strong>
+              <span>خانه دانشنامه، دسته‌های موضوعی، جست‌وجوی محلی مقالات و پیش‌نمایش محصولات مرتبط.</span>
+            </a>
+          </li>
+          <li>
+            <a class="kn-index-choice" href="/en.html" lang="en" hreflang="en">
+              <strong>English (left-to-right)</strong>
+              <span>Knowledge Center home, topic categories, local article search and related product previews.</span>
+            </a>
+          </li>
+        </ul>
+        <div class="kn-draft-notice" role="note">
+          <h2>Private preview — unapproved draft</h2>
+          <p>
+            This folder is not part of the public site output. All articles and products remain drafts, unapproved and unpublished. Scientific review, bilingual review, authors, reviewers, verified references and publication approvals are not recorded.
+          </p>
+        </div>
+      </div>
+    </main>
+    <footer class="site-footer kn-footer">
+      <div class="container">
+        <div class="footer-grid kn-footer-grid">
+          <div class="footer-brand">
+            <a class="footer-logo" href="/fa.html" aria-label="Nikan Atrin Teb — Knowledge Center preview">
+              <BrandLogo locale="en" context="footer" loading="lazy" />
+            </a>
+            <p class="footer-tagline">Private offline Knowledge Center preview. Not part of the public site output.</p>
+            <ul class="footer-company-list">
+              <li>Nikan Atrin Teb</li>
+              <li>Tehran, Iran</li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Languages</h4>
+            <ul>
+              <li><a href="/fa.html" lang="fa" hreflang="fa">فارسی</a></li>
+              <li><a href="/en.html" lang="en" hreflang="en">English</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Preview status</h4>
+            <ul class="kn-footer-status">
+              <li>Private offline preview</li>
+              <li>All articles and products are unapproved drafts</li>
+              <li>Unpublished — owner review only</li>
+            </ul>
+            <p class="kn-footer-note">This folder is not part of the public site output and must not be published or deployed.</p>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© Nikan Atrin Teb. All rights reserved.</span>
+          <span>Tehran, Iran</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

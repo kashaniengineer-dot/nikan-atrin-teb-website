@@ -1184,6 +1184,42 @@ describe("real content pilot drafts", () => {
     expect(supports).toContain(".section--home{padding-top:max(3.5rem,min(7vw,5.5rem));padding-bottom:max(3.5rem,min(7vw,5.5rem))}");
   });
 
+  it("keeps private Knowledge Center preview pages, terminology and script out of public output", () => {
+    for (const rel of [
+      "articles/fa-A001-sterilization-science.html",
+      "articles/en-A001-sterilization-science.html",
+      "articles/fa-A038-protein-residue-testing.html",
+      "topics/fa-sterilization.html",
+      "topics/en-cleaning.html",
+      "products/fa.html",
+      "products/en.html",
+      "products/fa-margal-single-use-endoscope-cleaning-brush.html",
+      "knowledge-preview.js",
+      "knowledge-024/index.html",
+    ]) {
+      expect(existsInDist(rel), `private Knowledge preview file ${rel} leaked to dist`).toBe(false);
+    }
+    expect(fs.existsSync(path.join(root, "public/knowledge-preview.js"))).toBe(false);
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (entry.name.endsWith(".html")) {
+          const text = fs.readFileSync(full, "utf8");
+          expect(text).not.toContain("class=\"kn-banner\"");
+          expect(text).not.toContain("kn-mobile-nav");
+          expect(text).not.toContain("knowledge-preview.js");
+          expect(text).not.toContain("data-knowledge-search");
+          expect(text).not.toContain("دانشنامه علمی بازفرآوری و استریلیزاسیون");
+          expect(text).not.toContain("NIKAN Knowledge Center · private offline preview");
+          expect(text).not.toContain("برس شست‌وشوی کانولا");
+          expect(text).not.toContain("برس شست‌وشوی آندوسکوپی");
+        }
+      }
+    };
+    walk(outDir);
+  });
+
   it("keeps private product-preview pages, mappings and MARGAL candidate photos out of public output", () => {
     const previewHtml = [
       "fa.html",

@@ -1,0 +1,18 @@
+---
+import KnowledgeArticle from "../../components/KnowledgeArticle.astro";
+import { loadPreviewArticles, articlePageSlug } from "../../../knowledge/preview-data.mjs";
+
+export function getStaticPaths() {
+  return loadPreviewArticles().map((article: any) => ({
+    params: { page: articlePageSlug(article.locale, article) },
+    props: { articleId: article.id, locale: article.locale },
+  }));
+}
+
+const { articleId, locale } = Astro.props;
+const article = loadPreviewArticles().find(
+  (entry: any) => entry.id === articleId && entry.locale === locale,
+)!;
+---
+
+<KnowledgeArticle article={article} locale={locale} />

@@ -1,0 +1,229 @@
+---
+import KnowledgeLayout from "../layouts/KnowledgeLayout.astro";
+import {
+  KNOWLEDGE_COPY,
+  KNOWLEDGE_PRODUCTS,
+  articleHref,
+  articleTopics,
+  getRelatedArticles,
+  getRelatedProductSlugs,
+  homeHref,
+  loadPreviewArticles,
+  productHref,
+  productIndexHref,
+  topicHref,
+} from "../../knowledge/preview-data.mjs";
+import { renderArticleBody } from "../../knowledge/markdown.mjs";
+import { getPreviewImage } from "../../products/preview-data.mjs";
+
+interface Props {
+  article: any;
+  locale: "fa" | "en";
+}
+const { article, locale } = Astro.props;
+const allArticles = loadPreviewArticles();
+const copy = KNOWLEDGE_COPY[locale];
+const articleCopy = copy.article;
+const isFa = locale === "fa";
+const otherLocale: "fa" | "en" = isFa ? "en" : "fa";
+const dir = isFa ? "rtl" : "ltr";
+const data = article.data;
+const counterpart =
+  allArticles.find((entry: any) => entry.locale === otherLocale && entry.id === article.id) ??
+  null;
+const counterpartHref = counterpart
+  ? articleHref(otherLocale, counterpart)
+  : homeHref(otherLocale);
+const topics = articleTopics(article);
+const rendered = renderArticleBody(article.body, {
+  locale,
+  labels: {
+    headingAnchor: articleCopy.headingAnchor,
+    tableLabel: articleCopy.tableLabel,
+    citationLabel: articleCopy.citationLabel,
+    referencesLabel: articleCopy.referencesLabel,
+  },
+});
+const headings = rendered.headings;
+const related = getRelatedArticles(article, allArticles);
+const productSlugs = getRelatedProductSlugs(article.id);
+const relatedProducts = productSlugs
+  .map((slug: string) => KNOWLEDGE_PRODUCTS.find((product: any) => product.slug === slug))
+  .filter(Boolean);
+const formatValue = (raw: any, fallback: string) =>
+  raw === undefined || raw === null || String(raw).length === 0 ? fallback : String(raw);
+const titleFor = (entry: any) => entry.data.title;
+---
+
+<KnowledgeLayout
+  locale={locale}
+  title={data.title}
+  description={data.description}
+  counterpartHref={counterpartHref}
+  active="article"
+>
+  <div class="container">
+    <nav aria-label={articleCopy.breadcrumbLabel}>
+      <ol class="kn-breadcrumbs">
+        <li><a href={homeHref(locale)}>{copy.navHome}</a></li>
+        {topics.length > 0 && (
+          <li><a href={topicHref(locale, topics[0].id)}>{topics[0].title[locale]}</a></li>
+        )}
+        <li aria-current="page">{data.title}</li>
+      </ol>
+    </nav>
+
+    <header class="kn-page-head kn-article-header">
+      <p class="kn-eyebrow">{articleCopy.eyebrow}</p>
+      <div class="kn-badges">
+        <span class="kn-badge kn-badge--id">{article.id}</span>
+        <span class="kn-badge kn-badge--draft">{copy.badgeDraft}</span>
+        <span class="kn-badge kn-badge--private">{copy.badgePrivate}</span>
+      </div>
+      <h1>{data.title}</h1>
+      <p class="kn-lead">{data.description}</p>
+      <div class="kn-topic-links">
+        {topics.map((topic: any) => (
+          <a href={topicHref(locale, topic.id)}>{topic.title[locale]}</a>
+        ))}
+        <a href={counterpartHref} hreflang={otherLocale} lang={otherLocale}>
+          {articleCopy.otherLanguageNote}: {copy.otherLanguage}
+        </a>
+      </div>
+      <dl class="kn-meta">
+        <div><dt>{articleCopy.labels.contentId}</dt><dd>{article.id}</dd></div>
+        <div><dt>{articleCopy.labels.locale}</dt><dd>{articleCopy.values[locale as "fa" | "en"]}</dd></div>
+        <div><dt>{articleCopy.labels.originalLocale}</dt><dd>{articleCopy.values[data.originalLocale === "en" ? "en" : "fa"]}</dd></div>
+        <div><dt>{articleCopy.labels.status}</dt><dd>{articleCopy.values.draft}</dd></div>
+        <div><dt>{articleCopy.labels.editorial}</dt><dd>{articleCopy.values.draft}</dd></div>
+        <div><dt>{articleCopy.labels.approval}</dt><dd>{data.publicationApproved === true ? articleCopy.values.yes : articleCopy.values.no}</dd></div>
+        <div><dt>{articleCopy.labels.translation}</dt><dd>{articleCopy.values.notStarted}</dd></div>
+        <div><dt>{articleCopy.labels.author}</dt><dd>{articleCopy.values.notRecorded}</dd></div>
+        <div><dt>{articleCopy.labels.reviewers}</dt><dd>{articleCopy.values.notRecorded}</dd></div>
+        <div><dt>{articleCopy.labels.sourcesChecked}</dt><dd>{formatValue(data.sourcesCheckedAt, articleCopy.values.notRecorded)}</dd></div>
+        <div><dt>{articleCopy.labels.reading}</dt><dd>{copy.readingLabel(article.readingMinutes)}</dd></div>
+        <div><dt>{articleCopy.labels.references}</dt><dd>{copy.referencesLabel(article.references.length)}</dd></div>
+      </dl>
+      <div class="kn-draft-notice" role="note">
+        <h2>{copy.draftNoticeTitle}</h2>
+        <p>{articleCopy.draftNotice}</p>
+      </div>
+    </header>
+
+    <div class="kn-article-layout">
+      <aside class="kn-article-aside">
+        <details class="kn-toc" open>
+          <summary>{articleCopy.tocTitle}</summary>
+          <nav class="kn-toc-nav" aria-label={articleCopy.tocNavLabel}>
+            <ul>
+              {headings.map((heading: any) => (
+                <li class={`kn-toc-item kn-toc-item--${heading.level}`}>
+                  <a href={`#${heading.id}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </details>
+      </aside>
+
+      <div class="kn-article-main">
+        <article
+          class="kn-article-body"
+          dir={dir}
+          lang={locale}
+          aria-label={data.title}
+          set:html={rendered.html}
+        />
+        <p class="kn-references-note">{articleCopy.referencesNote}</p>
+
+        <nav class="kn-article-actions" aria-label={articleCopy.navigationLabel ?? articleCopy.breadcrumbLabel}>
+          <a class="btn btn--secondary" href={homeHref(locale)}>{articleCopy.backHome}</a>
+          {topics.map((topic: any) => (
+            <a class="btn btn--secondary" href={topicHref(locale, topic.id)}>
+              {articleCopy.backToTopic}: {topic.title[locale]}
+            </a>
+          ))}
+        </nav>
+
+        <section class="kn-related" id="related" aria-labelledby="kn-related-heading">
+          <h2 id="kn-related-heading">{articleCopy.relatedTitle}</h2>
+          {related.explicit.length > 0 && (
+            <>
+              <p class="kn-related-deck">{articleCopy.relatedDeckExplicit}</p>
+              <ul class="kn-link-list">
+                {related.explicit.map((entry: any) => (
+                  <li>
+                    <a href={articleHref(locale, entry)}>
+                      <span class="kn-link-id">{entry.id}</span>
+                      <span>{titleFor(entry)}</span>
+                    </a>
+                    <span class="kn-link-meta">{copy.badgeDraft}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {related.sameTopic.length > 0 && (
+            <>
+              <h3>{articleCopy.moreInTopic}</h3>
+              <ul class="kn-link-list">
+                {related.sameTopic.map((entry: any) => (
+                  <li>
+                    <a href={articleHref(locale, entry)}>
+                      <span class="kn-link-id">{entry.id}</span>
+                      <span>{titleFor(entry)}</span>
+                    </a>
+                    <span class="kn-link-meta">{copy.badgeDraft}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+
+        <section class="kn-related" id="related-products" aria-labelledby="kn-related-products-heading">
+          <h2 id="kn-related-products-heading">{articleCopy.relatedProductsTitle}</h2>
+          <p class="kn-related-deck">{articleCopy.relatedProductsNote}</p>
+          {relatedProducts.length > 0 ? (
+            <ul class="kn-related-products">
+              {relatedProducts.map((product: any) => {
+                const href = productHref(locale, product.slug);
+                const image = getPreviewImage(product.imageId);
+                return (
+                  <li>
+                    <a class="kn-related-product" href={href}>
+                      <span class="kn-related-product-thumb" aria-hidden="true">
+                        {image && (
+                          <img
+                            src={image.asset}
+                            alt=""
+                            width={image.width}
+                            height={image.height}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        )}
+                      </span>
+                      <span class="kn-related-product-body">
+                        <span class="kn-related-product-title">{product.title[locale]}</span>
+                        <span class="kn-related-product-meta">
+                          {product.brand[locale]} · {product.category[locale]} · {copy.badgeDraft}
+                        </span>
+                        <span class="kn-related-product-action">{articleCopy.viewProduct}</span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p class="kn-section-deck">{articleCopy.noRelatedProducts}</p>
+          )}
+          <div class="kn-section-actions">
+            <a class="btn btn--secondary" href={productIndexHref(locale)}>{articleCopy.viewAllProducts}</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</KnowledgeLayout>

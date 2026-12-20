@@ -1,0 +1,168 @@
+---
+import TechnicalSpecTable from "../../../src/components/TechnicalSpecTable.astro";
+import KnowledgeLayout from "../layouts/KnowledgeLayout.astro";
+import {
+  KNOWLEDGE_COPY,
+  getKnowledgeProduct,
+  getProductImageAlt,
+  getRelatedArticleIdsForProduct,
+  homeHref,
+  loadPreviewArticles,
+  productHref,
+  productIndexHref,
+  articleHref,
+} from "../../knowledge/preview-data.mjs";
+import { getPreviewImage, PREVIEW_PRODUCTS } from "../../products/preview-data.mjs";
+
+interface Props {
+  slug: string;
+  locale: "fa" | "en";
+}
+const { slug, locale } = Astro.props;
+const copy = KNOWLEDGE_COPY[locale];
+const page = copy.productsPage;
+const isFa = locale === "fa";
+const otherLocale: "fa" | "en" = isFa ? "en" : "fa";
+const product = getKnowledgeProduct(slug);
+if (!product) throw new Error(`Unknown Knowledge Center preview product: ${slug}`);
+const sourceProduct = PREVIEW_PRODUCTS.find((entry: any) => entry.slug === slug) as any;
+const image = getPreviewImage(product.imageId);
+const imageAlt = getProductImageAlt(product.imageId, locale) ?? image?.alt?.[locale] ?? "";
+const title = product.title[locale];
+const summary = sourceProduct?.summary?.[locale];
+const sourceNote = sourceProduct?.sourceNote?.[locale];
+const facts = (sourceProduct?.facts ?? []).map((fact: any) => ({
+  label: fact.label[locale],
+  value: fact.value[locale],
+}));
+const allArticles = loadPreviewArticles();
+const relatedIds = getRelatedArticleIdsForProduct(slug);
+const relatedArticles = relatedIds
+  .map((id: string) =>
+    allArticles.find((entry: any) => entry.locale === locale && entry.id === id),
+  )
+  .filter(Boolean);
+---
+
+<KnowledgeLayout
+  locale={locale}
+  title={title}
+  description={summary ?? page.lead}
+  counterpartHref={productHref(otherLocale, slug)}
+  active="product"
+>
+  <div class="container">
+    <div class="kn-product-page-head">
+      <nav aria-label={copy.article.breadcrumbLabel}>
+        <ol class="kn-breadcrumbs">
+          <li><a href={homeHref(locale)}>{copy.navHome}</a></li>
+          <li><a href={productIndexHref(locale)}>{page.productBreadcrumb}</a></li>
+          <li aria-current="page">{title}</li>
+        </ol>
+      </nav>
+    </div>
+
+    <div class="kn-product-layout">
+      <figure class="kn-product-gallery">
+        <div class="kn-product-gallery-frame">
+          {image ? (
+            <img
+              src={image.asset}
+              alt={imageAlt}
+              width={image.width}
+              height={image.height}
+              loading="eager"
+              decoding="async"
+            />
+          ) : (
+            <span>{page.noFacts}</span>
+          )}
+        </div>
+        <figcaption class="kn-note">{imageAlt}</figcaption>
+      </figure>
+
+      <div class="kn-product-summary">
+        <p class="kn-eyebrow">{page.productEyebrow}</p>
+        <div class="kn-badges">
+          <span class="kn-badge kn-badge--id">{slug}</span>
+          <span class="kn-badge kn-badge--draft">{copy.badgeDraft}</span>
+          <span class="kn-badge kn-badge--private">{copy.badgePrivate}</span>
+        </div>
+        <h1>{title}</h1>
+        {summary && <p class="kn-product-lead">{summary}</p>}
+
+        <dl class="kn-product-meta">
+          <div>
+            <dt>{page.statusLabel}</dt>
+            <dd>{copy.article.values.draft}</dd>
+          </div>
+          <div>
+            <dt>{page.idLabel}</dt>
+            <dd>{slug}</dd>
+          </div>
+          <div>
+            <dt>{copy.article.labels.locale}</dt>
+            <dd>{copy.article.values[locale]}</dd>
+          </div>
+          <div>
+            <dt>{copy.article.labels.approval}</dt>
+            <dd>{copy.article.values.no}</dd>
+          </div>
+        </dl>
+
+        <p class="kn-note">
+          {product.brand[locale]} · {product.category[locale]}
+        </p>
+
+        {facts.length > 0 ? (
+          <div class="kn-product-facts">
+            <TechnicalSpecTable rows={facts} locale={locale} caption={page.factsCaption} />
+          </div>
+        ) : (
+          <p class="kn-note">{page.noFacts}</p>
+        )}
+
+        {sourceNote && (
+          <p class="kn-product-source"><strong>{page.sourceLabel}:</strong> {sourceNote}</p>
+        )}
+
+        <div class="kn-draft-notice" role="note">
+          <h2>{copy.draftNoticeTitle}</h2>
+          <p>{page.productDraftNotice}</p>
+        </div>
+
+        <div class="kn-article-actions">
+          <a class="btn btn--secondary" href={productIndexHref(locale)}>{page.backProducts}</a>
+          <a
+            class="btn btn--secondary"
+            href={productHref(otherLocale, slug)}
+            hreflang={otherLocale}
+            lang={otherLocale}
+          >
+            {page.otherLanguageNote}: {copy.otherLanguage}
+          </a>
+          <a class="btn btn--secondary" href={homeHref(locale)}>{page.backHome}</a>
+        </div>
+      </div>
+    </div>
+
+    <section class="kn-related" aria-labelledby="kn-product-related-articles">
+      <h2 id="kn-product-related-articles">{page.relatedArticlesTitle}</h2>
+      {relatedArticles.length > 0 ? (
+        <ul class="kn-link-list">
+          {relatedArticles.map((article: any) => (
+            <li>
+              <a href={articleHref(locale, article)}>
+                <span class="kn-link-id">{article.id}</span>
+                <span>{article.data.title}</span>
+              </a>
+              <span class="kn-link-meta">{copy.badgeDraft}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="kn-section-deck">{page.relatedArticlesEmpty}</p>
+      )}
+    </section>
+  </div>
+</KnowledgeLayout>

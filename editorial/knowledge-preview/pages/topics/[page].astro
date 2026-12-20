@@ -1,0 +1,17 @@
+---
+import KnowledgeTopic from "../../components/KnowledgeTopic.astro";
+import { KNOWLEDGE_PREVIEW_LOCALES, TOPIC_CATEGORIES } from "../../../knowledge/preview-data.mjs";
+
+export function getStaticPaths() {
+  return TOPIC_CATEGORIES.flatMap((topic: any) =>
+    KNOWLEDGE_PREVIEW_LOCALES.map((locale) => ({
+      params: { page: `${locale}-${topic.id}` },
+      props: { topic, locale },
+    })),
+  );
+}
+
+const { topic, locale } = Astro.props as { topic: any; locale: "fa" | "en" };
+---
+
+<KnowledgeTopic topic={topic} locale={locale} />

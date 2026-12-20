@@ -1,0 +1,17 @@
+---
+import KnowledgeProduct from "../../components/KnowledgeProduct.astro";
+import { KNOWLEDGE_PREVIEW_LOCALES, KNOWLEDGE_PRODUCTS } from "../../../knowledge/preview-data.mjs";
+
+export function getStaticPaths() {
+  return KNOWLEDGE_PRODUCTS.flatMap((product: any) =>
+    KNOWLEDGE_PREVIEW_LOCALES.map((locale) => ({
+      params: { page: `${locale}-${product.slug}` },
+      props: { slug: product.slug, locale },
+    })),
+  );
+}
+
+const { slug, locale } = Astro.props as { slug: string; locale: "fa" | "en" };
+---
+
+<KnowledgeProduct slug={slug} locale={locale} />

@@ -1,0 +1,106 @@
+---
+import KnowledgeLayout from "../layouts/KnowledgeLayout.astro";
+import {
+  KNOWLEDGE_COPY,
+  TOPIC_CATEGORIES,
+  articleHref,
+  articleTopics,
+  homeHref,
+  loadPreviewArticles,
+  topicHref,
+} from "../../knowledge/preview-data.mjs";
+
+interface Props {
+  topic: any;
+  locale: "fa" | "en";
+}
+const { topic, locale } = Astro.props;
+const copy = KNOWLEDGE_COPY[locale];
+const topicCopy = copy.topic;
+const isFa = locale === "fa";
+const otherLocale: "fa" | "en" = isFa ? "en" : "fa";
+const allArticles = loadPreviewArticles();
+const articles = allArticles.filter(
+  (entry: any) => entry.locale === locale && entry.topicIds.includes(topic.id),
+);
+const otherTopics = TOPIC_CATEGORIES.filter((entry: any) => entry.id !== topic.id);
+const title = topic.title[locale];
+---
+
+<KnowledgeLayout
+  locale={locale}
+  title={title}
+  description={topic.description[locale]}
+  counterpartHref={topicHref(otherLocale, topic.id)}
+  active="topic"
+>
+  <section class="kn-masthead kn-masthead-compact">
+    <div class="container">
+      <nav aria-label={copy.article.breadcrumbLabel}>
+        <ol class="kn-breadcrumbs">
+          <li><a href={homeHref(locale)}>{copy.navHome}</a></li>
+          <li aria-current="page">{title}</li>
+        </ol>
+      </nav>
+      <p class="kn-eyebrow">{topicCopy.eyebrow}</p>
+      <div class="kn-badges">
+        <span class="kn-badge kn-badge--draft">{copy.badgeDraft}</span>
+        <span class="kn-badge kn-badge--private">{copy.badgePrivate}</span>
+      </div>
+      <h1>{title}</h1>
+      <p class="kn-lead">{topic.description[locale]}</p>
+      <p class="kn-note"><strong>{topicCopy.countLabel(articles.length)}</strong></p>
+      <div class="kn-draft-notice" role="note">
+        <p>{topicCopy.draftNotice}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="kn-section" aria-labelledby="kn-topic-articles-heading">
+    <div class="container">
+      <div class="kn-section-head">
+        <div>
+          <p class="kn-eyebrow">{copy.home.articlesEyebrow}</p>
+          <h2 id="kn-topic-articles-heading">{copy.home.articlesTitle}</h2>
+        </div>
+        <p class="kn-section-deck">{copy.home.articlesDeck}</p>
+      </div>
+      <ul class="kn-article-list">
+        {articles.map((article: any) => {
+          const topicsForArticle = articleTopics(article);
+          return (
+            <li class="kn-article-item">
+              <div>
+                <div class="kn-article-item-head">
+                  <span class="kn-badge kn-badge--id">{article.id}</span>
+                  <span class="kn-badge kn-badge--draft">{copy.badgeDraft}</span>
+                  {topicsForArticle.map((entry: any) => (
+                    <span class="kn-badge">{entry.title[locale]}</span>
+                  ))}
+                </div>
+                <h3><a href={articleHref(locale, article)}>{article.data.title}</a></h3>
+                <p>{article.data.description}</p>
+              </div>
+              <div class="kn-article-item-meta">
+                <span>{copy.readingLabel(article.readingMinutes)}</span>
+                <span>{copy.referencesLabel(article.references.length)}</span>
+                <a href={articleHref(locale, article)}>{copy.home.readArticle}</a>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div class="kn-section-actions">
+        <a class="btn btn--secondary" href={homeHref(locale)}>{topicCopy.backHome}</a>
+        {otherTopics.map((entry: any) => (
+          <a class="btn btn--secondary" href={topicHref(locale, entry.id)}>
+            {entry.title[locale]}
+          </a>
+        ))}
+        <a class="btn btn--secondary" href={topicHref(otherLocale, topic.id)} hreflang={otherLocale} lang={otherLocale}>
+          {topicCopy.otherLanguageNote}: {copy.otherLanguage}
+        </a>
+      </div>
+    </div>
+  </section>
+</KnowledgeLayout>

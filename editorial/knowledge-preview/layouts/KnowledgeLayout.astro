@@ -1,0 +1,151 @@
+---
+import "../../../src/styles/global.css";
+import "../styles/knowledge-preview.css";
+import BrandLogo from "../../../src/components/BrandLogo.astro";
+import {
+  KNOWLEDGE_COPY,
+  homeHref,
+  productIndexHref,
+} from "../../knowledge/preview-data.mjs";
+
+interface Props {
+  locale: "fa" | "en";
+  title: string;
+  description?: string;
+  counterpartHref: string;
+  active?: "home" | "topics" | "articles" | "products" | "article" | "topic" | "product";
+}
+const { locale, title, description, counterpartHref, active } = Astro.props;
+const copy = KNOWLEDGE_COPY[locale];
+const isFa = locale === "fa";
+const dir = isFa ? "rtl" : "ltr";
+const otherLocale: "fa" | "en" = isFa ? "en" : "fa";
+const base = homeHref(locale);
+const footer = copy.footer;
+const navItems = [
+  { key: "home", href: base, label: copy.navHome },
+  { key: "topics", href: `${base}#topics`, label: copy.navTopics },
+  { key: "articles", href: `${base}#articles`, label: copy.navArticles },
+  { key: "products", href: productIndexHref(locale), label: copy.navProducts },
+];
+function isCurrent(key: string): boolean {
+  if (key === "home") return active === "home";
+  if (key === "products") return active === "products" || active === "product";
+  if (key === "articles") return active === "article";
+  if (key === "topics") return active === "topic";
+  return false;
+}
+const fullTitle = `${title} — ${copy.titleSuffix}`;
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <script is:inline src="/knowledge-preview.js" defer></script>
+  </head>
+  <body class="knowledge-preview">
+    <a class="skip-link" href="#main">{copy.skipLink}</a>
+    <div class="kn-banner" role="note">{copy.banner}</div>
+    <header class="site-header kn-header">
+      <div class="container kn-header-inner">
+        <a class="brand-logo-link" href={base} aria-label={copy.logoHome}>
+          <BrandLogo locale={locale} context="header" loading="eager" fetchpriority="high" />
+        </a>
+        <nav class="kn-desktop-nav" aria-label={copy.navLabel}>
+          <ul>
+            {navItems.map((item) => (
+              <li>
+                <a href={item.href} aria-current={isCurrent(item.key) ? "page" : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="header-actions kn-header-actions">
+          <a
+            class="lang-switch kn-lang-switch"
+            href={counterpartHref}
+            hreflang={otherLocale}
+            lang={otherLocale}
+          >
+            {copy.otherLanguage}
+          </a>
+          <details class="kn-mobile-nav">
+            <summary class="kn-menu-toggle" aria-label={copy.menu}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+              </svg>
+              <span>{copy.menu}</span>
+            </summary>
+            <nav class="kn-mobile-panel" aria-label={copy.navMobileLabel}>
+              <ul>
+                {navItems.map((item) => (
+                  <li>
+                    <a href={item.href} aria-current={isCurrent(item.key) ? "page" : undefined}>
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+                <li class="kn-mobile-lang">
+                  <a href={counterpartHref} hreflang={otherLocale} lang={otherLocale}>
+                    {copy.otherLanguage}
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer kn-footer">
+      <div class="container">
+        <div class="footer-grid kn-footer-grid">
+          <div class="footer-brand">
+            <a class="footer-logo" href={base} aria-label={copy.logoHome}>
+              <BrandLogo locale={locale} context="footer" loading="lazy" />
+            </a>
+            <p class="footer-tagline">{footer.tagline}</p>
+            <ul class="footer-company-list">
+              {footer.companyLines.map((line) => <li>{line}</li>)}
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>{footer.navTitle}</h4>
+            <ul>
+              {navItems.map((item) => (
+                <li><a href={item.href}>{item.label}</a></li>
+              ))}
+              <li>
+                <a href={counterpartHref} hreflang={otherLocale} lang={otherLocale}>
+                  {copy.otherLanguage}
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>{footer.statusTitle}</h4>
+            <ul class="kn-footer-status">
+              {footer.statusLines.map((line) => <li>{line}</li>)}
+            </ul>
+            <p class="kn-footer-note">{footer.previewNote}</p>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>{footer.copyright(new Date().getFullYear())}</span>
+          <span>{footer.location}</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
