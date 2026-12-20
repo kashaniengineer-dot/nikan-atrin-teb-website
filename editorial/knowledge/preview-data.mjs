@@ -18,6 +18,21 @@ const articlesRoot = path.join(projectRoot, "src/content/articles");
 
 export const KNOWLEDGE_PREVIEW_LOCALES = ["fa", "en"];
 
+// Combined private review mode (PROMPT-025). When enabled, the Knowledge
+// preview is built under a review folder next to the product preview, and
+// cross-section links use a leading /../ path that each build's relativizer
+// rewrites for the file's depth. Standalone previews keep no such links.
+export const REVIEW_COMBINED = process.env.REVIEW_COMBINED === "1";
+export function reviewHomeHref() {
+  return "/../index.html";
+}
+export function reviewProductSectionHref(locale) {
+  return `/../products/${locale}.html`;
+}
+export function reviewProductDetailHref(locale, slug) {
+  return `/../products/${locale}-${slug}.html`;
+}
+
 // Editorial order (ascending content ID) for the nine existing draft pairs.
 export const PREVIEW_ARTICLE_IDS = [
   "A001",
@@ -70,14 +85,20 @@ export const TOPIC_CATEGORIES = [
 // preview. The source draft product records are not changed; this preview
 // uses the preferred terms for related product links and the terminology note.
 export const TERMINOLOGY_TERMS = [
-  { fa: "برس شست‌وشوی آندوسکوپی", en: "Endoscope cleaning brush" },
+  {
+    fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف",
+    en: "Single-use endoscope and colonoscope cleaning brush",
+  },
+  {
+    fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی قابل استفاده مجدد",
+    en: "Reusable endoscope and colonoscope cleaning brush",
+  },
   { fa: "برس شست‌وشوی کانولا", en: "Cannula cleaning brush" },
-  { fa: "برس شست‌وشوی کولونوسکوپی", en: "Colonoscope cleaning brush" },
 ];
 
 export const TERMINOLOGY_NOTE = {
-  fa: "در این پیش‌نمایش، نام برس‌های شست‌وشو یکدست شده است: «برس شست‌وشوی آندوسکوپی»، «برس شست‌وشوی کانولا» و «برس شست‌وشوی کولونوسکوپی». عنوان رکوردهای پیش‌نویس محصول در محتوای اصلی تغییری نکرده و به‌روزرسانی آن‌ها منتظر تأیید مالک است.",
-  en: "This preview uses unified Persian brush terminology: «برس شست‌وشوی آندوسکوپی» (endoscope cleaning brush), «برس شست‌وشوی کانولا» (cannula cleaning brush) and «برس شست‌وشوی کولونوسکوپی» (colonoscope cleaning brush). The source draft product record titles are unchanged and await owner approval.",
+  fa: "بر پایه تأیید مالک، برس‌های آندوسکوپی و کولونوسکوپی یک خانواده‌اند و در این پیش‌نمایش با هر دو واژه نمایش داده می‌شوند: «برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف» و «برس شست‌وشوی آندوسکوپی و کولونوسکوپی قابل استفاده مجدد». «برس شست‌وشوی کانولا» خانواده جداگانه‌ای است. رکوردهای پیش‌نویس هر دو شناسه قدیمی حفظ شده‌اند و گروه‌بندی پیشنهادی کانونیک فقط در یادداشت خصوصی ثبت شده است.",
+  en: "The owner confirmed that endoscope and colonoscope brushes are the same families, so this preview uses both terms: «برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف» (single-use endoscope and colonoscope cleaning brush) and «برس شست‌وشوی آندوسکوپی و کولونوسکوپی قابل استفاده مجدد» (reusable endoscope and colonoscope cleaning brush). «برس شست‌وشوی کانولا» (cannula cleaning brush) remains a separate family. Both existing draft IDs are preserved; the proposed canonical grouping is recorded privately only.",
 };
 
 // The five products in the existing private product preview (PROMPT-022/023)
@@ -93,8 +114,8 @@ export const KNOWLEDGE_PRODUCTS = [
       en: "Cleaning brushes and accessories",
     },
     title: {
-      fa: "برس شست‌وشوی آندوسکوپی یک‌بارمصرف",
-      en: "Single-use endoscope cleaning brush",
+      fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف",
+      en: "Single-use endoscope and colonoscope cleaning brush",
     },
   },
   {
@@ -106,8 +127,8 @@ export const KNOWLEDGE_PRODUCTS = [
       en: "Cleaning brushes and accessories",
     },
     title: {
-      fa: "برس شست‌وشوی آندوسکوپی قابل استفاده مجدد",
-      en: "Reusable endoscope cleaning brush",
+      fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی قابل استفاده مجدد",
+      en: "Reusable endoscope and colonoscope cleaning brush",
     },
   },
   {
@@ -147,10 +168,10 @@ export const KNOWLEDGE_PRODUCTS = [
 // unchanged and default to unapproved.
 export const PRODUCT_IMAGE_ALT_OVERRIDES = {
   "margal-single-use-brush": {
-    fa: "تصویر ارسالی مالک برای برس شست‌وشوی آندوسکوپی یک‌بارمصرف",
+    fa: "تصویر ارسالی مالک برای برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف",
   },
   "margal-reusable-brush": {
-    fa: "تصویر ارسالی مالک برای برس شست‌وشوی آندوسکوپی قابل استفاده مجدد",
+    fa: "تصویر ارسالی مالک برای برس شست‌وشوی آندوسکوپی و کولونوسکوپی قابل استفاده مجدد",
   },
 };
 
@@ -357,6 +378,9 @@ export const KNOWLEDGE_COPY = {
     navProducts: "محصولات مرتبط",
     otherLanguage: "English",
     logoHome: "نیکان آترین طب — خانه پیش‌نمایش دانشنامه",
+    reviewHomeLink: "بازگشت به صفحه بازبینی ۰۲۵",
+    productSectionLink: "بخش محصولات",
+    knowledgeSectionLink: "بخش دانشنامه",
     badgeDraft: "پیش‌نویس تأییدنشده",
     badgePrivate: "پیش‌نمایش خصوصی",
     draftNoticeTitle: "پیش‌نمایش خصوصی — پیش‌نویس تأییدنشده",
@@ -409,7 +433,8 @@ export const KNOWLEDGE_COPY = {
       safeguards: [
         "همه هجده رکورد مقاله (نه جفت دوزبانه) با وضعیت «پیش‌نویس»، تأیید انتشار «خیر» و بازنگری ترجمه «شروع‌نشده» باقی مانده‌اند.",
         "هیچ نویسنده، بازنگر علمی، منبع تأییدشده، تاریخ بازنگری یا تأیید انتشار ساخته یا ثبت نشده است.",
-        "متن علمی، جدول‌ها، پرسش‌های متداول، محدودیت‌ها و شماره‌گذاری منابع بدون تغییر نمایش داده می‌شوند؛ موضوع‌های بازبینی مانند A002 منبع [9] و A021 منابع [3] و [9] بی‌صدا حل نشده‌اند.",
+        "متن علمی، جدول‌ها، پرسش‌های متداول و محدودیت‌ها بدون تغییر نمایش داده می‌شوند. در A021، برچسب تکراری [9] حذف و [3] حفظ و [14] افزوده شد (۱۳ منبع: ۱ تا ۸ و ۱۰ تا ۱۴)؛ A002 منبع [9] همچنان موضوع بازبینی باز است.",
+        "مشخصات محصولات MARGAL از اطلاعات ارائه‌شده مالک در ۲۰ دسامبر ۲۰۲۶ آمده است؛ تأییدیه مقرراتی، IFU یا تأیید انتشار نیست و اندازه‌های اعلام‌شده بدون تعیین نوع و واحد فقط در یادداشت داخلی تحریریه نگه داشته می‌شوند.",
         "هیچ شکل تأییدشده‌ای وجود ندارد؛ پیشنهاد شکل‌ها فقط یادداشت داخلی تحریریه است.",
         "این پیش‌نمایش بخشی از خروجی عمومی سایت، نقشه سایت، جست‌وجوی عمومی یا داده ساختاریافته نیست و هیچ صفحه‌ای منتشر یا تأیید نشده است.",
       ],
@@ -466,6 +491,7 @@ export const KNOWLEDGE_COPY = {
         "برای این مقاله محصولی در پیش‌نمایش خصوصی محصولات انتخاب نشده است؛ نبود پیوند به معنای نبود محصول مرتبط در آینده نیست.",
       viewProduct: "مشاهده پیش‌نمایش محصول",
       viewAllProducts: "مشاهده همه محصولات مرتبط",
+      openInProductSection: "بازکردن جزئیات محصول در بخش محصولات",
       backHome: "بازگشت به خانه دانشنامه",
       backToTopic: "بازگشت به دسته موضوعی",
       otherLanguageNote: "همین مقاله به زبان دیگر",
@@ -484,7 +510,7 @@ export const KNOWLEDGE_COPY = {
       lead:
         "پنج محصول از پیش‌نمایش خصوصی محصولات که به مقاله‌های دانشنامه پیوند داده شده‌اند. این محصولات پیش‌نویس و تأییدنشده‌اند و هیچ ادعای عملکرد، تأیید یا انتشار ندارند.",
       draftNotice:
-        "این صفحه‌ها پیش‌نمایش خصوصی محصولات پیش‌نویس‌اند. مشخصات فقط از منبع ذکرشده آمده و هیچ مشخصات، گواهی، تأیید مقرراتی یا دسترسی تجاری جدیدی ساخته نشده است.",
+        "این صفحه‌ها پیش‌نمایش خصوصی محصولات پیش‌نویس‌اند. مشخصات 4A از صفحه‌های کاتالوگ ذکرشده و مشخصات MARGAL از اطلاعات ارائه‌شده مالک در ۲۰ دسامبر ۲۰۲۶ آمده است؛ این اطلاعات تأییدیه مقرراتی، IFU یا تأیید انتشار نیست و هیچ گواهی، تأیید یا دسترسی تجاری جدیدی ساخته نشده است.",
       viewProduct: "مشاهده پیش‌نمایش محصول",
       backHome: "بازگشت به خانه دانشنامه",
       productBreadcrumb: "محصولات مرتبط",
@@ -492,8 +518,11 @@ export const KNOWLEDGE_COPY = {
       idLabel: "شناسه محصول",
       statusLabel: "وضعیت انتشار",
       productDraftNotice:
-        "این محصول پیش‌نویس و تأییدنشده است و منتشر نشده است. پیوند آن از مقاله به معنای تأیید علمی، تأیید سازگاری با چرخه یا ادعای عملکرد نیست.",
+        "این محصول پیش‌نویس و تأییدنشده است و منتشر نشده است. پیوند آن از مقاله به معنای تأیید علمی، تأیید سازگاری با چرخه یا ادعای عملکرد نیست. مقادیر MARGAL از اطلاعات مالک آمده و طول کاری، نقشه اندازه به مدل، واحد شمارش، دستورالعمل IFU و تأییدیه‌ها هنوز روشن نیست.",
       factsCaption: "مشخصات محصول",
+      factHeaderItem: "مشخصه",
+      factHeaderValue: "مقدار",
+      openInProductSection: "بازکردن جزئیات محصول در بخش محصولات",
       sourceLabel: "منبع اطلاعات",
       noFacts:
         "برای این محصول در پیش‌نمایش خصوصی هیچ مشخصات فنی تأییدشده‌ای ثبت نشده است.",
@@ -533,6 +562,9 @@ export const KNOWLEDGE_COPY = {
     navProducts: "Related products",
     otherLanguage: "فارسی",
     logoHome: "Nikan Atrin Teb — Knowledge Center preview home",
+    reviewHomeLink: "Back to review 025 entry",
+    productSectionLink: "Product preview section",
+    knowledgeSectionLink: "Knowledge Center section",
     badgeDraft: "Unapproved draft",
     badgePrivate: "Private preview",
     draftNoticeTitle: "Private preview — unapproved draft",
@@ -586,7 +618,8 @@ export const KNOWLEDGE_COPY = {
       safeguards: [
         "All eighteen article records (nine bilingual pairs) remain drafts, are not publication-approved, and their translation review is not started.",
         "No author, scientific reviewer, verified reference record, review date or publication approval has been created or recorded.",
-        "Scientific text, tables, FAQs, limitations and reference numbering are shown unchanged; pending reviews such as A002 reference [9] and A021 references [3] and [9] have not been silently resolved.",
+        "Scientific text, tables, FAQs and limitations are shown unchanged. In A021, the duplicate label [9] was removed, [3] was kept and [14] was added (13 references: 1–8 and 10–14); A002 reference [9] remains an open review item.",
+        "MARGAL product facts come from owner-provided information dated 20 December 2026; they are not regulatory or IFU verification or publication approval. Unclassified size values remain in internal editorial notes only.",
         "No figure is approved; illustration suggestions remain internal editorial notes only.",
         "This preview is not part of the public site output, sitemap, public search or structured data; no page has been published or approved.",
       ],
@@ -643,6 +676,7 @@ export const KNOWLEDGE_COPY = {
         "No product from the private product preview is mapped to this article; the absence of a link does not mean no related product will exist later.",
       viewProduct: "View product preview",
       viewAllProducts: "View all related products",
+      openInProductSection: "Open product detail in the product section",
       backHome: "Back to Knowledge Center home",
       backToTopic: "Back to topic category",
       otherLanguageNote: "Same article in the other language",
@@ -661,7 +695,7 @@ export const KNOWLEDGE_COPY = {
       lead:
         "Five products from the private product preview linked from Knowledge Center articles. These products are drafts and unapproved and make no performance, approval or publication claim.",
       draftNotice:
-        "These product pages are private previews of draft records. Facts come only from the cited source and no new specification, certificate, regulatory verification or commercial availability is created.",
+        "These product pages are private previews of draft records. 4A facts come from the cited catalogue pages and MARGAL facts come from owner-provided information dated 20 December 2026; these are not regulatory or IFU verification or publication approval, and no certificate, approval or commercial availability is created.",
       viewProduct: "View product preview",
       backHome: "Back to Knowledge Center home",
       productBreadcrumb: "Related products",
@@ -669,8 +703,11 @@ export const KNOWLEDGE_COPY = {
       idLabel: "Product ID",
       statusLabel: "Publication status",
       productDraftNotice:
-        "This product is a draft, unapproved and not published. Linking it from an article does not mean scientific approval, cycle-compatibility approval or a performance claim.",
+        "This product is a draft, unapproved and not published. Linking it from an article does not mean scientific approval, cycle-compatibility approval or a performance claim. MARGAL values come from owner-provided facts; working length, size-to-model mapping, counting unit, IFU instructions and approvals are not yet confirmed.",
       factsCaption: "Product details",
+      factHeaderItem: "Item",
+      factHeaderValue: "Value",
+      openInProductSection: "Open product detail in the product section",
       sourceLabel: "Information source",
       noFacts:
         "No approved technical specification is recorded for this product in the private preview.",

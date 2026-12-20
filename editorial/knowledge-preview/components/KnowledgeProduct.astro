@@ -3,6 +3,7 @@ import TechnicalSpecTable from "../../../src/components/TechnicalSpecTable.astro
 import KnowledgeLayout from "../layouts/KnowledgeLayout.astro";
 import {
   KNOWLEDGE_COPY,
+  REVIEW_COMBINED,
   getKnowledgeProduct,
   getProductImageAlt,
   getRelatedArticleIdsForProduct,
@@ -10,6 +11,7 @@ import {
   loadPreviewArticles,
   productHref,
   productIndexHref,
+  reviewProductDetailHref,
   articleHref,
 } from "../../knowledge/preview-data.mjs";
 import { getPreviewImage, PREVIEW_PRODUCTS } from "../../products/preview-data.mjs";
@@ -116,7 +118,12 @@ const relatedArticles = relatedIds
 
         {facts.length > 0 ? (
           <div class="kn-product-facts">
-            <TechnicalSpecTable rows={facts} locale={locale} caption={page.factsCaption} />
+            <TechnicalSpecTable
+              rows={facts}
+              locale={locale}
+              caption={page.factsCaption}
+              headers={[page.factHeaderItem, page.factHeaderValue]}
+            />
           </div>
         ) : (
           <p class="kn-note">{page.noFacts}</p>
@@ -142,6 +149,11 @@ const relatedArticles = relatedIds
             {page.otherLanguageNote}: {copy.otherLanguage}
           </a>
           <a class="btn btn--secondary" href={homeHref(locale)}>{page.backHome}</a>
+          {REVIEW_COMBINED && (
+            <a class="btn btn--secondary" href={reviewProductDetailHref(locale, slug)}>
+              {page.openInProductSection}
+            </a>
+          )}
         </div>
       </div>
     </div>

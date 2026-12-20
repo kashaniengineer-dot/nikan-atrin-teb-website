@@ -27,6 +27,27 @@ import type5IntegratorAsset from "../../media/products/4a/4a-steam-type5-integra
 
 export const PREVIEW_LOCALES = ["fa", "en"];
 
+// Combined private review mode (PROMPT-025). When enabled, the product and
+// Knowledge Center previews are built as sibling sections under one review
+// folder, so cross-section links use a leading /../ path that each build's
+// relativizer rewrites for the file's depth. Standalone previews keep no such links.
+export const REVIEW_COMBINED = process.env.REVIEW_COMBINED === "1";
+export const REVIEW_EDUCATIONAL_ARTICLES = {
+  A002: { slug: "A002-cleaning-disinfection-sterilization" },
+  A038: { slug: "A038-protein-residue-testing" },
+};
+export function reviewHomeHref() {
+  return "/../index.html";
+}
+export function reviewKnowledgeHref(locale) {
+  return `/../knowledge/${locale}.html`;
+}
+export function reviewKnowledgeArticleHref(locale, articleId) {
+  const entry = REVIEW_EDUCATIONAL_ARTICLES[articleId];
+  if (!entry) return null;
+  return `/../knowledge/articles/${locale}-${entry.slug}.html`;
+}
+
 export const DEFAULT_IMAGE_APPROVAL_STATUS = "unapproved";
 
 function definePreviewImage({
@@ -162,9 +183,49 @@ export const PREVIEW_PRODUCTS = [
       en: "Cleaning brushes and accessories",
     },
     title: {
-      fa: "برس شوینده آندوسکوپ یک‌بارمصرف",
-      en: "Single-use endoscope cleaning brush",
+      fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف",
+      en: "Single-use endoscope and colonoscope cleaning brush",
     },
+    summary: {
+      fa: "پیش‌نویس خانواده برس یک‌بارمصرف برای شست‌وشوی آندوسکوپ و کولونوسکوپ. مالک تأیید کرده است که برس‌های آندوسکوپی و کولونوسکوپی یک خانواده‌اند. مقادیر زیر از اطلاعات ارائه‌شده مالک در ۲۰ دسامبر ۲۰۲۶ آمده و تأییدیه مقرراتی، IFU یا تأیید انتشار نیست.",
+      en: "Draft single-use cleaning brush family for endoscope and colonoscope use. The owner confirmed that endoscope and colonoscope brushes are the same family. The values below come from owner-provided facts dated 20 December 2026 and are not regulatory or IFU verification or publication approval.",
+    },
+    facts: [
+      {
+        label: { fa: "قطر شفت", en: "Shaft diameter" },
+        value: {
+          fa: "۱٫۹ تا ۲ میلی‌متر (به گزارش مالک)",
+          en: "1.9–2 mm (as reported by owner)",
+        },
+      },
+      {
+        label: { fa: "قطر سر برس", en: "Brush head diameter" },
+        value: { fa: "۵ میلی‌متر", en: "5 mm" },
+      },
+      {
+        label: { fa: "جنس موها", en: "Bristles" },
+        value: { fa: "نایلون", en: "Nylon" },
+      },
+      {
+        label: { fa: "جنس (یک‌بارمصرف)", en: "Material (single-use)" },
+        value: {
+          fa: "پلی‌پروپیلن و پلی‌آمید (تخصیص به هر قطعه هنوز تأیید نشده است)",
+          en: "Polypropylene and polyamide (component allocation not yet confirmed)",
+        },
+      },
+      {
+        label: { fa: "بسته‌بندی", en: "Packaging" },
+        value: {
+          fa: "یک برس در هر جعبه (بر پایه اعلام پیشین مالک)",
+          en: "One brush per box (earlier owner statement)",
+        },
+      },
+    ],
+    sourceNote: {
+      fa: "منبع اطلاعات: اطلاعات ارائه‌شده مالک، ۲۰ دسامبر ۲۰۲۶ (ورودی تحریریه خصوصی؛ تأییدیه مقرراتی، IFU یا تأیید انتشار نیست). طول کاری، نقشه اندازه به مدل و IFU هنوز تأیید نشده است.",
+      en: "Information source: owner-provided product facts, 20 December 2026 (private editorial input; not regulatory or IFU verification or publication approval). Working length, size-to-model mapping and IFU are not yet confirmed.",
+    },
+    educationalArticleId: "A002",
     imageId: "margal-single-use-brush",
   },
   {
@@ -177,9 +238,49 @@ export const PREVIEW_PRODUCTS = [
       en: "Cleaning brushes and accessories",
     },
     title: {
-      fa: "برس شوینده آندوسکوپ قابل استفاده مجدد",
-      en: "Reusable endoscope cleaning brush",
+      fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی قابل استفاده مجدد",
+      en: "Reusable endoscope and colonoscope cleaning brush",
     },
+    summary: {
+      fa: "پیش‌نویس خانواده برس قابل استفاده مجدد برای شست‌وشوی آندوسکوپ و کولونوسکوپ. مالک تأیید کرده است که برس‌های آندوسکوپی و کولونوسکوپی یک خانواده‌اند. مقادیر زیر از اطلاعات ارائه‌شده مالک در ۲۰ دسامبر ۲۰۲۶ آمده و تأییدیه مقرراتی، IFU یا تأیید انتشار نیست.",
+      en: "Draft reusable cleaning brush family for endoscope and colonoscope use. The owner confirmed that endoscope and colonoscope brushes are the same family. The values below come from owner-provided facts dated 20 December 2026 and are not regulatory or IFU verification or publication approval.",
+    },
+    facts: [
+      {
+        label: { fa: "قطر شفت", en: "Shaft diameter" },
+        value: {
+          fa: "۱٫۹ تا ۲ میلی‌متر (به گزارش مالک)",
+          en: "1.9–2 mm (as reported by owner)",
+        },
+      },
+      {
+        label: { fa: "قطر سر برس", en: "Brush head diameter" },
+        value: { fa: "۵ میلی‌متر", en: "5 mm" },
+      },
+      {
+        label: { fa: "جنس موها", en: "Bristles" },
+        value: { fa: "نایلون", en: "Nylon" },
+      },
+      {
+        label: { fa: "جنس (قابل استفاده مجدد)", en: "Material (reusable)" },
+        value: {
+          fa: "فولاد ضد زنگ (قطعه مربوطه هنوز تأیید نشده است؛ ادعای فولادی‌بودن کل برس تأیید نشده است)",
+          en: "Stainless steel (component to be confirmed; the whole brush is not confirmed as steel)",
+        },
+      },
+      {
+        label: { fa: "بسته‌بندی", en: "Packaging" },
+        value: {
+          fa: "یک برس در هر جعبه (بر پایه اعلام پیشین مالک)",
+          en: "One brush per box (earlier owner statement)",
+        },
+      },
+    ],
+    sourceNote: {
+      fa: "منبع اطلاعات: اطلاعات ارائه‌شده مالک، ۲۰ دسامبر ۲۰۲۶ (ورودی تحریریه خصوصی؛ تأییدیه مقرراتی، IFU یا تأیید انتشار نیست). طول کاری، نقشه اندازه به مدل، دستورالعمل استفاده مجدد و IFU هنوز تأیید نشده است.",
+      en: "Information source: owner-provided product facts, 20 December 2026 (private editorial input; not regulatory or IFU verification or publication approval). Working length, size-to-model mapping, reuse instructions and IFU are not yet confirmed.",
+    },
+    educationalArticleId: "A002",
     imageId: "margal-reusable-brush",
   },
   {
@@ -195,6 +296,38 @@ export const PREVIEW_PRODUCTS = [
       fa: "تست پروتئین باقیمانده سطوح",
       en: "Surface residual protein test",
     },
+    summary: {
+      fa: "پیش‌نویس تست پروتئین باقیمانده سطوح برای پایش کیفیت پاک‌سازی از نظر پروتئین باقیمانده سطحی. مالک شباهت این محصول را با ProCheck-C تأیید کرده است، نه یکسان‌بودن با آن. مقادیر زیر از اطلاعات ارائه‌شده مالک در ۲۰ دسامبر ۲۰۲۶ آمده و تأییدیه مقرراتی، IFU یا تأیید انتشار نیست.",
+      en: "Draft surface residual protein test for cleaning-quality monitoring of residual surface protein. The owner confirmed similarity to ProCheck-C, not identity. The values below come from owner-provided facts dated 20 December 2026 and are not regulatory or IFU verification or publication approval.",
+    },
+    facts: [
+      {
+        label: { fa: "کاربرد موردنظر", en: "Intended use" },
+        value: {
+          fa: "پایش کیفیت پاک‌سازی از نظر پروتئین باقیمانده سطحی",
+          en: "Cleaning-quality monitoring of residual surface protein",
+        },
+      },
+      {
+        label: { fa: "شباهت محصول", en: "Product similarity" },
+        value: {
+          fa: "شبیه ProCheck-C؛ نه یکسان با آن (تأیید مالک)",
+          en: "Similar to ProCheck-C, not identical (owner confirmation)",
+        },
+      },
+      {
+        label: { fa: "بسته‌بندی", en: "Packaging" },
+        value: {
+          fa: "۵۰ و ۱۰۰ واحد (بر پایه اعلام پیشین مالک؛ واحد شمارش هنوز تأیید نشده است)",
+          en: "50 and 100 units (earlier owner statement; counting unit not yet confirmed)",
+        },
+      },
+    ],
+    sourceNote: {
+      fa: "منبع اطلاعات: اطلاعات ارائه‌شده مالک، ۲۰ دسامبر ۲۰۲۶ (ورودی تحریریه خصوصی؛ تأییدیه مقرراتی، IFU یا تأیید انتشار نیست). زمان پاسخ، رنگ، شیمی، حساسیت، آستانه‌ها و IFU هنوز تأیید نشده‌اند.",
+      en: "Information source: owner-provided product facts, 20 December 2026 (private editorial input; not regulatory or IFU verification or publication approval). Response time, colour, chemistry, sensitivity, thresholds and IFU are not yet confirmed.",
+    },
+    educationalArticleId: "A038",
     imageId: "margal-protein-test",
   },
   {
@@ -348,6 +481,14 @@ export const PREVIEW_COPY = {
     copyright: (year) => `© ${year} نیکان آترین طب. تمامی حقوق محفوظ است.`,
     logoHome: "نیکان آترین طب — خانه",
     detailDraftNote: "این صفحه پیش‌نمایش است و محصول منتشر نشده است.",
+    factHeaderItem: "مشخصه",
+    factHeaderValue: "مقدار",
+    reviewHomeLink: "بازگشت به صفحه بازبینی ۰۲۵",
+    knowledgeSectionLink: "بخش دانشنامه علمی",
+    educationTitle: "پیوند آموزشی در دانشنامه",
+    educationNote:
+      "این پیوند فقط برای زمینه آموزشی است و تأیید علمی، تأیید سازگاری چرخه، ادعای عملکرد یا تأیید انتشار نیست.",
+    educationLink: "مشاهده مقاله پیش‌نویس در دانشنامه",
   },
   en: {
     skipLink: "Skip to content",
@@ -388,5 +529,13 @@ export const PREVIEW_COPY = {
     copyright: (year) => `© ${year} Nikan Atrin Teb. All rights reserved.`,
     logoHome: "Nikan Atrin Teb — Home",
     detailDraftNote: "This is a preview page; the product is not published.",
+    factHeaderItem: "Item",
+    factHeaderValue: "Value",
+    reviewHomeLink: "Back to review 025 entry",
+    knowledgeSectionLink: "Knowledge Center section",
+    educationTitle: "Educational link in the Knowledge Center",
+    educationNote:
+      "This link is educational context only and is not scientific approval, cycle-compatibility approval, a performance claim or publication approval.",
+    educationLink: "Open draft article in the Knowledge Center",
   },
 };

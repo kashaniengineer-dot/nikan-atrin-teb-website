@@ -4,9 +4,11 @@ import TechnicalSpecTable from "../../../src/components/TechnicalSpecTable.astro
 import PreviewLayout from "../layouts/PreviewLayout.astro";
 import {
   PREVIEW_COPY,
+  REVIEW_COMBINED,
   detailFile,
   getPreviewImage,
   homeFile,
+  reviewKnowledgeArticleHref,
 } from "../../products/preview-data.mjs";
 
 interface Props {
@@ -27,6 +29,11 @@ const facts = (product.facts ?? []).map((fact: any) => ({
   label: fact.label[locale],
   value: fact.value[locale],
 }));
+const educationalArticleId = product.educationalArticleId as string | undefined;
+const educationalArticleHref =
+  REVIEW_COMBINED && educationalArticleId
+    ? reviewKnowledgeArticleHref(locale, educationalArticleId)
+    : null;
 const crumbs = [
   { label: copy.homeCrumb, href: homeHref },
   { label: copy.collectionCrumb, href: collectionHref },
@@ -87,10 +94,25 @@ const crumbs = [
 
           {facts.length > 0 && (
             <div class="preview-facts">
-              <TechnicalSpecTable rows={facts} locale={locale} caption={copy.factsCaption} />
+              <TechnicalSpecTable
+                rows={facts}
+                locale={locale}
+                caption={copy.factsCaption}
+                headers={[copy.factHeaderItem, copy.factHeaderValue]}
+              />
             </div>
           )}
           {sourceNote && <p class="preview-source-note">{sourceNote}</p>}
+
+          {educationalArticleHref && (
+            <section class="preview-education" aria-labelledby="preview-education-heading">
+              <h2 id="preview-education-heading">{copy.educationTitle}</h2>
+              <p>{copy.educationNote}</p>
+              <a class="card-link" href={educationalArticleHref}>
+                {copy.educationLink} ({educationalArticleId})
+              </a>
+            </section>
+          )}
 
           <div class="preview-detail-actions">
             <a class="btn btn--primary" href={collectionHref}>{copy.backToCollection}</a>

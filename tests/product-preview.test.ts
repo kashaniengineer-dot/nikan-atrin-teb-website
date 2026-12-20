@@ -312,10 +312,24 @@ describe("private bilingual product preview (PROMPT-022 / PROMPT-023)", () => {
     ]) {
       for (const locale of ["fa", "en"]) {
         const html = fs.readFileSync(path.join(outDir, `${locale}-${id}.html`), "utf8");
-        expect(html).not.toContain("spec-table");
+        expect(html).toContain("spec-table");
+        expect(html).toContain('<th scope="col">');
         expect(html).not.toMatch(/\b(?:REF|GTIN|IRC|ISO|stock|available|certified)\b/i);
         expect(html).not.toContain("موجودی");
         expect(html).not.toContain("گواهی");
+        expect(html).not.toMatch(/2\.3|2\.5|2\.8|۲٫۳|۲٫۵|۲٫۸|30 s|30 seconds|۳۰ ثانیه|>20|>150|20 µg|150 µg|۲۰ میکرو|۱۵۰ میکرو/);
+        expect(html).not.toContain("sterilgutkreislauf");
+        if (id.includes("cleaning-brush")) {
+          expect(html).toContain(locale === "fa" ? "۱٫۹ تا ۲ میلی‌متر" : "1.9–2 mm");
+          expect(html).toContain(locale === "fa" ? "۵ میلی‌متر" : "5 mm");
+          expect(html).toContain(locale === "fa" ? "یک برس در هر جعبه" : "One brush per box");
+          expect(html).toContain(locale === "fa" ? "آندوسکوپی و کولونوسکوپی" : "endoscope and colonoscope");
+          expect(html).toContain(locale === "fa" ? "نایلون" : "Nylon");
+        } else {
+          expect(html).toContain("ProCheck-C");
+          expect(html).toContain(locale === "fa" ? "نه یکسان" : "not identical");
+          expect(html).toContain(locale === "fa" ? "۵۰ و ۱۰۰ واحد" : "50 and 100 units");
+        }
       }
     }
   });

@@ -4,7 +4,7 @@ locale: en
 title: "Vaporized Hydrogen Peroxide Sterilization: Process Overview and Indicator Monitoring"
 description: "Review VH₂O₂ sterilization, gas-plasma distinctions, CI and BI roles, cycle compatibility and monitoring limits with current standards references."
 primarySearchIntent: "Informational and scientific; understand VH₂O₂ sterilization and the roles of chemical and biological indicators"
-sourcesCheckedAt: "18 December 2026"
+sourcesCheckedAt: "18 December 2026; selected official ISO records rechecked 20 December 2026"
 seo:
   title: "Vaporized Hydrogen Peroxide Sterilization: Process and Indicator Monitoring"
   description: "Review VH₂O₂ sterilization, gas-plasma distinctions, CI and BI roles, cycle compatibility and monitoring limits with current standards references."
@@ -27,6 +27,13 @@ translationReviewStatus: not_started
 ---
 > **DRAFT — NOT APPROVED FOR PUBLICATION.** This educational review is not a cycle instruction, occupational safety assessment or load-release procedure.
 
+**Roadmap ID:** A021  
+**Sources reviewed:** 18 December 2026; selected official ISO records rechecked 20 December 2026  
+**Primary search intent:** Informational and scientific; understand VH₂O₂ sterilization and the roles of chemical and biological indicators  
+**SEO title:** Vaporized Hydrogen Peroxide Sterilization: Process and Indicator Monitoring  
+**Meta description:** Review VH₂O₂ sterilization, gas-plasma distinctions, CI and BI roles, cycle compatibility and monitoring limits with current standards references.  
+**Secondary keywords:** hydrogen peroxide sterilization indicator; VH₂O₂ sterilization; hydrogen peroxide chemical indicator; hydrogen peroxide biological indicator; BI PCD; hydrogen peroxide packaging compatibility
+
 ## Abstract
 
 Low-temperature sterilization with vaporized hydrogen peroxide (VH₂O₂) is used for medical devices that cannot tolerate some higher-temperature processes. Commercial processes are not identical, and “gas plasma” is accurate only when the specified sterilizer cycle includes a plasma phase. Sound monitoring interprets cycle records alongside chemical and biological indicators. No single color change or BI result alone establishes sterility of every item in a load. [1] [2] [3] [4]
@@ -35,11 +42,11 @@ Low-temperature sterilization with vaporized hydrogen peroxide (VH₂O₂) is us
 
 In this article, VH₂O₂ means a medical-device sterilization process using vaporized hydrogen peroxide as the sterilizing agent. Some systems deliver vapor and use an RF or other energy source to create a plasma during part of the cycle. Other VH₂O₂ cycles do not include a plasma phase. CDC describes one gas-plasma system in which vapor diffusion is followed by plasma generation. That description is an example, not a universal cycle sequence. [1] [2]
 
-Describe a particular system using the current documentation for its sterilizer model and cycle. Do not use “VH₂O₂,” “hydrogen peroxide gas plasma,” “room vapor decontamination” and “hydrogen peroxide aerosol” as interchangeable terms. ISO 22441:2022 covers low-temperature VH₂O₂ sterilization processes for medical devices. It excludes room or environmental-space decontamination systems. [1] [3]
+Describe a particular system using the current documentation for its sterilizer model and cycle. Do not use “VH₂O₂,” “hydrogen peroxide gas plasma,” “room vapor decontamination” and “hydrogen peroxide aerosol” as interchangeable terms. ISO 22441:2022 covers low-temperature VH₂O₂ sterilization processes for medical devices. It excludes room or environmental-space decontamination systems. [1]
 
 ## Process principles and factors that affect performance
 
-VH₂O₂ processing depends on delivery of the sterilizing agent to device surfaces and challenging locations. A cycle design may include load preparation, vacuum or pressure conditions, agent introduction or vaporization, diffusion and exposure, agent removal, and chamber return to ambient conditions. Sequence and conditions differ among equipment and cycles. This overview is not an operating procedure for any sterilizer. [1] [3]
+VH₂O₂ processing depends on delivery of the sterilizing agent to device surfaces and challenging locations. A cycle design may include load preparation, vacuum or pressure conditions, agent introduction or vaporization, diffusion and exposure, agent removal, and chamber return to ambient conditions. Sequence and conditions differ among equipment and cycles. This overview is not an operating procedure for any sterilizer. [1] [2]
 
 Potentially relevant variables include sterilant amount and concentration, temperature, pressure, diffusion and exposure time, residual moisture, device material and geometry, lumen length and diameter, organic soil or salts, load arrangement and mass, and packaging compatibility. CDC’s gas-plasma discussion identifies load moisture, lumen geometry and organic or inorganic material as factors that can affect performance. Each factor must be interpreted within the validated cycle and device context. [2] [4]
 
@@ -57,7 +64,7 @@ An external process indicator or compatible tape helps identify a pack that has 
 
 ### Internal chemical indicators
 
-An internal CI is placed at a specified location within a pack or device assembly to show its response at that location. Selection should match the sterilization method, sterilizer model and cycle, packaging material, placement and product labeling. A CI inside one pack does not by itself represent every surface or lumen in a complex device. Where a process challenge device is required, its use should follow the relevant validation and instructions for use. [3] [6] [7]
+An internal CI is placed at a specified location within a pack or device assembly to show its response at that location. Selection should match the sterilization method, sterilizer model and cycle, packaging material, placement and product labeling. A CI inside one pack does not by itself represent every surface or lumen in a complex device. Where a process uses a PCD, its selection, placement and interpretation are specific to the validated process and applicable product instructions; this article does not define a universal PCD. [1] [7]
 
 A color change is not a “sterility pass.” It provides evidence only about the parameters that the indicator was designed and tested to monitor. Do not transfer steam-indicator categories or performance claims to VH₂O₂ without process-specific evidence. [6] [7]
 
@@ -65,7 +72,7 @@ A color change is not a “sterility pass.” It provides evidence only about th
 
 A biological indicator (BI) contains viable test organisms with defined resistance to a process. Its result is interpreted after recovery and testing according to the product instructions. A BI differs from a CI: the CI responds to physical or chemical parameters, while the BI tests a microbiological response under its defined test conditions. No single BI directly samples every surface, lumen or device in a load. [2] [8]
 
-ISO 11138-1:2017 states general BI requirements. As of 18 December 2026, ISO 11138-6 for VH₂O₂ BIs remained a Draft International Standard at stage 40.60, close of voting. It was not a published International Standard. The ISO record says validation and control requirements for VH₂O₂ processes are provided in ISO 22441 and ISO 14937. Recheck the draft’s status before publication. [3] [8] [9]
+ISO 11138-1:2017 states general BI requirements. As of 20 December 2026, ISO 11138-6 for VH₂O₂ BIs remained a Draft International Standard at stage 40.60, “Close of voting”; it was not a published International Standard. The draft record identifies ISO 22441 and ISO 14937 for VH₂O₂ process validation and control. ISO 14937:2009 remains published and was confirmed in 2026; its Amendment 1 is still under development, not published. Recheck these records before publication. [1] [3] [8] [14]
 
 CDC’s guidance content names *Geobacillus stearothermophilus* for monitoring certain gas-plasma systems. BI or PCD selection should follow the process requirements, load characteristics, validation and product instructions. This organism or a single PCD should not be presented as a universal recipe for all VH₂O₂ sterilizers. [2] [4] [8]
 
@@ -83,20 +90,20 @@ A monitoring study across 58 hospitals in China reported different paired-test r
 
 ## Device and packaging compatibility
 
-Device compatibility with VH₂O₂ depends on the specific sterilizer model and cycle, device geometry and materials, access to lumens, load condition and product instructions. Packaging compatibility also depends on the packaging system, cycle and intended use. ISO 11607-1:2019, with Amendment 1:2023, addresses materials and packaging systems intended to maintain sterility of terminally sterilized medical devices. Its scope does not by itself identify materials permitted in every VH₂O₂ cycle. Select packaging using compatibility evidence and instructions for the specific cycle. [3] [11]
+Device compatibility with VH₂O₂ depends on the specific sterilizer model and cycle, device geometry and materials, access to lumens, load condition and product instructions. Packaging compatibility also depends on the packaging system, cycle and intended use. ISO 11607-1:2019, with Amendment 1:2023, addresses materials and packaging systems intended to maintain sterility of terminally sterilized medical devices. Its scope does not by itself identify materials permitted in every VH₂O₂ cycle. Select packaging using compatibility evidence and instructions for the specific cycle. [1] [11]
 
 ## Applicable standards and current status
 
-| Standard | Official status checked 18 December 2026 | Relevance to this article |
+| Standard | Official status checked 18 December 2026; ISO records [1], [3], [6], [8], [11] and [14] rechecked 20 December 2026 | Relevance to this article |
 |---|---|---|
-| ISO 11140-1:2014, Edition 3 | Published; confirmed in 2026 and current in the ISO catalogue | General CI requirements and test methods; product-specific compatibility must be checked separately. |
+| ISO 11140-1:2014, Edition 3 | Published; confirmed in 2026; Amendment 1 under development | General CI requirements and test methods; product-specific compatibility must be checked separately. |
 | ISO 11138-1:2017, Edition 3 | Published; confirmed in 2022 | General BI requirements; process-specific parts add requirements. |
 | ISO/DIS 11138-6, Edition 1 | Draft under development; stage 40.60 | Draft for VH₂O₂ BIs; not a published International Standard. |
 | ISO 22441:2022, Edition 1 | Published August 2022 | Development, validation, routine monitoring and control of low-temperature VH₂O₂ sterilization of medical devices; does not cover room decontamination. |
-| ISO 14937:2009, Edition 2 | Published ISO catalogue record | General complementary requirements for processes within its scope. |
+| ISO 14937:2009, Edition 2 | Published; confirmed in 2026; Amendment 1 remains under development | General complementary requirements for processes within its scope. [14] |
 | ISO 11607-1:2019, Edition 2, with Amd 1:2023 | Published; confirmed in 2024 | Materials and packaging systems for terminally sterilized medical devices; not a VH₂O₂ compatibility list. |
 
-This table summarizes public scope and catalogue status. Copyrighted normative text is not reproduced here. Recheck official lifecycle records before final publication because standards status can change. [3] [6] [8] [9] [11]
+This table summarizes public scope and catalogue status. Copyrighted normative text is not reproduced here. Recheck official lifecycle records before final publication because standards status can change. [1] [3] [6] [8] [11] [14]
 
 ## Evidence limitations
 
@@ -116,7 +123,7 @@ No. An external indicator identifies pack exposure to a specified process. It do
 Only when the manufacturer’s labeling and product evidence establish compatibility with the specified process and cycle. Do not transfer steam type or performance claims automatically. [6] [7]
 
 ### Has ISO 11138-6 been published?
-No. On 18 December 2026, ISO listed it as a DIS at stage 40.60. ISO 11138-1 and ISO 22441 are published standards relevant to this topic. [3] [8] [9]
+No. On 20 December 2026, ISO listed it as a DIS at stage 40.60. ISO 11138-1 and ISO 22441 are published standards relevant to this topic. [1] [3] [8]
 
 ### Does a BI result replace physical records and CIs?
 No. Each monitoring method addresses a different part of process evidence. Monitoring and interpretation should follow validation, applicable standards, product instructions and local requirements. [2] [4] [8]
@@ -136,14 +143,14 @@ No. It gives no universal time, temperature, sterilant concentration or release 
 
 [1]: https://www.iso.org/standard/73214.html "ISO 22441:2022 Low temperature vaporized hydrogen peroxide sterilization"
 [2]: https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/hydrogen-peroxide-gas-plasma-file-name.html "CDC Hydrogen Peroxide Gas Plasma"
-[3]: https://www.iso.org/standard/88921.html "ISO DIS 11138-6 Biological indicators for vaporized hydrogen peroxide sterilization processes"
+[3]: https://www.iso.org/standard/88921.html "ISO/DIS 11138-6 Biological indicators for vaporized hydrogen peroxide sterilization processes"
 [4]: https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/sterilizing-practices.html "CDC Sterilizing Practices"
 [5]: https://doi.org/10.1021/acsomega.0c04208 "Noh et al. Evaluation of Sterilization Performance for Vaporized Hydrogen Peroxide Sterilizer"
 [6]: https://www.iso.org/standard/55080.html "ISO 11140-1:2014 Chemical indicators general requirements"
 [7]: https://www.accessdata.fda.gov/cdrh_docs/pdf19/K192020.pdf "FDA 510(k) K192020 Celerity HP Chemical Indicator"
 [8]: https://www.iso.org/standard/66442.html "ISO 11138-1:2017 Biological indicators general requirements"
-[9]: https://www.iso.org/standard/88921.html "ISO/DIS 11138-6 draft lifecycle and scope record"
 [10]: https://doi.org/10.46234/ccdcw2021.152 "Wang et al. Monitoring low-temperature hydrogen peroxide gas plasma sterilizers in hospitals"
 [11]: https://www.iso.org/standard/11607-1 "ISO 11607-1:2019 Packaging for terminally sterilized medical devices"
 [12]: https://doi.org/10.1111/jam.14412 "McEvoy and Rowan Terminal sterilization of medical devices using vaporized hydrogen peroxide"
 [13]: https://doi.org/10.3390/microorganisms11102566 "Karimi Estahbanati VHP sterilization cycle development review"
+[14]: https://www.iso.org/standard/44954.html "ISO 14937:2009 General requirements for sterilization processes"

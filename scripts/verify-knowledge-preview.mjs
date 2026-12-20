@@ -81,7 +81,10 @@ const PRIVATE_TOKENS = [
   "approvalStatus",
   "MANUS-",
   "PROMPT-024",
+  "PROMPT-025",
   "NIKAN-Knowledge-024",
+  "NIKAN-Review-025",
+  "NIKAN-025",
   "NIKAN-Products",
   "NIKAN-023",
   "src/content",
@@ -192,10 +195,11 @@ function stripArticleBody(html) {
   return match ? match[1] : "";
 }
 
-export function verifyKnowledgePreview(outDir, { root = process.cwd() } = {}) {
+export function verifyKnowledgePreview(outDir, { root = process.cwd(), externalBase } = {}) {
+  const absOut = path.resolve(root, outDir);
+  const absBase = externalBase ? path.resolve(root, externalBase) : absOut;
   const errors = [];
   const fail = (message) => errors.push(message);
-  const absOut = path.resolve(root, outDir);
   if (!fs.existsSync(absOut)) {
     throw new Error(`Knowledge preview output folder is missing: ${outDir}`);
   }
@@ -515,17 +519,21 @@ export function verifyKnowledgePreview(outDir, { root = process.cwd() } = {}) {
           }
           continue;
         }
-        if (resolved.target.startsWith("..") || path.posix.isAbsolute(resolved.target)) {
-          fail(`${rel}: reference escapes preview folder: ${value}`);
+        if (path.posix.isAbsolute(resolved.target)) {
+          fail(`${rel}: absolute reference escapes preview folder: ${value}`);
           continue;
         }
-        const targetFull = path.join(absOut, resolved.target);
-        if (!targetFull.startsWith(absOut + path.sep) || !fs.existsSync(targetFull)) {
-          fail(`${rel}: broken local ${tagName} target ${value}`);
+        const targetFull = path.resolve(absOut, resolved.target);
+        const insideOwn = targetFull.startsWith(absOut + path.sep);
+        const insideExternal = absBase !== absOut && targetFull.startsWith(absBase + path.sep);
+        if ((!insideOwn && !insideExternal) || !fs.existsSync(targetFull)) {
+          fail(`${rel}: broken or escaping local ${tagName} target ${value}`);
           continue;
         }
-        resolvedLocalLinks.push({ ...resolved, tagName, attrs });
-        if (resolved.target.endsWith(".html")) {
+        if (insideOwn) {
+          resolvedLocalLinks.push({ ...resolved, tagName, attrs });
+        }
+        if (targetFull.endsWith(".html")) {
           if (resolved.fragment) {
             const targetText = pageHtml.get(resolved.target) ?? fs.readFileSync(targetFull, "utf8");
             if (!targetText.includes(`id="${resolved.fragment}"`)) {
@@ -874,7 +882,7 @@ export function verifyKnowledgePreview(outDir, { root = process.cwd() } = {}) {
           fail(`${rel}: empty related-article note missing`);
         }
         if (product.slug.startsWith("margal-")) {
-          if (html.includes("spec-table")) fail(`${rel}: MARGAL preview must not show invented specs table`);
+          if (!html.includes("spec-table")) fail(`${rel}: confirmed MARGAL facts table missing`);
           if (/\b(?:REF|GTIN|IRC|ISO|stock|available|certified)\b/i.test(html)) {
             fail(`${rel}: unverified identifier/claim leaked into MARGAL preview page`);
           }

@@ -3,6 +3,7 @@ import KnowledgeLayout from "../layouts/KnowledgeLayout.astro";
 import {
   KNOWLEDGE_COPY,
   KNOWLEDGE_PRODUCTS,
+  REVIEW_COMBINED,
   articleHref,
   articleTopics,
   getRelatedArticles,
@@ -11,6 +12,7 @@ import {
   loadPreviewArticles,
   productHref,
   productIndexHref,
+  reviewProductDetailHref,
   topicHref,
 } from "../../knowledge/preview-data.mjs";
 import { renderArticleBody } from "../../knowledge/markdown.mjs";
@@ -212,6 +214,14 @@ const titleFor = (entry: any) => entry.data.title;
                         <span class="kn-related-product-action">{articleCopy.viewProduct}</span>
                       </span>
                     </a>
+                    {REVIEW_COMBINED && (
+                      <a
+                        class="kn-related-product-section-link"
+                        href={reviewProductDetailHref(locale, product.slug)}
+                      >
+                        {articleCopy.openInProductSection}
+                      </a>
+                    )}
                   </li>
                 );
               })}

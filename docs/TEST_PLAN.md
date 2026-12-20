@@ -194,3 +194,9 @@ Manual local CMS checks:
 - End-to-end browser tests against a stable preview URL at desktop and mobile widths.
 - Lighthouse/Web Vitals after a real domain exists.
 - Optional CSP/reverse-proxy allowlist for Sveltia's ancillary runtime font/version/status requests.
+
+## PROMPT-025 MANUS-010 correction, MARGAL facts and combined review checks
+- `npm run check`, `npm test` (16 files, 148 tests), preview/production builds with `SITE_URL=https://ci-test.invalid` and dist scans, editorial preview build, standalone product preview build/verify, standalone knowledge preview build/verify, and combined review build/verify are run locally without paid services.
+- `tests/review-025.test.ts` verifies MANUS-010 `SHA256SUMS.txt` (7 files), archive privacy, A021 13-reference set and draft flags, A002 [9] preservation, private canonical grouping and comparator/size notes absence from source product records and public output, combined build (`index.html` + 12 product + 37 knowledge pages), cross-section links/return links/educational context, table headers, confirmed owner facts, ZIP entries/integrity and leak rules.
+- `scripts/verify-product-preview.mjs` and `scripts/verify-knowledge-preview.mjs` accept an optional `externalBase` used only by `verify-review-025.mjs` so cross-section links resolve inside the combined root; standalone builds still require all links local to their own folder. Product preview forbids unconfirmed sizes, comparator thresholds/URLs, approvals and private markers; Knowledge preview allows owner-approved colonoscope synonyms while keeping cannula and unapproved-claim exclusions.
+- `NIKAN-Review-025.zip` is extracted to a temporary directory and checked with `node scripts/verify-review-025.mjs <tmp>/...`; no browser visual/keyboard pass, screen-reader audit or print preview was run, so those remain untested.

@@ -5,14 +5,25 @@ interface Props {
   rows: SpecRow[];
   locale: CatalogueLocale;
   caption?: string;
+  // Optional private-preview column headers. Omitted by public pages so their
+  // existing output is unchanged.
+  headers?: [string, string];
 }
-const { rows, locale, caption } = Astro.props;
+const { rows, locale, caption, headers } = Astro.props;
 const isFa = locale === "fa";
 ---
 
 <div class="spec-table-wrap">
   <table class="spec-table">
     <caption class="sr-only">{caption ?? (isFa ? "مشخصات فنی" : "Technical specifications")}</caption>
+    {headers && (
+      <thead>
+        <tr>
+          <th scope="col">{headers[0]}</th>
+          <th scope="col">{headers[1]}</th>
+        </tr>
+      </thead>
+    )}
     <tbody data-variant-specs>
       {rows.map((row) => (
         <tr>

@@ -4,8 +4,11 @@ import "../styles/knowledge-preview.css";
 import BrandLogo from "../../../src/components/BrandLogo.astro";
 import {
   KNOWLEDGE_COPY,
+  REVIEW_COMBINED,
   homeHref,
   productIndexHref,
+  reviewHomeHref,
+  reviewProductSectionHref,
 } from "../../knowledge/preview-data.mjs";
 
 interface Props {
@@ -27,6 +30,12 @@ const navItems = [
   { key: "topics", href: `${base}#topics`, label: copy.navTopics },
   { key: "articles", href: `${base}#articles`, label: copy.navArticles },
   { key: "products", href: productIndexHref(locale), label: copy.navProducts },
+  ...(REVIEW_COMBINED
+    ? [
+        { key: "review-products", href: reviewProductSectionHref(locale), label: copy.productSectionLink },
+        { key: "review-home", href: reviewHomeHref(), label: copy.reviewHomeLink },
+      ]
+    : []),
 ];
 function isCurrent(key: string): boolean {
   if (key === "home") return active === "home";

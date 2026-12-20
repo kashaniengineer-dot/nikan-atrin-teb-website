@@ -23,30 +23,35 @@ const MARGAL_PRODUCTS = [
     category: "cleaning-verification",
     fa: "تست پروتئین باقیمانده سطوح",
     en: "Surface residual protein test",
+    confirmedFacts: true,
   },
   {
     contentId: "margal-single-use-endoscope-cleaning-brush",
     category: "cleaning-brushes",
-    fa: "برس شوینده آندوسکوپ یک‌بارمصرف",
-    en: "Single-use endoscope cleaning brush",
+    fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف",
+    en: "Single-use endoscope and colonoscope cleaning brush",
+    confirmedFacts: true,
   },
   {
     contentId: "margal-reusable-endoscope-cleaning-brush",
     category: "cleaning-brushes",
-    fa: "برس شوینده آندوسکوپ قابل استفاده مجدد",
-    en: "Reusable endoscope cleaning brush",
+    fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی قابل استفاده مجدد",
+    en: "Reusable endoscope and colonoscope cleaning brush",
+    confirmedFacts: true,
   },
   {
     contentId: "margal-single-use-colonoscope-cleaning-brush",
     category: "cleaning-brushes",
-    fa: "برس شوینده کولونوسکوپ یک‌بارمصرف",
-    en: "Single-use colonoscope cleaning brush",
+    fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف",
+    en: "Single-use endoscope and colonoscope cleaning brush",
+    confirmedFacts: true,
   },
   {
     contentId: "margal-reusable-colonoscope-cleaning-brush",
     category: "cleaning-brushes",
-    fa: "برس شوینده کولونوسکوپ قابل استفاده مجدد",
-    en: "Reusable colonoscope cleaning brush",
+    fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی قابل استفاده مجدد",
+    en: "Reusable endoscope and colonoscope cleaning brush",
+    confirmedFacts: true,
   },
   {
     contentId: "margal-cannula-cleaning-brush",
@@ -287,10 +292,6 @@ const MANUS_007_ROOT = path.join(root, "editorial/knowledge/MANUS-007");
 const MANUS_008_ROOT = path.join(root, "editorial/knowledge/MANUS-008");
 const MANUS_009_ROOT = path.join(root, "editorial/knowledge/MANUS-009");
 const UNCHANGED_ARTICLES: Record<string, string> = {
-  "src/content/articles/fa/A021-vaporized-hydrogen-peroxide-sterilization-fa.md":
-    "7edaf947148c9b3f430d2c448999f39ec4f8a061e9f41ce21c5e0e12acc74132",
-  "src/content/articles/en/A021-vaporized-hydrogen-peroxide-sterilization-en.md":
-    "de6b6e8f21a6442b78c875546dc1fa7febdb59b7914e76786e70e44fa3f30d41",
   "src/content/articles/fa/A025-ethylene-oxide-sterilization-fa.md":
     "2309422ba79e61512602655415b6bd8b5550e997221994fbf1427e35095fe350",
   "src/content/articles/en/A025-ethylene-oxide-sterilization-en.md":
@@ -366,7 +367,7 @@ function allTextFiles(dir: string): string {
 }
 
 describe("real content pilot drafts", () => {
-  it("creates bilingual draft MARGAL product records with no invented specifications", () => {
+  it("creates bilingual draft MARGAL product records with owner-provided facts and no invented specifications", () => {
     const faProducts = parsedByContentId("products", "fa", productSchema);
     const enProducts = parsedByContentId("products", "en", productSchema);
     const brandFa = parsedByContentId("brands", "fa", brandSchema).get("margal");
@@ -398,8 +399,8 @@ describe("real content pilot drafts", () => {
         expect(parsed.publicationApproved).toBe(false);
         expect(parsed.originalLocale).toBe("fa");
         expect(parsed.isTranslation).toBe(locale === "en");
-        // No invented identifiers, variants, media, claims or regulatory records.
-        expect(parsed.variants).toEqual([]);
+        expect(parsed.translationReviewStatus).toBe("not_started");
+        // No invented identifiers, media, approvals or regulatory records.
         expect(parsed.images).toEqual([]);
         expect(parsed.documents).toEqual([]);
         expect(parsed.manufacturer).toBeUndefined();
@@ -407,6 +408,37 @@ describe("real content pilot drafts", () => {
         expect(parsed.regulatoryVerification).toBeUndefined();
         expect(entry.data.translationApproval).toBeUndefined();
         expect(entry.relative.toLowerCase()).not.toMatch(/ref|gtin|irc|imd/);
+        if ("confirmedFacts" in expected && expected.confirmedFacts) {
+          // One family-level container holds only owner-provided facts (20 December 2026).
+          expect(parsed.variants).toHaveLength(1);
+          const variant = parsed.variants[0];
+          expect(variant.ref).toBeUndefined();
+          expect(Array.isArray(variant.technicalAttributes)).toBe(true);
+          expect(variant.technicalAttributes.length).toBeGreaterThanOrEqual(3);
+          const facts = JSON.stringify(variant.technicalAttributes);
+          const isFa = locale === "fa";
+          if (expected.contentId.endsWith("cleaning-brush")) {
+            expect(parsed.title).toContain(isFa ? "آندوسکوپی و کولونوسکوپی" : "endoscope and colonoscope");
+            expect(facts).toContain(isFa ? "۱٫۹ تا ۲ میلی‌متر" : "1.9–2 mm");
+            expect(facts).toContain(isFa ? "۵ میلی‌متر" : "5 mm");
+            expect(facts).toContain(isFa ? "نایلون" : "Nylon");
+            expect(facts).toContain(isFa ? "یک برس در هر جعبه" : "One brush per box");
+            if (expected.contentId.includes("single-use")) {
+              expect(facts).toContain(isFa ? "پلی‌پروپیلن و پلی‌آمید" : "Polypropylene and polyamide");
+            } else {
+              expect(facts).toContain(isFa ? "فولاد ضد زنگ" : "Stainless steel");
+            }
+            // Unconfirmed size values, cycle times, thresholds and competitor URLs stay private notes only.
+            expect(facts).not.toMatch(/2\.3|2\.5|2\.8|۲٫۳|۲٫۵|۲٫۸|30 s|>20|>150|20 µg|150 µg|sterilgut/i);
+          } else {
+            expect(facts).toContain("ProCheck-C");
+            expect(facts).toContain(isFa ? "نه یکسان" : "not identical");
+            expect(facts).toContain(isFa ? "۵۰ و ۱۰۰ واحد" : "50 and 100 units");
+            expect(facts).not.toMatch(/30 s|>20|>150|20 µg|150 µg|sterilgut/i);
+          }
+        } else {
+          expect(parsed.variants).toEqual([]);
+        }
       }
       expect(categoriesFa.get(expected.category)?.parsed.status).toBe("draft");
       expect(categoriesEn.get(expected.category)?.parsed.status).toBe("draft");
@@ -678,15 +710,17 @@ describe("real content pilot drafts", () => {
   it("preserves the supplied source package, editorial notes and review findings without silent claim changes", () => {
     for (const [relative, expectedHash] of Object.entries(UNCHANGED_ARTICLES)) {
       const actual = crypto.createHash("sha256").update(fs.readFileSync(path.join(root, relative))).digest("hex");
-      expect(actual, `${relative} (A021/A025) must stay unchanged`).toBe(expectedHash);
+      expect(actual, `${relative} (A025) must stay unchanged`).toBe(expectedHash);
     }
-    // A021 references [3] and [9] both point to the same ISO/DIS record in the
-    // supplied text. The imported draft keeps both; reconciliation is pending review.
+    // A021 was revised from MANUS-010: reference labels 1–8 and 10–14 (13 refs),
+    // duplicate [9] removed, [3] preserved and [14] added. A002 [9] stays open.
     const a021En = readEntries("articles", "en").find((entry) => entry.data.contentId === "A021");
     const a021Fa = readEntries("articles", "fa").find((entry) => entry.data.contentId === "A021");
     for (const entry of [a021En!, a021Fa!]) {
       expect(entry.body).toContain('[3]: https://www.iso.org/standard/88921.html');
-      expect(entry.body).toContain('[9]: https://www.iso.org/standard/88921.html');
+      expect(entry.body).toContain('[14]: https://www.iso.org/standard/44954.html');
+      expect(entry.body).not.toMatch(/^\[9\]:/m);
+      expect(entry.body.match(/^\[\d+\]: https?:\/\//gm)?.length ?? 0).toBe(13);
     }
 
     // The internal editorial source directory keeps byte-for-byte originals,

@@ -329,6 +329,24 @@ html[dir="rtl"] .preview-header .site-nav {
 .preview-detail .product-meta {
   margin-top: var(--space-6);
 }
+.preview-education {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.preview-education h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+.preview-education p {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}
+
 .preview-facts {
   margin-top: var(--space-6);
 }

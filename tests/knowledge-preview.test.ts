@@ -41,7 +41,7 @@ const ARTICLE_HASHES: Record<string, string> = {
   "src/content/articles/fa/A012-chemical-vs-biological-indicators-fa.md":
     "e46263de2a2ae85b7582243451f19eb9f6c364b03e7bd2447d993b988dee916b",
   "src/content/articles/fa/A021-vaporized-hydrogen-peroxide-sterilization-fa.md":
-    "7edaf947148c9b3f430d2c448999f39ec4f8a061e9f41ce21c5e0e12acc74132",
+    "3a4f1674d6a90016ed232094f73dfe0ff2540bf2c8fdc20237f5cf87dfebd2dd",
   "src/content/articles/fa/A025-ethylene-oxide-sterilization-fa.md":
     "2309422ba79e61512602655415b6bd8b5550e997221994fbf1427e35095fe350",
   "src/content/articles/fa/A029-bowie-dick-testing-fa.md":
@@ -59,7 +59,7 @@ const ARTICLE_HASHES: Record<string, string> = {
   "src/content/articles/en/A012-chemical-vs-biological-indicators-en.md":
     "8ddf0961a3f6d0550ba810bbda5bde0cc6da77e8ab3329ddedd3177521f48791",
   "src/content/articles/en/A021-vaporized-hydrogen-peroxide-sterilization-en.md":
-    "de6b6e8f21a6442b78c875546dc1fa7febdb59b7914e76786e70e44fa3f30d41",
+    "c1836ca655af10b1ad4ae74cc6ae31a9e24fae695f5216ffc8c172c04de7c3e6",
   "src/content/articles/en/A025-ethylene-oxide-sterilization-en.md":
     "e357caab6b9693c8a65cd0de167b48c42b398f3a5c718800217caf7e6f00d84c",
   "src/content/articles/en/A029-bowie-dick-testing-en.md":
@@ -141,8 +141,10 @@ describe("private bilingual Knowledge Center preview (PROMPT-024)", () => {
     const a021 = articles.filter((entry: any) => entry.id === "A021");
     for (const entry of a021) {
       const refs = entry.references as { number: number; url: string }[];
+      expect(refs.map((r) => r.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14]);
+      expect(refs.map((r) => r.number)).not.toContain(9);
       expect(refs.find((r) => r.number === 3)?.url).toBe("https://www.iso.org/standard/88921.html");
-      expect(refs.find((r) => r.number === 9)?.url).toBe("https://www.iso.org/standard/88921.html");
+      expect(refs.find((r) => r.number === 14)?.url).toBe("https://www.iso.org/standard/44954.html");
     }
   });
 
@@ -244,14 +246,17 @@ describe("private bilingual Knowledge Center preview (PROMPT-024)", () => {
     }
     expect(a001.data.relatedArticles).toEqual(["A009", "A012", "A021", "A025", "A029", "A065"]);
 
-    // References remain clickable and uncited supplied [9] / [3]&[9] stay visible.
+    // References remain clickable: A002 keeps its open [9]; revised A021 has
+    // 13 references (1–8, 10–14), one [3] record and the added [14].
     const faA002 = readOut("articles/fa-A002-cleaning-disinfection-sterilization.html");
     expect(faA002).toContain('id="ref-9"');
     expect(faA002).toContain('class="kn-ref-link"');
     const faA021 = readOut("articles/fa-A021-vaporized-hydrogen-peroxide-sterilization.html");
     expect(faA021).toContain('id="ref-3"');
-    expect(faA021).toContain('id="ref-9"');
-    expect(faA021.match(/https:\/\/www\.iso\.org\/standard\/88921\.html/g)?.length ?? 0).toBeGreaterThanOrEqual(4);
+    expect(faA021).toContain('id="ref-14"');
+    expect(faA021).not.toContain('id="ref-9"');
+    expect(faA021.match(/class="kn-ref-link"/g)?.length ?? 0).toBe(13);
+    expect(faA021.match(/https:\/\/www\.iso\.org\/standard\/88921\.html/g)?.length ?? 0).toBe(2);
 
     // Related product mapping: only existing preview products; no steam/VH2O2 mismatch.
     expect(RELATED_PRODUCTS_BY_ARTICLE.A021).toEqual([]);
@@ -272,16 +277,16 @@ describe("private bilingual Knowledge Center preview (PROMPT-024)", () => {
 
     // Unified Persian terminology in preview copy and product links; old wording absent.
     expect(TERMINOLOGY_TERMS.map((term: any) => term.fa)).toEqual([
-      "برس شست‌وشوی آندوسکوپی",
+      "برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف",
+      "برس شست‌وشوی آندوسکوپی و کولونوسکوپی قابل استفاده مجدد",
       "برس شست‌وشوی کانولا",
-      "برس شست‌وشوی کولونوسکوپی",
     ]);
     const brushTitles = (KNOWLEDGE_PRODUCTS as any[])
       .filter((product) => product.slug.includes("endoscope-cleaning-brush"))
       .map((product) => product.title.fa);
     expect(brushTitles).toEqual([
-      "برس شست‌وشوی آندوسکوپی یک‌بارمصرف",
-      "برس شست‌وشوی آندوسکوپی قابل استفاده مجدد",
+      "برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف",
+      "برس شست‌وشوی آندوسکوپی و کولونوسکوپی قابل استفاده مجدد",
     ]);
     for (const rel of ["fa.html", "en.html", "products/fa.html", "products/en.html"]) {
       const html = readOut(rel);
@@ -289,8 +294,39 @@ describe("private bilingual Knowledge Center preview (PROMPT-024)", () => {
       expect(html).not.toContain("برس شوینده");
     }
     const productFa = readOut("products/fa-margal-single-use-endoscope-cleaning-brush.html");
-    expect(productFa).toContain("برس شست‌وشوی آندوسکوپی یک‌بارمصرف");
+    expect(productFa).toContain("برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف");
+    expect(productFa).toContain("۱٫۹ تا ۲ میلی‌متر");
+    expect(productFa).toContain("۵ میلی‌متر");
+    expect(productFa).toContain("یک برس در هر جعبه");
+    expect(productFa).toContain("کولونوسکوپی");
     expect(productFa).not.toContain("برس شوینده");
+    const proteinFa = readOut("products/fa-margal-surface-residual-protein-test.html");
+    expect(proteinFa).toContain("ProCheck-C");
+    expect(proteinFa).toContain("نه یکسان");
+    expect(proteinFa).toContain("۵۰ و ۱۰۰ واحد");
+    const proteinEn = readOut("products/en-margal-surface-residual-protein-test.html");
+    expect(proteinEn).toContain("ProCheck-C");
+    expect(proteinEn).toContain("not identical");
+    expect(proteinEn).toContain("50 and 100 units");
+    // A021 revised reference set and A002/A038 evolutionary context links remain intact.
+    const a021Fa = readOut("articles/fa-A021-vaporized-hydrogen-peroxide-sterilization.html");
+    expect(a021Fa).toContain('id="ref-14"');
+    expect(a021Fa).not.toContain('id="ref-9"');
+    expect(readOut("articles/fa-A002-cleaning-disinfection-sterilization.html")).toContain("margal-single-use-endoscope-cleaning-brush");
+    expect(readOut("articles/fa-A038-protein-residue-testing.html")).toContain("margal-surface-residual-protein-test");
+    for (const rel of [
+      "products/fa-margal-single-use-endoscope-cleaning-brush.html",
+      "products/en-margal-single-use-endoscope-cleaning-brush.html",
+      "products/fa-margal-reusable-endoscope-cleaning-brush.html",
+      "products/en-margal-reusable-endoscope-cleaning-brush.html",
+      "products/fa-margal-surface-residual-protein-test.html",
+      "products/en-margal-surface-residual-protein-test.html",
+    ]) {
+      const html = readOut(rel);
+      expect(html).toContain('class="spec-table"');
+      expect(html).toContain('<th scope="col">');
+      expect(html).not.toMatch(/2\.3|2\.5|2\.8|۲٫۳|۲٫۵|۲٫۸|30 s|30 seconds|۳۰ ثانیه|>20|>150|20 µg|150 µg/);
+    }
     expect(readOut("products/fa-4a-steam-type5-integrator.html")).toContain("صفحه چاپی ۲۱");
     expect(readOut("products/en-4a-steam-type5-integrator.html")).toContain("printed page 21");
 

@@ -1,0 +1,7 @@
+e63948c8d2a2f3ddf61ac1f22212d3f77fdfd0ad111d57a9459e161f21949760  MANUS-010/evidence/A021-source-corrections.md
+09e36d10d001b7e60bcc219a1e66bc4f0af0fdc93d8cfa2255fa50e7e53fd8fc  MANUS-010/evidence/MANUS-010-source-verification.csv
+71777752ffabe28be4975db5823cfa5f098ca04c91b1cc81ac44ea227627fbd1  MANUS-010/evidence/A021-review-questions.md
+cb31b549429dd15c4dfdd9d7e635ba8ebc05adc05bcbe3440c6184dc72868eb2  MANUS-010/articles/A021-en.md
+8ccf4c29933de9d7d643e90afcd632259a401eb88040713636d0bef190f89b3c  MANUS-010/articles/A021-fa.md
+0ae39da7727b552738ecf1accce9d8b38fe525f1dea7b9941a8904de2e6b6041  PROMPT-025.md
+0cb385734bd0308b895cb185232aeacc950f6bb1eac3d87b570997e396d0cdc8  owner-facts.md

@@ -61,14 +61,14 @@ const PRIVATE_TOKENS = [
   "NIKAN-Products-023",
   "NIKAN-022",
   "NIKAN-023",
+  "NIKAN-025",
+  "NIKAN-Review-025",
   "MARGAL-022",
   "visuals-023",
   "approvalStatus",
   "unapproved",
   "IRC",
   "cannula",
-  "colonoscope",
-  "کولونوسکوپ",
   "کانولا",
   "admin",
   "analytics",
@@ -129,10 +129,11 @@ function failImageHash(fail, absOut, attrs, expectedHash, label) {
   }
 }
 
-export function verifyProductPreview(outDir, { root = process.cwd() } = {}) {
+export function verifyProductPreview(outDir, { root = process.cwd(), externalBase } = {}) {
   const errors = [];
   const fail = (message) => errors.push(message);
   const absOut = path.resolve(root, outDir);
+  const absBase = externalBase ? path.resolve(root, externalBase) : absOut;
 
   const detailFiles = PREVIEW_PRODUCT_IDS.flatMap((id) => [
     `fa-${id}.html`,
@@ -222,6 +223,26 @@ export function verifyProductPreview(outDir, { root = process.cwd() } = {}) {
     for (const token of PRIVATE_TOKENS) {
       if (text.includes(token)) fail(`${rel}: private/forbidden marker found: ${token}`);
     }
+    for (const forbidden of [
+      "2.3",
+      "2.5",
+      "2.8",
+      "۲٫۳",
+      "۲٫۵",
+      "۲٫۸",
+      "30 s",
+      "30 seconds",
+      "۳۰ ثانیه",
+      ">20",
+      ">150",
+      "20 µg",
+      "150 µg",
+      "۲۰ میکرو",
+      "۱۵۰ میکرو",
+      "sterilgutkreislauf",
+    ]) {
+      if (text.includes(forbidden)) fail(`${rel}: unconfirmed or comparison-only value leaked: ${forbidden}`);
+    }
 
     // Check all local href/src/srcset targets and anchors (file:// resolution).
     const anchorIds = new Set([...text.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
@@ -250,7 +271,9 @@ export function verifyProductPreview(outDir, { root = process.cwd() } = {}) {
           continue;
         }
         const target = path.resolve(path.dirname(full), clean);
-        if (!target.startsWith(absOut + path.sep)) {
+        const insideOwn = target.startsWith(absOut + path.sep);
+        const insideExternal = absBase !== absOut && target.startsWith(absBase + path.sep);
+        if (!insideOwn && !insideExternal) {
           fail(`${rel}: reference escapes preview folder: ${reference}`);
           continue;
         }

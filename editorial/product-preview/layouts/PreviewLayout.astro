@@ -2,7 +2,13 @@
 import "../../../src/styles/global.css";
 import "../styles/preview.css";
 import BrandLogo from "../../../src/components/BrandLogo.astro";
-import { PREVIEW_COPY, homeFile } from "../../products/preview-data.mjs";
+import {
+  PREVIEW_COPY,
+  REVIEW_COMBINED,
+  homeFile,
+  reviewHomeHref,
+  reviewKnowledgeHref,
+} from "../../products/preview-data.mjs";
 
 interface Props {
   locale: "fa" | "en";
@@ -41,6 +47,12 @@ const otherLocale = isFa ? "en" : "fa";
           <ul>
             <li><a href={`${homeHref}#expertise`}>{copy.navExpertise}</a></li>
             <li><a href={`${homeHref}#collection`}>{copy.navCollection}</a></li>
+            {REVIEW_COMBINED && (
+              <>
+                <li><a href={reviewKnowledgeHref(locale)}>{copy.knowledgeSectionLink}</a></li>
+                <li><a href={reviewHomeHref()}>{copy.reviewHomeLink}</a></li>
+              </>
+            )}
           </ul>
         </nav>
         <div class="header-actions">
@@ -71,6 +83,12 @@ const otherLocale = isFa ? "en" : "fa";
               <li><a href={homeHref}>{copy.homeCrumb}</a></li>
               <li><a href={`${homeHref}#expertise`}>{copy.navExpertise}</a></li>
               <li><a href={`${homeHref}#collection`}>{copy.navCollection}</a></li>
+              {REVIEW_COMBINED && (
+                <>
+                  <li><a href={reviewKnowledgeHref(locale)}>{copy.knowledgeSectionLink}</a></li>
+                  <li><a href={reviewHomeHref()}>{copy.reviewHomeLink}</a></li>
+                </>
+              )}
               <li>
                 <a href={counterpartHref} hreflang={otherLocale} lang={otherLocale}>
                   {copy.otherLanguage}

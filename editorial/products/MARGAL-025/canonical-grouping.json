@@ -1,0 +1,20 @@
+{
+  "status": "proposed-private-only",
+  "approved": false,
+  "note": "Proposed canonical grouping recorded privately for future publication decisions. Existing IDs and URL slugs are preserved; no public route merge or alias redirect has been applied.",
+  "families": [
+    {
+      "family": "single-use-endoscope-colonoscope-cleaning-brush",
+      "proposedCanonicalId": "margal-single-use-endoscope-cleaning-brush",
+      "preservedAliasIds": ["margal-single-use-colonoscope-cleaning-brush"],
+      "publicationApproved": false
+    },
+    {
+      "family": "reusable-endoscope-colonoscope-cleaning-brush",
+      "proposedCanonicalId": "margal-reusable-endoscope-cleaning-brush",
+      "preservedAliasIds": ["margal-reusable-colonoscope-cleaning-brush"],
+      "publicationApproved": false
+    }
+  ],
+  "separateFamilies": ["margal-cannula-cleaning-brush", "margal-surface-residual-protein-test"]
+}
