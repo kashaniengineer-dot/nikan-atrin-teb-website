@@ -24,6 +24,7 @@ const BRAND_RELATIONSHIP_LABELS: Record<string, { fa: string; en: string }> = {
   },
   former: { fa: "نمایندگی پیشین", en: "Former representation" },
   historical: { fa: "رابطه تاریخی", en: "Historical relationship" },
+  own_manufactured: { fa: "تولید اختصاصی نیکان آترین طب", en: "Nikan Atrin Teb own-manufactured product" },
 };
 
 /**

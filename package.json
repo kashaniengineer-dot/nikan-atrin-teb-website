@@ -30,7 +30,9 @@
     "build:knowledge-preview": "node scripts/knowledge-preview.mjs",
     "verify:knowledge-preview": "node scripts/verify-knowledge-preview.mjs",
     "build:review-025": "node scripts/review-025.mjs",
-    "verify:review-025": "node scripts/verify-review-025.mjs"
+    "verify:review-025": "node scripts/verify-review-025.mjs",
+    "build:readiness-026": "node scripts/readiness-026.mjs",
+    "verify:readiness-026": "node scripts/verify-readiness-026.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.0",

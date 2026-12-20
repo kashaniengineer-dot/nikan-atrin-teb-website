@@ -68,6 +68,12 @@ python3 -m http.server 3000 --directory tests/.tmp/catalogue-preview
 
 Then open `/products/`, `/products/fixture-product-autoclave-fa/`, or `/en/products/`. The fixture catalogue includes an approved multi-variant product, an approved product with expired regulatory verification, and an unapproved draft that must not appear.
 
+## Readiness and future manufacturers (PROMPT-026)
+
+- The private readiness audit lives under `editorial/readiness-026/` and is packaged as git-ignored `NIKAN-Readiness-026.zip`; it never enters `src/pages`, `public/`, `dist/`, search indexes or sitemaps. `npm run build:readiness-026` / `verify:readiness-026` audit all 18 bilingual product families and keep every draft unapproved.
+- The catalogue stays data-driven for future manufacturers and imported lines: add localized brand/category records and product records using the existing schemas, the optional `manufacturer` field and variant `countryOfManufacture`. For NIKAN own-manufactured product brands, the additive brand relationship type `own_manufactured` is available in the schema, CMS select option, FA/EN brand pages and search labels. Existing brand types and records are unchanged.
+- Category navigation, brand filtering, product search, comparison, local quotation basket and reusable detail components (`ProductDetailView`, `ProductGallery`, `TechnicalSpecTable`, `ProductCard`) remain unchanged; drafts are still hidden by the fail-closed publication gate.
+
 ## Verification and limits
 
 - Unit tests cover normalization, filters/facets, comparison, regulatory/availability states and basket sanitization/limits.

@@ -205,6 +205,7 @@ export const brandSchema = z.object({
     "current_exclusive",
     "former",
     "historical",
+    "own_manufactured",
   ]),
   website: httpUrlSchema.optional(),
   notes: z.string().optional(),

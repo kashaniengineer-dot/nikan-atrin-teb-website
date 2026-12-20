@@ -1,5 +1,11 @@
 # Tasks
 
+## PROMPT-026 completed (catalogue readiness, private)
+- Created local branch `dev/catalogue-readiness-026` from `dev/content-product-025` at `c1c8f1f9835a43ee20b0913d39b9fd8c3649129f`; remote `main` verified at `d990353a6bcba0ff73df9083f6cb0404b7c26247` before starting and left unchanged.
+- Audited 18 bilingual product families (36 drafts), 2 brands, 6 categories, private images and 18 article drafts; produced private bilingual product readiness matrix (MD + CSV), Persian owner guide, P0/P1 publication checklist and concise report in `editorial/readiness-026/` and private `NIKAN-Readiness-026.zip`.
+- Added additive `own_manufactured` brand relationship type (schema/CMS/brand pages/search labels) for future NIKAN own-manufactured lines and regression tests; no public route, draft flag or existing record changed.
+- Added `build:readiness-026` / `verify:readiness-026` scripts and tests; no publication, merge, deploy, paid dependency or push to `main`.
+
 ## Phase 1 completed
 - Repository inspection.
 - Development branch creation.

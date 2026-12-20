@@ -204,7 +204,7 @@ collections:
       - { name: contentId, label: "شناسه پایدار محتوا", widget: string, required: true, i18n: duplicate }
       - { name: locale, label: "زبان", widget: hidden, default: "{{locale}}", i18n: true }
       - { name: name, label: "نام برند", widget: string, i18n: true, required: true }
-      - { name: relationshipType, label: "نوع رابطه تجاری", widget: select, options: [current_nonexclusive, current_exclusive, former, historical], default: current_nonexclusive, i18n: duplicate, hint: "نوع رابطه را دقیق و مطابق واقعیت انتخاب کنید." }
+      - { name: relationshipType, label: "نوع رابطه تجاری", widget: select, options: [current_nonexclusive, current_exclusive, former, historical, own_manufactured], default: current_nonexclusive, i18n: duplicate, hint: "نوع رابطه را دقیق و مطابق واقعیت انتخاب کنید؛ برای برند تولیدی خود نیکان «own_manufactured» را انتخاب کنید." }
       - { name: website, label: "وب‌سایت رسمی", widget: string, i18n: duplicate, required: false }
       - { name: notes, label: "یادداشت", widget: text, i18n: true, required: false }
       - { name: originalLocale, label: "زبان اصلی", widget: select, options: [fa, en], default: fa, i18n: true }

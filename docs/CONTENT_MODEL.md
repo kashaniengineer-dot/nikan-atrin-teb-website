@@ -52,7 +52,7 @@ Localized name, description, optional parent, SEO and publication fields.
 
 ### Brands
 
-Localized name, precise relationship type (`current_nonexclusive`, `current_exclusive`, `former`, `historical`), optional official website, notes and publication fields.
+Localized name, precise relationship type (`current_nonexclusive`, `current_exclusive`, `former`, `historical`, `own_manufactured`), optional official website, notes and publication fields. `own_manufactured` is an additive option for future NIKAN own-manufactured product brands; existing brand records are unchanged. Imported products continue to use the existing brand relationship types plus optional `manufacturer` and variant `countryOfManufacture`.
 
 ### Articles
 

@@ -30,9 +30,11 @@ const relLabel =
     ? "Current exclusive representation"
     : entry.data.relationshipType === "current_nonexclusive"
       ? "Current non-exclusive representation"
-      : entry.data.relationshipType === "former"
-        ? "Former representation"
-        : "Historical relationship";
+      : entry.data.relationshipType === "own_manufactured"
+        ? "Nikan Atrin Teb own-manufactured product"
+        : entry.data.relationshipType === "former"
+          ? "Former representation"
+          : "Historical relationship";
 
 const title = entry.data.name;
 const description = entry.data.notes ?? title;

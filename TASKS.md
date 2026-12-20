@@ -1,5 +1,7 @@
 # TASKS
 
+- [x] PROMPT-026: audit all product/catalogue evidence and create the private bilingual readiness matrix, Persian owner guide, prioritized publication checklist and concise report (`NIKAN-Readiness-026.zip`); add additive `own_manufactured` brand support and regression tests; keep all drafts unapproved, preserve all 18 article drafts, and do not modify `main`.
+- [ ] Owner: review `NIKAN-Readiness-026.zip` and answer the launch-scope, regulatory evidence, image-rights, bilingual approval, article-release and final-domain questions in the checklist.
 - [x] PROMPT-008: centralize fail-closed publication policy across every public surface.
 - [x] PROMPT-008: extend content models (translation origin, scientific governance, standards metadata, product variants/regulatory verification, rights, separate commercial approval).
 - [x] PROMPT-008: replace `entry.render()` with Astro 7 `render(entry)` and sanitize raw HTML.

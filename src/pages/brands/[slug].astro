@@ -30,9 +30,11 @@ const relLabel =
     ? "نمایندگی انحصاری فعلی"
     : entry.data.relationshipType === "current_nonexclusive"
       ? "نمایندگی غیرانحصاری فعلی"
-      : entry.data.relationshipType === "former"
-        ? "نمایندگی پیشین"
-        : "رابطه تاریخی";
+      : entry.data.relationshipType === "own_manufactured"
+        ? "تولید اختصاصی نیکان آترین طب"
+        : entry.data.relationshipType === "former"
+          ? "نمایندگی پیشین"
+          : "رابطه تاریخی";
 
 const title = entry.data.name;
 const description = entry.data.notes ?? title;
