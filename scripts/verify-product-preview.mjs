@@ -243,6 +243,14 @@ export function verifyProductPreview(outDir, { root = process.cwd(), externalBas
     ]) {
       if (text.includes(forbidden)) fail(`${rel}: unconfirmed or comparison-only value leaked: ${forbidden}`);
     }
+    if (/^(?:fa|en)-margal-(?:single-use|reusable)-endoscope-cleaning-brush\.html$/.test(rel)) {
+      const isFa = rel.startsWith("fa-");
+      for (const needle of isFa
+        ? ["طول برس", "۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر", "دوطرفه"]
+        : ["Brush lengths", "2300, 2500 and 2800 mm", "Double-ended"]) {
+        if (!text.includes(needle)) fail(`${rel}: confirmed brush specification missing: ${needle}`);
+      }
+    }
 
     // Check all local href/src/srcset targets and anchors (file:// resolution).
     const anchorIds = new Set([...text.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));

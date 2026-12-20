@@ -421,6 +421,10 @@ describe("real content pilot drafts", () => {
             expect(parsed.title).toContain(isFa ? "آندوسکوپی و کولونوسکوپی" : "endoscope and colonoscope");
             expect(facts).toContain(isFa ? "۱٫۹ تا ۲ میلی‌متر" : "1.9–2 mm");
             expect(facts).toContain(isFa ? "۵ میلی‌متر" : "5 mm");
+            expect(facts).toContain(
+              isFa ? "۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر" : "2300, 2500 and 2800 mm",
+            );
+            expect(facts).toContain(isFa ? "دوطرفه" : "Double-ended");
             expect(facts).toContain(isFa ? "نایلون" : "Nylon");
             expect(facts).toContain(isFa ? "یک برس در هر جعبه" : "One brush per box");
             if (expected.contentId.includes("single-use")) {
@@ -428,7 +432,7 @@ describe("real content pilot drafts", () => {
             } else {
               expect(facts).toContain(isFa ? "فولاد ضد زنگ" : "Stainless steel");
             }
-            // Unconfirmed size values, cycle times, thresholds and competitor URLs stay private notes only.
+            // Unitless old size forms, cycle times, thresholds and competitor URLs stay out of records.
             expect(facts).not.toMatch(/2\.3|2\.5|2\.8|۲٫۳|۲٫۵|۲٫۸|30 s|>20|>150|20 µg|150 µg|sterilgut/i);
           } else {
             expect(facts).toContain("ProCheck-C");

@@ -332,8 +332,8 @@ export function verifyReview025(outDir, { root = process.cwd() } = {}) {
       const reusable = read(`${surface}/${locale}-margal-reusable-endoscope-cleaning-brush.html`);
       const protein = read(`${surface}/${locale}-margal-surface-residual-protein-test.html`);
       for (const [label, html, needles] of [
-        ["single-use brush", single, isFa ? ["برس شست‌وشوی آندوسکوپی و کولونوسکوپی", "۱٫۹ تا ۲ میلی‌متر", "۵ میلی‌متر", "نایلون", "پلی‌پروپیلن و پلی‌آمید", "یک برس در هر جعبه"] : ["endoscope and colonoscope", "1.9–2 mm", "5 mm", "Nylon", "Polypropylene and polyamide", "One brush per box"]],
-        ["reusable brush", reusable, isFa ? ["برس شست‌وشوی آندوسکوپی و کولونوسکوپی", "۱٫۹ تا ۲ میلی‌متر", "۵ میلی‌متر", "نایلون", "فولاد ضد زنگ", "یک برس در هر جعبه"] : ["endoscope and colonoscope", "1.9–2 mm", "5 mm", "Nylon", "Stainless steel", "One brush per box"]],
+        ["single-use brush", single, isFa ? ["برس شست‌وشوی آندوسکوپی و کولونوسکوپی", "۱٫۹ تا ۲ میلی‌متر", "۵ میلی‌متر", "۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر", "دوطرفه", "نایلون", "پلی‌پروپیلن و پلی‌آمید", "یک برس در هر جعبه"] : ["endoscope and colonoscope", "1.9–2 mm", "5 mm", "2300, 2500 and 2800 mm", "Double-ended", "Nylon", "Polypropylene and polyamide", "One brush per box"]],
+        ["reusable brush", reusable, isFa ? ["برس شست‌وشوی آندوسکوپی و کولونوسکوپی", "۱٫۹ تا ۲ میلی‌متر", "۵ میلی‌متر", "۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر", "دوطرفه", "نایلون", "فولاد ضد زنگ", "یک برس در هر جعبه"] : ["endoscope and colonoscope", "1.9–2 mm", "5 mm", "2300, 2500 and 2800 mm", "Double-ended", "Nylon", "Stainless steel", "One brush per box"]],
         ["protein test", protein, isFa ? ["ProCheck-C", "نه یکسان", "۵۰ و ۱۰۰ واحد", "پایش کیفیت پاک‌سازی"] : ["ProCheck-C", "not identical", "50 and 100 units", "Cleaning-quality monitoring"]],
       ]) {
         for (const needle of needles) {

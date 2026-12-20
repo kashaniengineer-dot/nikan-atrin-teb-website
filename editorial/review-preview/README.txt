@@ -45,7 +45,7 @@ SAFEGUARDS
 - A002 reference [9] remains an open editorial review item.
 - MARGAL product facts come from owner-provided information dated
   20 December 2026; they are not regulatory or IFU verification.
-- Unclassified size values and comparator-only values are kept in private
+- Comparator-only values and other unconfirmed details remain in private
   editorial notes only and are not rendered as product claims.
 - The combined entry page is not part of the public site output. Do not
   publish, merge or deploy this archive.

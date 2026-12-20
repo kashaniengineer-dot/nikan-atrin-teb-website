@@ -297,7 +297,12 @@ describe("private bilingual Knowledge Center preview (PROMPT-024)", () => {
     expect(productFa).toContain("برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف");
     expect(productFa).toContain("۱٫۹ تا ۲ میلی‌متر");
     expect(productFa).toContain("۵ میلی‌متر");
+    expect(productFa).toContain("۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر");
+    expect(productFa).toContain("دوطرفه");
     expect(productFa).toContain("یک برس در هر جعبه");
+    const productEn = readOut("products/en-margal-reusable-endoscope-cleaning-brush.html");
+    expect(productEn).toContain("2300, 2500 and 2800 mm");
+    expect(productEn).toContain("Double-ended");
     expect(productFa).toContain("کولونوسکوپی");
     expect(productFa).not.toContain("برس شوینده");
     const proteinFa = readOut("products/fa-margal-surface-residual-protein-test.html");

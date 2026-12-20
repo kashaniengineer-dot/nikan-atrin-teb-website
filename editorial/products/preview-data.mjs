@@ -203,6 +203,17 @@ export const PREVIEW_PRODUCTS = [
         value: { fa: "۵ میلی‌متر", en: "5 mm" },
       },
       {
+        label: { fa: "طول برس", en: "Brush lengths" },
+        value: {
+          fa: "۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر (تأیید مالک)",
+          en: "2300, 2500 and 2800 mm (owner confirmation)",
+        },
+      },
+      {
+        label: { fa: "طراحی", en: "Design" },
+        value: { fa: "دوطرفه (تأیید مالک)", en: "Double-ended (owner confirmation)" },
+      },
+      {
         label: { fa: "جنس موها", en: "Bristles" },
         value: { fa: "نایلون", en: "Nylon" },
       },
@@ -222,8 +233,8 @@ export const PREVIEW_PRODUCTS = [
       },
     ],
     sourceNote: {
-      fa: "منبع اطلاعات: اطلاعات ارائه‌شده مالک، ۲۰ دسامبر ۲۰۲۶ (ورودی تحریریه خصوصی؛ تأییدیه مقرراتی، IFU یا تأیید انتشار نیست). طول کاری، نقشه اندازه به مدل و IFU هنوز تأیید نشده است.",
-      en: "Information source: owner-provided product facts, 20 December 2026 (private editorial input; not regulatory or IFU verification or publication approval). Working length, size-to-model mapping and IFU are not yet confirmed.",
+      fa: "منبع اطلاعات: اطلاعات ارائه‌شده مالک، ۲۰ دسامبر ۲۰۲۶ (ورودی تحریریه خصوصی؛ تأییدیه مقرراتی، IFU یا تأیید انتشار نیست). تخصیص مواد به هر قطعه، نقشه طول به مدل و IFU هنوز تأیید نشده است.",
+      en: "Information source: owner-provided product facts, 20 December 2026 (private editorial input; not regulatory or IFU verification or publication approval). Component material allocation, length-to-model mapping and IFU are not yet confirmed.",
     },
     educationalArticleId: "A002",
     imageId: "margal-single-use-brush",
@@ -258,6 +269,17 @@ export const PREVIEW_PRODUCTS = [
         value: { fa: "۵ میلی‌متر", en: "5 mm" },
       },
       {
+        label: { fa: "طول برس", en: "Brush lengths" },
+        value: {
+          fa: "۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر (تأیید مالک)",
+          en: "2300, 2500 and 2800 mm (owner confirmation)",
+        },
+      },
+      {
+        label: { fa: "طراحی", en: "Design" },
+        value: { fa: "دوطرفه (تأیید مالک)", en: "Double-ended (owner confirmation)" },
+      },
+      {
         label: { fa: "جنس موها", en: "Bristles" },
         value: { fa: "نایلون", en: "Nylon" },
       },
@@ -277,8 +299,8 @@ export const PREVIEW_PRODUCTS = [
       },
     ],
     sourceNote: {
-      fa: "منبع اطلاعات: اطلاعات ارائه‌شده مالک، ۲۰ دسامبر ۲۰۲۶ (ورودی تحریریه خصوصی؛ تأییدیه مقرراتی، IFU یا تأیید انتشار نیست). طول کاری، نقشه اندازه به مدل، دستورالعمل استفاده مجدد و IFU هنوز تأیید نشده است.",
-      en: "Information source: owner-provided product facts, 20 December 2026 (private editorial input; not regulatory or IFU verification or publication approval). Working length, size-to-model mapping, reuse instructions and IFU are not yet confirmed.",
+      fa: "منبع اطلاعات: اطلاعات ارائه‌شده مالک، ۲۰ دسامبر ۲۰۲۶ (ورودی تحریریه خصوصی؛ تأییدیه مقرراتی، IFU یا تأیید انتشار نیست). تخصیص مواد به هر قطعه، نقشه طول به مدل، دستورالعمل استفاده مجدد، حد چرخه و IFU هنوز تأیید نشده است.",
+      en: "Information source: owner-provided product facts, 20 December 2026 (private editorial input; not regulatory or IFU verification or publication approval). Component material allocation, length-to-model mapping, reuse instructions, cycle limit and IFU are not yet confirmed.",
     },
     educationalArticleId: "A002",
     imageId: "margal-reusable-brush",

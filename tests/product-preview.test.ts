@@ -322,6 +322,10 @@ describe("private bilingual product preview (PROMPT-022 / PROMPT-023)", () => {
         if (id.includes("cleaning-brush")) {
           expect(html).toContain(locale === "fa" ? "۱٫۹ تا ۲ میلی‌متر" : "1.9–2 mm");
           expect(html).toContain(locale === "fa" ? "۵ میلی‌متر" : "5 mm");
+          expect(html).toContain(
+            locale === "fa" ? "۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر" : "2300, 2500 and 2800 mm",
+          );
+          expect(html).toContain(locale === "fa" ? "دوطرفه" : "Double-ended");
           expect(html).toContain(locale === "fa" ? "یک برس در هر جعبه" : "One brush per box");
           expect(html).toContain(locale === "fa" ? "آندوسکوپی و کولونوسکوپی" : "endoscope and colonoscope");
           expect(html).toContain(locale === "fa" ? "نایلون" : "Nylon");

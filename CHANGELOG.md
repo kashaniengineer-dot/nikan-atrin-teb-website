@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.1 - Owner clarification for MARGAL brush lengths and double-ended design
+- Applied the owner clarification to all four single-use/reusable endoscope/colonoscope brush draft IDs (FA/EN) in their existing family-level variant containers: brush lengths 2300, 2500 and 2800 mm and double-ended design; descriptions, private preview facts, source notes and private review notes updated. The old unitless size values remain only as a superseded private crosswalk; no length-to-model/SKU mapping, compatibility, approvals or publication flags changed.
+- Updated product/knowledge preview verifiers, review-025 verifier, tests and docs; rebuilt private previews and `NIKAN-Review-025.zip`. All drafts remain `draft` with `publicationApproved: false`; no merge, deploy, publication, public-output or paid-service change.
+
 ## 0.19.0 - PROMPT-025 MANUS-010 A021 corrections, MARGAL owner facts and combined offline review
 - Archived the complete `NIKAN-025.zip` source pack privately under `editorial/knowledge/MANUS-010/` (all seven files match supplied `SHA256SUMS.txt`) and moved suggested-illustration notes to `editorial/knowledge/MANUS-010/editorial-notes/` as unapproved internal notes.
 - Revised existing A021 FA/EN draft bodies from MANUS-010 while preserving IDs, slugs, schema and gates: 13 references labelled 1–8 and 10–14, duplicate [9] removed, [3] preserved, [14] added, source-check date updated; A002 [9] and all draft/unapproved flags remain.

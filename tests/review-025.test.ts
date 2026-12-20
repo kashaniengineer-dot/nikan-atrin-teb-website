@@ -150,7 +150,17 @@ describe("PROMPT-025 revisions, private archives and combined offline review", (
     }
 
     const notes = fs.readFileSync(path.join(margalNotesRoot, "README.md"), "utf8");
-    for (const privateValue of ["2.3", "2.5", "2.8", "30 s", "20 µg", "150 µg", "not MARGAL claims"]) {
+    for (const privateValue of [
+      "2300, 2500 and 2800 mm",
+      "double-ended",
+      "2.3",
+      "2.5",
+      "2.8",
+      "30 s",
+      "20 µg",
+      "150 µg",
+      "not MARGAL claims",
+    ]) {
       expect(notes).toContain(privateValue);
     }
     // Product source records and public output never render private/comparison values.
@@ -161,6 +171,10 @@ describe("PROMPT-025 revisions, private archives and combined offline review", (
         const raw = fs.readFileSync(path.join(productDir, locale, entry), "utf8");
         expect(raw).not.toMatch(/2\.3|2\.5|2\.8|۲٫۳|۲٫۵|۲٫۸|30 s|30 seconds|>20|>150|20 µg|150 µg|sterilgut/i);
         expect(raw).not.toContain("ProCheck-C (Hücker");
+        if (/margal-(?:single-use|reusable)-(?:endoscope|colonoscope)-cleaning-brush/.test(entry)) {
+          expect(raw).toContain(locale === "fa" ? "۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر" : "2300, 2500 and 2800 mm");
+          expect(raw).toContain(locale === "fa" ? "دوطرفه" : "Double-ended");
+        }
       }
     }
     const publicDirs = ["public", "dist"].map((name) => path.join(root, name)).filter((dir) => fs.existsSync(dir));
@@ -202,7 +216,12 @@ describe("PROMPT-025 revisions, private archives and combined offline review", (
         expect(productHtml).toContain('<th scope="col">');
         expect(productHtml).toContain(locale === "fa" ? "۱٫۹ تا ۲ میلی‌متر" : "1.9–2 mm");
         expect(productHtml).toContain(locale === "fa" ? "۵ میلی‌متر" : "5 mm");
+        expect(productHtml).toContain(locale === "fa" ? "۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر" : "2300, 2500 and 2800 mm");
+        expect(productHtml).toContain(locale === "fa" ? "دوطرفه" : "Double-ended");
         expect(productHtml).toContain(locale === "fa" ? "آندوسکوپی و کولونوسکوپی" : "endoscope and colonoscope");
+        const knowledgeProductHtml = read(`knowledge/products/${locale}-${slug}.html`);
+        expect(knowledgeProductHtml).toContain(locale === "fa" ? "۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر" : "2300, 2500 and 2800 mm");
+        expect(knowledgeProductHtml).toContain(locale === "fa" ? "دوطرفه" : "Double-ended");
       }
       const proteinHtml = read(`products/${locale}-margal-surface-residual-protein-test.html`);
       expect(proteinHtml).toContain(`../knowledge/articles/${locale}-A038-protein-residue-testing.html`);

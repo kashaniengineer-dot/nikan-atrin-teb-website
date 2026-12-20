@@ -518,7 +518,7 @@ export const KNOWLEDGE_COPY = {
       idLabel: "شناسه محصول",
       statusLabel: "وضعیت انتشار",
       productDraftNotice:
-        "این محصول پیش‌نویس و تأییدنشده است و منتشر نشده است. پیوند آن از مقاله به معنای تأیید علمی، تأیید سازگاری با چرخه یا ادعای عملکرد نیست. مقادیر MARGAL از اطلاعات مالک آمده و طول کاری، نقشه اندازه به مدل، واحد شمارش، دستورالعمل IFU و تأییدیه‌ها هنوز روشن نیست.",
+        "این محصول پیش‌نویس و تأییدنشده است و منتشر نشده است. پیوند آن از مقاله به معنای تأیید علمی، تأیید سازگاری با چرخه یا ادعای عملکرد نیست. مقادیر MARGAL از اطلاعات مالک آمده و نقشه طول به مدل، تخصیص مواد به هر قطعه، واحد شمارش، دستورالعمل IFU و تأییدیه‌ها هنوز روشن نیست.",
       factsCaption: "مشخصات محصول",
       factHeaderItem: "مشخصه",
       factHeaderValue: "مقدار",
@@ -703,7 +703,7 @@ export const KNOWLEDGE_COPY = {
       idLabel: "Product ID",
       statusLabel: "Publication status",
       productDraftNotice:
-        "This product is a draft, unapproved and not published. Linking it from an article does not mean scientific approval, cycle-compatibility approval or a performance claim. MARGAL values come from owner-provided facts; working length, size-to-model mapping, counting unit, IFU instructions and approvals are not yet confirmed.",
+        "This product is a draft, unapproved and not published. Linking it from an article does not mean scientific approval, cycle-compatibility approval or a performance claim. MARGAL values come from owner-provided facts; length-to-model mapping, component material allocation, counting unit, IFU instructions and approvals are not yet confirmed.",
       factsCaption: "Product details",
       factHeaderItem: "Item",
       factHeaderValue: "Value",
