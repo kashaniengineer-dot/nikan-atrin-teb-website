@@ -3,7 +3,7 @@ import path from "node:path";
 import { parse as parseYaml } from "yaml";
 
 // Offline verifier for the private Readiness 026 package. It checks that all
-// 18 bilingual product families are represented with both names and honest
+// 16 bilingual product families are represented with both names and honest
 // statuses, that key provenance labels exist, and that comparison-only or
 // superseded numeric values are never rendered.
 
@@ -72,7 +72,7 @@ export function verifyReadiness026(outDir, { root = process.cwd() } = {}) {
   const faArticles = readLocale(path.join(root, "src/content/articles"), "fa");
   const enArticles = readLocale(path.join(root, "src/content/articles"), "en");
   const ids = Object.keys(faProducts).sort();
-  if (ids.length !== 18) fail(`Expected 18 product families in content, found ${ids.length}`);
+  if (ids.length !== 16) fail(`Expected 16 product families in content, found ${ids.length}`);
   if (JSON.stringify(ids) !== JSON.stringify(Object.keys(enProducts).sort())) {
     fail("Persian and English product content IDs do not match");
   }
@@ -87,13 +87,17 @@ export function verifyReadiness026(outDir, { root = process.cwd() } = {}) {
         fail(`${locale}/${id}: missing product record`);
         continue;
       }
-      if (record.status !== "draft") fail(`${locale}/${id}: status must stay draft`);
-      if (record.publicationApproved !== false) fail(`${locale}/${id}: publicationApproved must stay false`);
-      if (record.translationReviewStatus !== "not_started") fail(`${locale}/${id}: translation review must stay not_started`);
-      if (record.regulatoryVerification?.status === "verified") fail(`${locale}/${id}: regulatory status cannot be verified yet`);
-      if (record.commercialAvailability) fail(`${locale}/${id}: commercial availability cannot be filled yet`);
+      if (!["draft", "published"].includes(record.status)) fail(`${locale}/${id}: unexpected status`);
+      if (record.publicationApproved !== (record.status === "published")) fail(`${locale}/${id}: publicationApproved must match publication status`);
+      if (record.status === "draft" && record.translationReviewStatus !== "not_started") fail(`${locale}/${id}: draft translation review must stay not_started`);
+      if (record.translationReviewStatus === "approved" && !record.translationApproval) fail(`${locale}/${id}: approved translation lacks a translationApproval record`);
+      if (record.regulatoryVerification?.status === "verified") fail(`${locale}/${id}: independent regulatory verification is not recorded`);
+      if (record.regulatoryVerification?.status && !["owner_confirmed", "not_verified"].includes(record.regulatoryVerification.status)) {
+        fail(`${locale}/${id}: unexpected regulatory status`);
+      }
+      if (record.commercialAvailability) fail(`${locale}/${id}: commercial availability must stay unrecorded`);
       for (const image of record.images ?? []) {
-        if (image.publicationApproved === true) fail(`${locale}/${id}: image cannot be publication-approved`);
+        if (record.status === "draft" && image.publicationApproved === true) fail(`${locale}/${id}: draft image cannot be publication-approved`);
       }
       for (const doc of record.documents ?? []) {
         if (doc.publicationApproved === true) fail(`${locale}/${id}: document cannot be publication-approved`);
@@ -134,8 +138,8 @@ export function verifyReadiness026(outDir, { root = process.cwd() } = {}) {
     ]) {
       if (!matrix.includes(header)) fail(`Matrix missing required label/column: ${header}`);
     }
-    if (matrix.includes("UNAPPROVED") === false) fail("Matrix missing unapproved status warning");
-    if (!matrix.includes("NOT FOR PUBLICATION")) fail("Matrix missing not-for-publication warning");
+    if (!matrix.includes("INTERNAL REVIEW ONLY")) fail("Matrix missing internal-review warning");
+    if (!matrix.includes("PRIVATE")) fail("Matrix missing private warning");
 
     for (const id of ids) {
       if (!matrix.includes(`### ${id}`)) fail(`Matrix missing per-product section for ${id}`);
@@ -152,11 +156,13 @@ export function verifyReadiness026(outDir, { root = process.cwd() } = {}) {
       const rowLine = matrix.split(/\r?\n/).find((line) => line.startsWith(`| ${id} |`));
       if (!rowLine) fail(`Matrix missing table row for ${id}`);
       else {
-        if (!rowLine.includes("draft")) fail(`Matrix row for ${id} missing draft status`);
-        if (!rowLine.includes("publicationApproved=false")) fail(`Matrix row for ${id} missing unapproved flag`);
-        if (!rowLine.includes("not_started")) fail(`Matrix row for ${id} missing translation status`);
-        if (!rowLine.includes("not_verified") && !rowLine.includes("ثبت‌نشده")) {
-          fail(`Matrix row for ${id} missing honest regulatory status`);
+        if (!rowLine.includes(fa.status)) fail(`Matrix row for ${id} missing publication status`);
+        if (!rowLine.includes(`publicationApproved=${fa.publicationApproved === true ? "true" : "false"}`)) fail(`Matrix row for ${id} missing publication approval flag`);
+        if (!rowLine.includes(fa.translationReviewStatus ?? "not_started")) fail(`Matrix row for ${id} missing translation status`);
+        if (fa.regulatoryVerification?.status) {
+          if (!rowLine.includes(fa.regulatoryVerification.status)) fail(`Matrix row for ${id} missing honest regulatory status`);
+        } else if (!rowLine.includes("ثبت‌نشده") && !rowLine.includes("not recorded")) {
+          fail(`Matrix row for ${id} missing regulatory status`);
         }
         if (!rowLine.includes("not recorded") && !rowLine.includes("ثبت‌نشده")) {
           fail(`Matrix row for ${id} missing commercial availability status`);
@@ -184,12 +190,12 @@ export function verifyReadiness026(outDir, { root = process.cwd() } = {}) {
       if (matrix.includes(forbidden)) fail(`Matrix renders forbidden comparison/superseded value: ${forbidden}`);
     }
     const rowsCount = matrix.split(/\r?\n/).filter((line) => /^\| (?:4a|margal)-/.test(line)).length;
-    if (rowsCount !== 18) fail(`Expected 18 product rows in matrix table, found ${rowsCount}`);
+    if (rowsCount !== 16) fail(`Expected 16 product rows in matrix table, found ${rowsCount}`);
   }
 
   if (csv) {
     const csvLines = csv.trim().split(/\r?\n/);
-    if (csvLines.length !== 19) fail(`Expected CSV header + 18 product rows, found ${csvLines.length} lines`);
+    if (csvLines.length !== 17) fail(`Expected CSV header + 16 product rows, found ${csvLines.length} lines`);
     for (const id of ids) {
       if (!csv.includes(`"${id}"`)) fail(`CSV missing product ${id}`);
     }

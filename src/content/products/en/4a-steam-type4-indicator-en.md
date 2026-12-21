@@ -1,8 +1,9 @@
 ---
 contentId: 4a-steam-type4-indicator
 locale: en
+catalogueCode: "4AC4"
 title: "4A Type 4 Steam Chemical Indicators"
-description: "Draft record for the 4A Type 4 Steam Chemical Indicators family from the official 4A Medical Product Catalogue, printed page 20. The page lists standard, self-adhesive and perforated forms; it states use inside packages during steam sterilization, a colour change to the reference colour when multiple parameters are obtained, and water-based non-toxic paint. No individual variant REFs or dimensions are listed. Stock, regulatory verification and publication approval are not recorded."
+description: "4A Type 4 Steam Chemical Indicators family from the official 4A Medical Product Catalogue, printed page 20. The page lists standard, self-adhesive and perforated forms; it states use inside packages during steam sterilization, a colour change to the reference colour when multiple parameters are obtained, and water-based non-toxic paint. No individual variant REFs or dimensions are listed."
 brand: 4a
 manufacturer: "4A Medical"
 category: chemical-indicators
@@ -86,11 +87,11 @@ images:
     provenance: "Extracted from the official 4A Medical Product Catalogue, Type 4 Steam Chemical Indicator page (printed p. 20); supplied by the Nikan Atrin Teb owner. The photo shows the Type 4 steam chemical indicator family and is not assigned to one variant form."
     rights:
       holder: "4A Medical"
-      license: "Owner-authorized use of an official 4A catalogue image for the NIKAN catalogue; final publication review pending."
+      license: "Owner-authorized use of official 4A catalogue images for the NIKAN catalogue; publication approved by the owner for V1.0 on 2026-12-21."
       classification: other
-      verifiedAt: "2026-12-17"
-      notes: "Publication approval is intentionally false pending final owner and rights review. Source image: media/source/4A/page-20-type4-steam-indicator.jpeg."
-    publicationApproved: false
+      verifiedAt: "2026-12-21"
+      notes: "Publication approved by the NIKAN ATRIN TEB owner for V1.0 on 2026-12-21. Source image: media/source/4A/page-20-type4-steam-indicator.jpeg."
+    publicationApproved: true
 documents:
   - type: catalogue
     url: "/media/source/4A/4A_MedicalCatalogue_official.pdf"
@@ -99,7 +100,7 @@ documents:
       holder: "4A Medical"
       license: "Internal reference use only. The complete catalogue must not be published."
       classification: official_source
-      verifiedAt: "2026-12-17"
+      verifiedAt: "2026-12-21"
       notes: "Raw source document is stored under media/source/4A/ and is not copied to public output."
     publicationApproved: false
 evidence:
@@ -116,11 +117,18 @@ evidence:
   - field: "documents[0]"
     page: 1
 regulatoryVerification:
-  status: not_verified
-  notes: "Catalogue inclusion is not regulatory approval or verification. Historical registration records are not treated as current approval. No current registration, approval or licence evidence has been reviewed."
-status: draft
-publicationApproved: false
+  status: owner_confirmed
+  verifiedAt: "2026-12-21"
+  verifiedBy: "Nikan Atrin Teb owner"
+  notes: "Match of this 4A product against the owner-supplied IRC spreadsheet is recorded as owner-confirmed evidence; this is not independent regulatory verification."
+status: published
+publicationApproved: true
 originalLocale: fa
 isTranslation: true
-translationReviewStatus: not_started
+translationReviewStatus: approved
+translationApproval:
+  sourceLocale: fa
+  targetLocale: en
+  approvedBy: "Nikan Atrin Teb owner"
+  approvedAt: "2026-12-21"
 ---

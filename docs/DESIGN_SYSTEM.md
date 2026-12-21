@@ -171,3 +171,7 @@ Scale based on 0.25rem increments: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32.
 - Mirrored arrow icons and RTL letter-spacing resets are applied where needed.
 - Persian and English homepages share the same component structure and design tokens; only copy and localized links differ.
 - Private combined review (PROMPT-025) adds a static offline entry page (`editorial/review-preview/index.html`) that reuses the approved Logo 06, local Vazirmatn/Inter fonts and the same navy/teal/paper palette with private-draft amber banners. Product and knowledge previews gain combined-only navigation links between sections and back to the entry; `TechnicalSpecTable.astro` accepts optional localized column headers used only by private previews, so public spec tables remain unchanged. Confirmed MARGAL facts render in the existing spec-table component; the A002/A038 educational-context block uses the same card/type hierarchy and preview-only CSS.
+
+## Contact pages and 404 (V1.0)
+- The bilingual contact and about pages use the existing Logo 06, palette, typography, spacing and RTL/LTR layout tokens; no visual identity was redesigned. The custom `404.html` page is bilingual, noindex, and routed to the homepages, catalogue and contact pages with the same design tokens. Product quotation CTAs reuse existing button styles.
+

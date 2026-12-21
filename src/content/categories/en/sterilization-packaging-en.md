@@ -2,10 +2,15 @@
 contentId: sterilization-packaging
 locale: en
 name: "Sterilization packaging"
-description: "Draft category for sterile packaging products, including paper and Tyvek reels. Publication and category completion require owner approval."
-status: draft
-publicationApproved: false
+description: "Paper and Tyvek sterilization packaging reels for packing medical instruments and supplies."
+status: published
+publicationApproved: true
 originalLocale: fa
 isTranslation: true
-translationReviewStatus: not_started
+translationReviewStatus: approved
+translationApproval:
+  sourceLocale: fa
+  targetLocale: en
+  approvedBy: "Nikan Atrin Teb owner"
+  approvedAt: "2026-12-21"
 ---

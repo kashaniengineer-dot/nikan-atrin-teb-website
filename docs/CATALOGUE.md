@@ -1,5 +1,10 @@
 # Catalogue Experience (PROMPT-009)
 
+## V1.0 launch catalogue (PROMPT-027)
+- The release candidate publishes 11 owner-authorized 4A Medical CSSD product families and two consolidated MARGAL double-ended brush families (single-use and reusable); 13 bilingual product families total. Products requiring further owner approval (surface residual protein test, cannula cleaning brush, surgical instrument rust/silicate remover) remain drafts and are not built.
+- Additive `catalogueCode` stores confirmed catalogue-level codes where available; additive `regulatoryVerification.status: owner_confirmed` records the owner-confirmed IRC spreadsheet match for 4A CSSD records only, not independent regulatory verification. No IRC numbers were invented.
+- Product quote CTAs and the quotation list provide product-specific WhatsApp links (`wa.me/989122864678`) prefilled with product names and confirmed codes, plus telephone and email alternatives. No payment, backend or nonfunctional form is added.
+
 Date: 2026-12-15. Scope: bilingual product catalogue on top of the fail-closed publication policy from PROMPT-008. No real product specifications, pricing, stock, certifications or compatibility claims were added.
 
 ## Routes
@@ -52,9 +57,9 @@ Category, brand, product and asset data come only from public entries resolved t
 ## Local quotation basket
 
 - Stores product-only request lines in browser storage under `nikan.catalogue.quotation.v1`.
-- Allowed item fields: `productId`, `slug`, `locale`, `title`, optional `variantRef`, optional `variantLabel`, `quantity`.
+- Allowed item fields: `productId`, `slug`, `locale`, `title`, optional `catalogueCode`, optional `variantRef`, optional `variantLabel`, `quantity`. The confirmed `catalogueCode` is kept so basket WhatsApp/email requests include the product code; old stored items without it remain valid.
 - Limits: up to 30 items and quantity 1–999; stored data is sanitized on read.
-- No personal information is requested or stored. The basket is not an order and sends nothing to a server. It produces a copyable request summary containing only product identifiers/labels and quantities.
+- No personal information is requested or stored. The basket is not an order and sends nothing to a server. It produces a copyable request summary containing only product names, confirmed catalogue codes, variant labels/REFs and quantities.
 - Clearing the basket removes the stored items.
 
 ## Fixtures and preview

@@ -58,6 +58,7 @@ export function rawProductFromEntry(entry: ProductEntry): RawProductInput {
   const data = entry.data;
   return {
     contentId: data.contentId,
+    catalogueCode: data.catalogueCode,
     slug: entrySlug(entry),
     title: data.title,
     description: data.description,

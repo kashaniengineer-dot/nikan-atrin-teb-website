@@ -16,6 +16,7 @@ export type DisplayStatus = {
 
 export type RegulatoryState =
   | "verified"
+  | "owner_confirmed"
   | "expired"
   | "pending"
   | "not_verified"
@@ -36,7 +37,7 @@ export type SpecRow = { label: string; value: string };
 export type SterilizationOption = { value: string; label: string };
 
 export type RawRegulatoryInput = {
-  status?: "pending" | "verified" | "expired" | "not_verified" | string;
+  status?: "pending" | "verified" | "owner_confirmed" | "expired" | "not_verified" | string;
   verifiedAt?: string;
   expiresAt?: string;
   sourceUrl?: string;
@@ -66,6 +67,7 @@ export type RawAssetInput = {
 
 export type RawProductInput = {
   contentId: string;
+  catalogueCode?: string;
   slug: string;
   title: string;
   description: string;
@@ -109,6 +111,7 @@ export type CatalogueVariant = {
 
 export type CatalogueProduct = {
   contentId: string;
+  catalogueCode?: string;
   slug: string;
   url: string;
   locale: CatalogueLocale;
@@ -272,6 +275,7 @@ export function regulatoryDisplay(
   const current = toTimestamp(now);
   const status = text(input?.status);
   const verifiedAt = text(input?.verifiedAt);
+  const notes = text(input?.notes);
   const expiresAt = text(input?.expiresAt);
   const sourceUrl = isHttpUrl(input?.sourceUrl) ? input!.sourceUrl : undefined;
 
@@ -306,6 +310,22 @@ export function regulatoryDisplay(
   }
 
   if (status === "expired") return expired();
+
+  if (status === "owner_confirmed") {
+    return {
+      state: "owner_confirmed",
+      label: locale === "fa" ? "مبتنی بر تأیید مالک" : "Owner-confirmed",
+      detail:
+        notes ||
+        (locale === "fa"
+          ? "مالک شرکت تطابق این محصول با سند نظارتی را تأیید کرده است؛ این وضعیت تأیید مستقل مقرراتی نیست."
+          : "The company owner confirmed the match against the regulatory record; this is not independent regulatory verification."),
+      tone: "neutral",
+      sourceUrl,
+      verifiedAt: verifiedAt || undefined,
+      expiresAt: expiresAt || undefined,
+    };
+  }
 
   if (status === "verified") {
     const expiresTimestamp = expiresAt ? dateTimestamp(expiresAt) : undefined;
@@ -599,6 +619,7 @@ export function buildCatalogueProduct(
   const searchText = [
     input.title,
     input.description,
+    input.catalogueCode,
     brand.label,
     category.label,
     input.manufacturer,
@@ -611,6 +632,7 @@ export function buildCatalogueProduct(
 
   return {
     contentId: input.contentId,
+    catalogueCode: text(input.catalogueCode) || undefined,
     slug: input.slug,
     url: productUrl(locale, input.slug),
     locale,
@@ -633,6 +655,10 @@ export function buildCatalogueProduct(
     specs: variants[0]?.specs ?? baseSpecs,
     searchText,
   };
+}
+
+export function quotationCodes(product: Pick<CatalogueProduct, "catalogueCode" | "refs">): string[] {
+  return [...new Set([product.catalogueCode, ...product.refs].map((value) => text(value)).filter(Boolean))];
 }
 
 export function catalogueFacets(products: CatalogueProduct[]): {
@@ -709,6 +735,7 @@ export type BasketItem = {
   slug: string;
   locale: CatalogueLocale;
   title: string;
+  catalogueCode?: string;
   variantRef?: string;
   variantLabel?: string;
   quantity: number;
@@ -737,6 +764,7 @@ export function normalizeBasketItem(value: unknown): BasketItem | undefined {
   const title = safeText(record.title, 240);
   const locale = record.locale === "en" ? "en" : record.locale === "fa" ? "fa" : undefined;
   if (!productId || !slug || !title || !locale) return undefined;
+  const catalogueCode = safeText(record.catalogueCode, 120) || undefined;
   const variantRef = safeText(record.variantRef, 120) || undefined;
   const variantLabel = safeText(record.variantLabel, 160) || undefined;
   return {
@@ -744,6 +772,7 @@ export function normalizeBasketItem(value: unknown): BasketItem | undefined {
     slug,
     locale,
     title,
+    ...(catalogueCode ? { catalogueCode } : {}),
     ...(variantRef ? { variantRef } : {}),
     ...(variantLabel ? { variantLabel } : {}),
     quantity: normalizeQuantity(record.quantity),
@@ -815,6 +844,7 @@ export function buildQuotationSummary(locale: CatalogueLocale, state: BasketItem
     } else {
       items.forEach((item, index) => {
         lines.push(`${index + 1}. ${item.title}`);
+        if (item.catalogueCode) lines.push(`   کد: ${item.catalogueCode}`);
         if (item.variantLabel) lines.push(`   گونه: ${item.variantLabel}`);
         lines.push(`   تعداد: ${item.quantity}`);
       });
@@ -830,6 +860,7 @@ export function buildQuotationSummary(locale: CatalogueLocale, state: BasketItem
     } else {
       items.forEach((item, index) => {
         lines.push(`${index + 1}. ${item.title}`);
+        if (item.catalogueCode) lines.push(`   Code: ${item.catalogueCode}`);
         if (item.variantLabel) lines.push(`   Variant: ${item.variantLabel}`);
         lines.push(`   Quantity: ${item.quantity}`);
       });

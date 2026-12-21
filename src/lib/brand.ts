@@ -2,7 +2,7 @@
 export const brand = {
   display: "NIKAN",
   displayFa: "نیکان",
-  legal: "Nikan Atrin Teb",
+  legal: "NIKAN ATRIN TEB",
   legalFa: "نیکان آترین طب",
   knowledgeSection: "NIKAN Knowledge Center",
   knowledgeSectionFa: "مرکز دانش نیکان",

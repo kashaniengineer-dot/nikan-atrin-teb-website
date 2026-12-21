@@ -1,5 +1,6 @@
 ---
 import { brand } from "../lib/brand";
+import { company, mailtoUrl, quotationMessage, telHref, whatsappUrl } from "../lib/company";
 import type { PublicNavigationState } from "../lib/site-navigation";
 import BrandLogo from "./BrandLogo.astro";
 
@@ -24,14 +25,12 @@ const navState = navigation ?? fullNavigation;
 
 const companyLines = isFa
   ? [
-      "نیکان آترین طب",
-      "تأسیس: ۱۳۹۵ (خورشیدی)",
-      "مرکز: تهران، ایران",
+      company.nameFa,
+      `تأسیس: ${company.establishedFa} (خورشیدی)`,
     ]
   : [
-      "Nikan Atrin Teb",
-      "Established: 1395 Solar Hijri (2016–2017)",
-      "Headquarters: Tehran, Iran",
+      company.nameEn,
+      `Established: ${company.establishedEn}`,
     ];
 
 const base = isFa ? "" : "/en";
@@ -68,6 +67,7 @@ const knowledgeLinks = [
 
 const companyLinks = [
   { href: `${base}/about/`, label: isFa ? "درباره ما" : "About" },
+  { href: `${base}/contact/`, label: isFa ? "تماس و استعلام قیمت" : "Contact and quotations" },
 ];
 
 const columns = [
@@ -92,6 +92,10 @@ const tagline = isFa
   ? "تأمین ملزومات شست‌وشو، بسته‌بندی و پایش فرایند استریلیزاسیون برای بیمارستان‌ها و مراکز درمانی."
   : "Supplies for cleaning, packaging and sterilization process monitoring for hospitals and healthcare facilities.";
 
+function quotationSubjectForFooter(targetLocale: "fa" | "en"): string {
+  return targetLocale === "fa" ? "درخواست قیمت محصولات" : "Quotation request";
+}
+
 const copyright = isFa
   ? `© ${new Date().getFullYear()} نیکان آترین طب. تمامی حقوق محفوظ است.`
   : `© ${new Date().getFullYear()} Nikan Atrin Teb. All rights reserved.`;
@@ -111,6 +115,18 @@ const copyright = isFa
         <p class="footer-tagline">{tagline}</p>
         <ul class="footer-company-list">
           {companyLines.map((line) => <li>{line}</li>)}
+          <li>
+            <a href={telHref} dir="ltr">{isFa ? company.phoneDisplayFa : company.phoneDisplayEn}</a>
+          </li>
+          <li>
+            <a href={mailtoUrl(quotationSubjectForFooter(locale))} dir="ltr">{company.email}</a>
+          </li>
+          <li>
+            <a href={whatsappUrl(quotationMessage(locale))} target="_blank" rel="noopener noreferrer">
+              {isFa ? "واتس‌اپ برای استعلام قیمت" : "WhatsApp quotation request"}
+            </a>
+          </li>
+          <li>{isFa ? company.addressFa : company.addressEn}</li>
         </ul>
       </div>
       {columns.map((column) => (

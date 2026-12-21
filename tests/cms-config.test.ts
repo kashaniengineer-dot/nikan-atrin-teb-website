@@ -206,7 +206,7 @@ describe("Sveltia CMS prototype validation", () => {
       fieldNamed(productFields, "regulatoryVerification").fields,
       "status",
     ).options;
-    expect(regOptions).toEqual(["pending", "verified", "expired", "not_verified"]);
+    expect(regOptions).toEqual(["pending", "verified", "expired", "not_verified", "owner_confirmed"]);
   });
 
   it("accepts realistic CMS test payloads in the content schema and applies the publication gate", () => {
@@ -218,8 +218,9 @@ describe("Sveltia CMS prototype validation", () => {
     for (const key of Object.keys(approvedFa)) {
       expect(productConfigFieldNames, `${key} must be defined in the CMS product collection`).toContain(key);
     }
-    // The original-language record omits only the conditional translation approval.
+    // The original-language fixture omits the optional catalogue code field and the conditional translation approval.
     expect(productConfigFieldNames.filter((name: string) => !(name in approvedFa))).toEqual([
+      "catalogueCode",
       "translationApproval",
     ]);
 

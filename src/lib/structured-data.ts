@@ -1,3 +1,5 @@
+import { company, quotationMessage, whatsappUrl } from "./company";
+
 export interface BreadcrumbItem {
   name: string;
   url: string;
@@ -16,12 +18,35 @@ export function breadcrumbList(items: BreadcrumbItem[]) {
   };
 }
 
-export function organizationSchema(name: string, url: string) {
+export function organizationSchema(locale: "fa" | "en" = "fa") {
+  const isFa = locale === "fa";
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name,
-    url,
+    name: isFa ? company.nameFa : company.nameEn,
+    alternateName: isFa ? company.nameEn : company.nameFa,
+    url: "/",
+    foundingDate: "2016",
+    telephone: company.phone,
+    email: company.email,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: isFa ? company.addressFa : company.addressEn,
+      addressLocality: isFa ? "تهران" : "Tehran",
+      addressCountry: "IR",
+    },
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        contactType: "sales",
+        telephone: company.phone,
+        email: company.email,
+        url: whatsappUrl(
+          quotationMessage(locale),
+        ),
+        availableLanguage: ["fa", "en"],
+      },
+    ],
   };
 }
 

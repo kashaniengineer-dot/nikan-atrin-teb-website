@@ -72,6 +72,7 @@ function statusLabels(record, locale) {
     verified: isFa ? "تأییدشده" : "verified",
     expired: isFa ? "منقضی‌شده" : "expired",
     pending: isFa ? "در انتظار بررسی" : "pending",
+    owner_confirmed: isFa ? "مبتنی بر تأیید مالک" : "owner confirmed",
     not_verified: isFa ? "تأییدنشده" : "not verified",
     unspecified: isFa ? "ثبت‌نشده" : "not recorded",
   }[regulatory] ?? regulatory;
@@ -91,7 +92,7 @@ function statusLabels(record, locale) {
     regulatory: `${regulatory} (${regulatoryLabel})`,
     availability,
     translation: `${translation} (${translationLabel}); isTranslation=${record.isTranslation === true ? "true" : "false"}`,
-    publication: `${publication} (${isFa ? "پیش‌نویس" : "draft"}); publicationApproved=${record.publicationApproved === true ? "true" : "false"}`,
+    publication: `${publication} (${publication === "published" ? (isFa ? "منتشرشده" : "published") : publication === "archived" ? (isFa ? "بایگانی" : "archived") : isFa ? "پیش‌نویس" : "draft"}); publicationApproved=${record.publicationApproved === true ? "true" : "false"}`,
   };
 }
 
@@ -144,21 +145,27 @@ function fileEntries() {
   if (JSON.stringify(faIds) !== JSON.stringify(enIds)) {
     throw new Error("Product content IDs differ between Persian and English records.");
   }
-  if (faIds.length !== 18) throw new Error(`Expected 18 bilingual product families, found ${faIds.length}.`);
+  if (faIds.length !== 16) throw new Error(`Expected 16 bilingual product families, found ${faIds.length}.`);
 
   const rows = faIds.map((id) => {
     const fa = products.fa[id];
     const en = products.en[id];
     const meta = PRODUCT_READINESS_META[id];
     if (!meta) throw new Error(`Missing readiness metadata for product ${id}.`);
-    if (fa.status !== "draft" || en.status !== "draft" || fa.publicationApproved !== false || en.publicationApproved !== false) {
-      throw new Error(`Product ${id} is not an unapproved draft; readiness builder refuses to continue.`);
+    if (!["draft", "published"].includes(fa.status) || fa.status !== en.status) {
+      throw new Error(`Product ${id} has an unexpected or mismatched publication status.`);
+    }
+    if (fa.publicationApproved !== (fa.status === "published") || en.publicationApproved !== (en.status === "published")) {
+      throw new Error(`Product ${id} has inconsistent publication approval flags.`);
     }
     if (fa.isTranslation !== false || en.isTranslation !== true) {
       throw new Error(`Product ${id} translation flags differ from the FA-original/EN-translation convention.`);
     }
-    if (fa.translationReviewStatus !== "not_started" || en.translationReviewStatus !== "not_started") {
-      throw new Error(`Product ${id} translation review is no longer not_started.`);
+    if (fa.status === "draft" && (fa.translationReviewStatus !== "not_started" || en.translationReviewStatus !== "not_started")) {
+      throw new Error(`Product ${id} draft translation review is no longer not_started.`);
+    }
+    if (en.status === "published" && (en.translationReviewStatus !== "approved" || !en.translationApproval)) {
+      throw new Error(`Product ${id} published translation lacks an approved translation record.`);
     }
     const brandFa = brands.fa[fa.brand]?.name ?? fa.brand;
     const brandEn = brands.en[en.brand]?.name ?? en.brand;
@@ -207,7 +214,7 @@ function buildMarkdown({ rows, brands, categories, articles }) {
   lines.push("# NIKAN ATRIN TEB — Product Readiness Matrix / ماتریس آمادگی محصولات");
   lines.push("");
   lines.push(`Date / تاریخ: ${date}`);
-  lines.push("Status / وضعیت: **PRIVATE — DRAFT / UNAPPROVED / NOT FOR PUBLICATION — خصوصی، پیش‌نویس، تأییدنشده، غیرقابل انتشار**");
+  lines.push("Status / وضعیت: **PRIVATE — PRE-LAUNCH STATUS SNAPSHOT — INTERNAL REVIEW ONLY — خصوصی، تصویر وضعیت پیش از انتشار، فقط برای بازبینی داخلی**");
   lines.push("");
   lines.push("This private matrix audits the existing bilingual product records. It is outside `src/`, `public/` and `dist/`. It does not publish, approve or invent any product data.");
   lines.push("این ماتریس خصوصی، رکوردهای دوزبانه محصولات موجود را بررسی می‌کند. این فایل خارج از `src/`، `public/` و `dist/` است و هیچ داده محصولی را منتشر، تأیید یا اختراع نمی‌کند.");
@@ -218,15 +225,15 @@ function buildMarkdown({ rows, brands, categories, articles }) {
   lines.push("- **Manufacturer catalogue evidence / شواهد کاتالوگ سازنده:** statements taken from the supplied official 4A Medical catalogue with printed page evidence. They are recorded as catalogue statements and are not independently verified.");
   lines.push("- **External comparator / مقایسه بیرونی:** ProCheck-C is named only as a similar product for the surface residual protein test (owner-confirmed similarity, not identity). Comparator numeric values are deliberately excluded from this rendered matrix.");
   lines.push("- **Missing data / داده‌های نامشخص:** not recorded in any source. Never fill these fields by guessing, copying another product or copying another sterilization method.");
-  lines.push("- The older owner-supplied IRC export (expired validity dates) is not current verification and is not used as a regulatory identifier mapping.");
+  lines.push("- For the launch 4A records, matching against the owner-supplied IRC spreadsheet is recorded as owner-confirmed evidence, not independent regulatory verification; MARGAL records do not use that confirmation.");
   lines.push("");
   lines.push("## Scope summary / خلاصه دامنه");
   lines.push("");
-  lines.push(`- Product families audited: ${rows.length} (${rows.filter((row) => row.fa.brand === "4a").length} 4A Medical + ${rows.filter((row) => row.fa.brand === "margal").length} MARGAL); draft records: ${rows.length * 2} (FA/EN).`);
-  lines.push(`- Brands: ${Object.keys(brands.fa).length} draft bilingual brand records (${Object.values(brands.fa).map((item) => `${item.name} [${item.relationshipType}]`).join(", ")}).`);
-  lines.push(`- Categories: ${Object.keys(categories.fa).length} draft bilingual category records.`);
+  lines.push(`- Product families audited: ${rows.length} (${rows.filter((row) => row.fa.brand === "4a").length} 4A Medical + ${rows.filter((row) => row.fa.brand === "margal").length} MARGAL); published records: ${rows.filter((row) => row.fa.status === "published").length * 2} (FA/EN); draft records: ${rows.filter((row) => row.fa.status === "draft").length * 2} (FA/EN).`);
+  lines.push(`- Brands: ${Object.keys(brands.fa).length} bilingual brand records (${Object.values(brands.fa).map((item) => `${item.name} [${item.relationshipType}]`).join(", ")}).`);
+  lines.push(`- Categories: ${Object.keys(categories.fa).length} bilingual category records.`);
   lines.push(`- Scientific article drafts (unchanged): ${Object.keys(articles.fa).length * 2} records (${Object.keys(articles.fa).length} bilingual pairs); all draft and unapproved.`);
-  lines.push("- Public visibility: every product record is `status: draft` with `publicationApproved: false`; every image and document asset is also unapproved. No draft product is exposed publicly.");
+  lines.push("- Public visibility: launch records are published with owner approval in this release candidate; remaining draft products and all unpublished assets stay out of public output.");
   lines.push("");
   lines.push("## Product readiness matrix / ماتریس آمادگی محصولات");
   lines.push("");
@@ -252,14 +259,14 @@ function buildMarkdown({ rows, brands, categories, articles }) {
     lines.push(`- **Missing data / داده‌های نامشخص:** ${meta.missing.fa} / ${meta.missing.en}`);
     lines.push(`- **Image availability and rights / تصویر و حقوق:** ${row.images.fa} / ${row.images.en}`);
     lines.push(`- **Source evidence / شواهد منبع:** ${row.source.fa} / ${row.source.en}`);
-    lines.push(`- **Recorded variants and specifications (from the draft record, not new data):** ${row.recorded.fa} / ${row.recorded.en}`);
+    lines.push(`- **Recorded variants and specifications (from the product record, not new data):** ${row.recorded.fa} / ${row.recorded.en}`);
     lines.push(`- **Documents recorded:** ${(row.fa.documents ?? []).length} (catalogue PDF internal reference only; publicationApproved=false).`);
     lines.push(`- **Status:** FA ${row.statuses.statusFa.publication}; EN ${row.statuses.statusEn.publication}; FA translation ${row.statuses.statusFa.translation}; EN translation ${row.statuses.statusEn.translation}; regulatory ${row.statuses.statusFa.regulatory} / ${row.statuses.statusEn.regulatory}; commercial availability ${row.statuses.statusFa.availability} / ${row.statuses.statusEn.availability}.`);
     lines.push("");
   }
   lines.push("## Limitations / محدودیت‌ها");
   lines.push("");
-  lines.push("- This audit reads the current draft records only. It does not perform regulatory, legal, clinical or specialist review.");
+  lines.push("- This audit reads the current product records only. It does not perform independent regulatory, legal, clinical or specialist review.");
   lines.push("- Image rights entries describe recorded metadata and private archive status; they are not a legal clearance.");
   lines.push("- Any product release requires owner approval, translation approval and completed regulatory/commercial verification in the records. See `publication-readiness-checklist.md`.");
   lines.push("");

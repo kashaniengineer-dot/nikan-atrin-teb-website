@@ -92,3 +92,9 @@ Singleton `src/content/settings/site.yml` (top-level `site:` map) for site names
 - Commercial availability and publication approval are separate.
 - The unified search index (`/search-index/fa.json`, `/search-index/en.json`) is generated at build time only through the centralized public helpers (`src/lib/search-content.ts`); it indexes approved public records and never drafts, unapproved translations, private assets, editorial-preview output or production fixtures. See `docs/SEARCH.md`.
 - Preserve existing IDs and fields; new fields are additive with defaults where safe.
+
+## V1.0 launch additions (PROMPT-027)
+- Product records add optional `catalogueCode` (confirmed catalogue-level code only when supplied by the manufacturer/owner; no invented code) and regulatory verification status `owner_confirmed` for owner-confirmed IRC spreadsheet matching of 4A CSSD products. This status is documented as owner-confirmed evidence, not independent regulatory verification, and does not extend to unmatched products or other brands. The complete 4A catalogue PDF and all regulatory spreadsheets remain private.
+- Company contact data used across contact/about pages, header/footer, metadata, Organization structured data and product quotation links is centralized in `src/lib/company.ts`. Product WhatsApp links are prefilled with product names and confirmed codes; no contact form, payment or backend is used.
+- Launch records (13 bilingual product families) are published with approved translations/assets; records listed in `editorial/release-027/release-approval-checklist.md` remain draft/unapproved. All nine bilingual article pairs remain drafts and unchanged; the Knowledge Center is not required for the initial launch and no unapproved article is public.
+

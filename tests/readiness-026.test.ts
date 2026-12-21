@@ -48,7 +48,7 @@ describe("PROMPT-026 catalogue readiness and private deliverables", () => {
 
   it("builds and verifies the private package and ZIP with exactly the required deliverables", () => {
     const summary = verifyReadiness026(outDir, { root });
-    expect(summary.products).toBe(18);
+    expect(summary.products).toBe(16);
     expect(summary.files).toBe(6);
 
     const test = spawnSync("unzip", ["-t", zipPath], { encoding: "utf8" });
@@ -77,7 +77,7 @@ describe("PROMPT-026 catalogue readiness and private deliverables", () => {
     const matrix = fs.readFileSync(path.join(outDir, "product-readiness-matrix.md"), "utf8");
     const csv = fs.readFileSync(path.join(outDir, "product-readiness-matrix.csv"), "utf8");
     const ids = productIds();
-    expect(ids).toHaveLength(18);
+    expect(ids).toHaveLength(16);
     for (const id of ids) {
       expect(matrix).toContain(`### ${id}`);
       expect(matrix).toContain(`| ${id} |`);
@@ -96,7 +96,7 @@ describe("PROMPT-026 catalogue readiness and private deliverables", () => {
       "4AFR",
       "4AGR",
       "4ATR",
-      "not_verified",
+      "owner_confirmed",
       "not recorded",
       "not_started",
       "publicationApproved=false",
@@ -119,12 +119,15 @@ describe("PROMPT-026 catalogue readiness and private deliverables", () => {
         const data = parseYaml(
           fs.readFileSync(path.join(dir, name), "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/)![1],
         ) as Record<string, any>;
-        expect(data.status).toBe("draft");
-        expect(data.publicationApproved).toBe(false);
-        expect(data.translationReviewStatus).toBe("not_started");
+        expect(["draft", "published"]).toContain(data.status);
+        expect(data.publicationApproved).toBe(data.status === "published");
+        if (data.status === "draft") expect(data.translationReviewStatus).toBe("not_started");
+        if (data.translationReviewStatus === "approved") expect(data.translationApproval).toBeTruthy();
         expect(data.regulatoryVerification?.status).not.toBe("verified");
         expect(data.commercialAvailability).toBeUndefined();
-        for (const image of data.images ?? []) expect(image.publicationApproved).toBe(false);
+        for (const image of data.images ?? []) {
+          if (data.status === "draft") expect(image.publicationApproved).toBe(false);
+        }
         for (const doc of data.documents ?? []) expect(doc.publicationApproved).toBe(false);
       }
     }

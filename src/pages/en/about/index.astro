@@ -1,37 +1,58 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
-import { breadcrumbList, organizationSchema } from "../../../lib/structured-data";
+import { breadcrumbList } from "../../../lib/structured-data";
+import { company, mailtoUrl, telHref } from "../../../lib/company";
 
 const locale = "en" as const;
 const title = "About us";
-const description = "Nikan Atrin Teb: medical equipment, sterilization and infection prevention.";
+const description =
+  "NIKAN ATRIN TEB supplies cleaning, packaging and sterilization monitoring products from Tehran since 1395 SH.";
 const crumbs = [{ label: "Home", href: "/en/" }, { label: title }];
-const jsonLd = [
-  organizationSchema("Nikan Atrin Teb", "/en/"),
-  breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/about" }))),
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/about/" })));
+const alternates = [
+  { locale: "fa" as const, href: "/about/" },
+  { locale: "en" as const, href: "/en/about/" },
 ];
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  canonicalPath="/en/about/"
+  alternates={alternates}
+  languageSwitchHref="/about/"
+>
   <section class="section">
     <div class="container container--narrow">
       <Breadcrumbs items={crumbs} locale={locale} />
       <div class="section-header">
         <span class="section-eyebrow">Company</span>
         <h1>{title}</h1>
-        <p class="section-lead">{description}</p>
+        <p class="section-lead">
+          Based in Tehran, {company.nameEn} has operated since {company.establishedEn} and supplies hospitals and
+          healthcare facilities with products for cleaning, packaging and sterilization process monitoring.
+        </p>
       </div>
       <div class="card card--flat">
-        <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
-          <li>Legal name: Nikan Atrin Teb</li>
-          <li>Established: 1395 Solar Hijri (2016–2017)</li>
-          <li>Headquarters: Tehran, Iran</li>
-          <li>Industry: medical equipment, sterilization and infection prevention</li>
-        </ul>
+        <dl class="fact-list">
+          <div><dt>Company</dt><dd>{company.nameEn}</dd></div>
+          <div><dt>Persian name</dt><dd lang="fa" dir="rtl">{company.nameFa}</dd></div>
+          <div><dt>Established</dt><dd>{company.establishedEn}</dd></div>
+          <div><dt>Focus</dt><dd>Cleaning, packaging and sterilization monitoring supplies</dd></div>
+          <div><dt>Sales model</dt><dd>{company.salesModelEn}</dd></div>
+          <div><dt>Address</dt><dd>{company.addressEn}</dd></div>
+          <div><dt>Telephone</dt><dd><a href={telHref} dir="ltr">{company.phoneDisplayEn}</a></dd></div>
+          <div><dt>Email</dt><dd><a href={mailtoUrl()} dir="ltr">{company.email}</a></dd></div>
+          <div><dt>Website</dt><dd><a href={company.domain} dir="ltr">{company.domain}</a></dd></div>
+        </dl>
       </div>
-      <p class="notice" style="margin-top:var(--space-8);">
-        Contact details will be added once verified. No fabricated information has been published.
-      </p>
+      <div class="contact-actions" style="margin-top:var(--space-8);">
+        <a class="btn btn--primary" href="/en/contact/">Contact and quotations</a>
+        <a class="btn btn--secondary" href="/en/products/">View product catalogue</a>
+      </div>
     </div>
   </section>
 </BaseLayout>

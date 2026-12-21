@@ -135,7 +135,7 @@ export const variantSchema = z.object({
   commercialAvailability: z.string().optional(),
   regulatoryVerification: z
     .object({
-      status: z.enum(["pending", "verified", "expired", "not_verified"]),
+      status: z.enum(["pending", "verified", "expired", "not_verified", "owner_confirmed"]),
       verifiedAt: isoDateSchema.optional(),
       expiresAt: isoDateSchema.optional(),
       sourceUrl: httpUrlSchema.optional(),
@@ -146,7 +146,7 @@ export const variantSchema = z.object({
 
 export const regulatoryVerificationSchema = z
   .object({
-    status: z.enum(["pending", "verified", "expired", "not_verified"]),
+    status: z.enum(["pending", "verified", "expired", "not_verified", "owner_confirmed"]),
     verifiedAt: isoDateSchema.optional(),
     expiresAt: isoDateSchema.optional(),
     sourceUrl: httpUrlSchema.optional(),
@@ -158,6 +158,7 @@ export const regulatoryVerificationSchema = z
 export const productSchema = z.object({
   contentId: z.string().min(1),
   locale: localeSchema,
+  catalogueCode: z.string().min(1).optional(),
   title: z.string().min(1),
   description: z.string().min(1),
   brand: z.string().min(1),

@@ -1,11 +1,15 @@
 ---
 import type { CatalogueLocale } from "../lib/catalogue";
+import { company, mailtoUrl, quotationMessage, quotationSubject, telHref, whatsappUrl } from "../lib/company";
 
 interface Props {
   locale: CatalogueLocale;
 }
 const { locale } = Astro.props;
 const isFa = locale === "fa";
+const initialMessage = quotationMessage(locale);
+const whatsappHref = whatsappUrl(initialMessage);
+const emailHref = mailtoUrl(quotationSubject(locale), initialMessage);
 ---
 
 <div class="quotation-basket" data-basket-locale={locale}>
@@ -41,6 +45,18 @@ const isFa = locale === "fa";
       </div>
 
       <div class="basket-actions">
+        <a
+          class="btn btn--primary"
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-basket-whatsapp
+        >
+          {isFa ? "ارسال درخواست در واتس‌اپ" : "Send request on WhatsApp"}
+        </a>
+        <a class="btn btn--secondary" href={emailHref} data-basket-email>
+          {isFa ? "ارسال با ایمیل" : "Send by email"}
+        </a>
         <button class="btn btn--secondary" type="button" data-basket-copy>
           {isFa ? "کپی متن درخواست" : "Copy request text"}
         </button>
@@ -48,6 +64,12 @@ const isFa = locale === "fa";
           {isFa ? "پاک کردن فهرست" : "Clear list"}
         </button>
       </div>
+      <p class="basket-contact-alt">
+        {isFa ? "یا تماس تلفنی:" : "Or call:"}{" "}
+        <a href={telHref} dir="ltr">{isFa ? company.phoneDisplayFa : company.phoneDisplayEn}</a>
+        <span aria-hidden="true"> · </span>
+        <a href={mailtoUrl(quotationSubject(locale))} dir="ltr">{company.email}</a>
+      </p>
       <p class="basket-copy-status" data-basket-copy-status role="status" aria-live="polite"></p>
     </div>
   </dialog>

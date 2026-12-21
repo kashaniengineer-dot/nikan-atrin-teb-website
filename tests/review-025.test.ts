@@ -141,12 +141,17 @@ describe("PROMPT-025 revisions, private archives and combined offline review", (
     expect(grouping.separateFamilies).toContain("margal-cannula-cleaning-brush");
     for (const id of [
       "margal-single-use-endoscope-cleaning-brush",
-      "margal-single-use-colonoscope-cleaning-brush",
       "margal-reusable-endoscope-cleaning-brush",
-      "margal-reusable-colonoscope-cleaning-brush",
     ]) {
       expect(fs.existsSync(path.join(root, `src/content/products/fa/${id}-fa.md`))).toBe(true);
       expect(fs.existsSync(path.join(root, `src/content/products/en/${id}-en.md`))).toBe(true);
+    }
+    for (const id of [
+      "margal-single-use-colonoscope-cleaning-brush",
+      "margal-reusable-colonoscope-cleaning-brush",
+    ]) {
+      expect(fs.existsSync(path.join(root, `src/content/products/fa/${id}-fa.md`))).toBe(false);
+      expect(fs.existsSync(path.join(root, `src/content/products/en/${id}-en.md`))).toBe(false);
     }
 
     const notes = fs.readFileSync(path.join(margalNotesRoot, "README.md"), "utf8");

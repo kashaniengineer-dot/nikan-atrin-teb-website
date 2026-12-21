@@ -16,6 +16,7 @@ import {
   type RegulatoryDisplay,
   type SpecRow,
 } from "../lib/catalogue";
+import { mailtoUrl, quotationMessage, quotationSubject, whatsappUrl } from "../lib/company";
 
 const COMPARE_KEY = "nikan.catalogue.compare.v1";
 const BASKET_KEY = "nikan.catalogue.quotation.v1";
@@ -367,6 +368,11 @@ function initBasket(): void {
       const link = make("a", "basket-item-title", item.title);
       link.href = href;
       info.append(link);
+      if (item.catalogueCode) {
+        info.append(
+          make("span", "basket-item-variant", item.locale === "fa" ? `کد: ${item.catalogueCode}` : `Code: ${item.catalogueCode}`),
+        );
+      }
       if (item.variantLabel) info.append(make("span", "basket-item-variant", item.variantLabel));
 
       const controls = make("div", "basket-item-controls");
@@ -416,6 +422,11 @@ function initBasket(): void {
     empty.hidden = basket.length > 0;
     if (summary) summary.textContent = summaryFor();
     if (summaryWrap) summaryWrap.hidden = basket.length === 0;
+    const requestText = basket.length > 0 ? summaryFor() : quotationMessage(locale);
+    const whatsapp = dialog.querySelector<HTMLAnchorElement>("[data-basket-whatsapp]");
+    if (whatsapp) whatsapp.href = whatsappUrl(requestText);
+    const email = dialog.querySelector<HTMLAnchorElement>("[data-basket-email]");
+    if (email) email.href = mailtoUrl(quotationSubject(locale), requestText);
   };
 
   const syncBasket = (): void => {
@@ -440,6 +451,7 @@ function initBasket(): void {
         slug: dataset.slug,
         locale: dataset.locale,
         title: dataset.title,
+        catalogueCode: dataset.catalogueCode || undefined,
         variantRef: dataset.variantRef || undefined,
         variantLabel: dataset.variantLabel || undefined,
         quantity: 1,

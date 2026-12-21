@@ -2,7 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import CatalogueBrowser from "../../components/CatalogueBrowser.astro";
-import { breadcrumbList, organizationSchema } from "../../lib/structured-data";
+import { breadcrumbList } from "../../lib/structured-data";
 import { entrySlug, getPublicCollection } from "../../lib/public-content";
 import { getCatalogue } from "../../lib/catalogue-content";
 
@@ -18,7 +18,6 @@ const description = "کاتالوگ محصولات تأییدشده نیکان �
 
 const crumbs = [{ label: "خانه", href: "/" }, { label: title }];
 const jsonLd = [
-  organizationSchema("Nikan Atrin Teb", "/"),
   breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/products" }))),
 ];
 ---

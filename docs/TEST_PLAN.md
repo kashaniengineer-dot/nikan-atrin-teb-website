@@ -204,3 +204,9 @@ Manual local CMS checks:
 
 ## Owner clarification checks (brush lengths and double-ended design)
 - `tests/content-pilot.test.ts`, `tests/product-preview.test.ts`, `tests/knowledge-preview.test.ts` and `tests/review-025.test.ts` require 2300, 2500 and 2800 mm lengths and double-ended design in all four brush draft IDs and both previews; verifiers reject old unitless 2.3/2.5/2.8 forms, comparator values and unapproved claims. All draft flags and public-output leak assertions stay active.
+
+## V1.0 release candidate checks (PROMPT-027)
+- `tests/content-pilot.test.ts` runs a normal production-mode build (`https://ci-test.invalid`) from real `src/content` and `scan-dist`, proving the approved launch catalogue is public while draft products/categories, the complete 4A catalogue PDF, private previews, private editorial files and all 18 article drafts stay absent from public output. Contact pages are indexable; empty Knowledge Center pages and the custom 404 remain noindex and outside the sitemap.
+- `tests/release-027.test.ts` covers confirmed company data, WhatsApp/telephone/email quotation links, Organization structured data, launch/draft catalogue statuses, additive `catalogueCode` and `owner_confirmed` fields, consolidated MARGAL brush facts, preserved article drafts and the NetAfraz deployment guide.
+- Release verification runs `npm run check`, `npm test`, preview build + scan, production build with `SITE_URL=https://nikanatrinteb.ir BUILD_MODE=production` + scan, `npm audit` and `npm audit --omit=dev`, output/internal-link scans, and browser checks of key Persian RTL and English LTR pages when available. Actual results are in `editorial/release-027/report-027-fa.md`.
+

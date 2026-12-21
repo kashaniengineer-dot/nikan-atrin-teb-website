@@ -186,19 +186,30 @@ describe("private bilingual product preview (PROMPT-022 / PROMPT-023)", () => {
     expect(source).toContain("same genuine photo at lower resolution");
   });
 
-  it("does not change draft records, approval flags or unrelated cannula naming", () => {
-    const productIds = [...PREVIEW_PRODUCT_IDS];
-    for (const id of productIds) {
+  it("reflects launch publication status while keeping draft preview records and unrelated cannula naming intact", () => {
+    const launched = new Set([
+      "margal-single-use-endoscope-cleaning-brush",
+      "margal-reusable-endoscope-cleaning-brush",
+      "4a-sterilization-flat-reel",
+      "4a-steam-type5-integrator",
+    ]);
+    for (const id of [...PREVIEW_PRODUCT_IDS]) {
       for (const locale of ["fa", "en"]) {
         const data = readProduct(`src/content/products/${locale}/${id}-${locale}.md`);
-        expect(data.status).toBe("draft");
-        expect(data.publicationApproved).toBe(false);
-        expect(data.translationReviewStatus).toBe("not_started");
+        if (launched.has(id)) {
+          expect(data.status).toBe("published");
+          expect(data.publicationApproved).toBe(true);
+          expect(data.translationReviewStatus).toBe(locale === "en" ? "approved" : "not_started");
+        } else {
+          expect(data.status).toBe("draft");
+          expect(data.publicationApproved).toBe(false);
+          expect(data.translationReviewStatus).toBe("not_started");
+        }
       }
     }
     const cannulaFa = readProduct("src/content/products/fa/margal-cannula-cleaning-brush-fa.md");
     const cannulaEn = readProduct("src/content/products/en/margal-cannula-cleaning-brush-en.md");
-    expect(cannulaFa.title).toBe("برس شوینده کانولا");
+    expect(cannulaFa.title).toBe("برس شست‌وشوی کانولا");
     expect(cannulaEn.title).toBe("Cannula cleaning brush");
     expect(cannulaFa.status).toBe("draft");
     expect(cannulaEn.publicationApproved).toBe(false);

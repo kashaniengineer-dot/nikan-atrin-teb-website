@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { company } from "../lib/company";
+
+const title = "صفحه پیدا نشد — Page not found";
+const description = "صفحه موردنظر پیدا نشد. Page not found.";
+---
+
+<BaseLayout locale="fa" title={title} description={description} noindex canonicalPath="/404.html">
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="section-header">
+        <span class="section-eyebrow">404</span>
+        <h1>صفحه موردنظر پیدا نشد</h1>
+        <p class="section-lead">
+          ممکن است نشانی تغییر کرده باشد یا صفحه وجود نداشته باشد. از پیوندهای زیر برای ادامه استفاده کنید.
+        </p>
+      </div>
+      <div class="contact-actions">
+        <a class="btn btn--primary" href="/">صفحه اصلی</a>
+        <a class="btn btn--secondary" href="/products/">کاتالوگ محصولات</a>
+        <a class="btn btn--secondary" href="/contact/">تماس و درخواست قیمت</a>
+      </div>
+      <div lang="en" dir="ltr" style="margin-top:var(--space-12);padding-top:var(--space-8);border-top:1px solid var(--color-border);">
+        <h2>Page not found</h2>
+        <p class="section-lead">
+          The address may have changed or the page does not exist. Use the links below to continue.
+        </p>
+        <div class="contact-actions">
+          <a class="btn btn--primary" href="/en/">Home</a>
+          <a class="btn btn--secondary" href="/en/products/">Product catalogue</a>
+          <a class="btn btn--secondary" href="/en/contact/">Contact and quotations</a>
+        </div>
+      </div>
+      <p class="notice" style="margin-top:var(--space-8);">
+        <strong>{company.nameFa} / {company.nameEn}</strong> — {company.domain}
+      </p>
+    </div>
+  </section>
+</BaseLayout>

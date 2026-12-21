@@ -1,8 +1,9 @@
 ---
 contentId: 4a-hydrogen-peroxide-indicator
 locale: en
+catalogueCode: "4API"
 title: "4A Hydrogen Peroxide (Plasma) Chemical Indicators"
-description: "Draft record for the 4A Hydrogen Peroxide (Plasma) Chemical Indicators family from the official 4A Medical Product Catalogue, printed page 31. The page classifies the product as a Type 4 indicator and states use inside the package for sterilization with hydrogen peroxide. No individual variant REFs, dimensions, cycle conditions, stock, regulatory verification or publication approval are recorded."
+description: "4A Hydrogen Peroxide (Plasma) Chemical Indicators family from the official 4A Medical Product Catalogue, printed page 31. The page classifies the product as a Type 4 indicator and states use inside the package for sterilization with hydrogen peroxide. No individual variant REFs, dimensions or cycle conditions are recorded."
 brand: 4a
 manufacturer: "4A Medical"
 category: chemical-indicators
@@ -34,11 +35,11 @@ images:
     provenance: "Extracted from the official 4A Medical Product Catalogue, Hydrogen Peroxide (Plasma) Chemical Indicators section (printed p. 31); supplied by the Nikan Atrin Teb owner. The photo shows the hydrogen peroxide (plasma) chemical indicator."
     rights:
       holder: "4A Medical"
-      license: "Owner-authorized use of an official 4A catalogue image for the NIKAN catalogue; final publication review pending."
+      license: "Owner-authorized use of official 4A catalogue images for the NIKAN catalogue; publication approved by the owner for V1.0 on 2026-12-21."
       classification: other
-      verifiedAt: "2026-12-17"
-      notes: "Publication approval is intentionally false pending final owner and rights review. Source image: media/source/4A/page-31-hydrogen-peroxide-indicator.jpeg."
-    publicationApproved: false
+      verifiedAt: "2026-12-21"
+      notes: "Publication approved by the NIKAN ATRIN TEB owner for V1.0 on 2026-12-21. Source image: media/source/4A/page-31-hydrogen-peroxide-indicator.jpeg."
+    publicationApproved: true
 documents:
   - type: catalogue
     url: "/media/source/4A/4A_MedicalCatalogue_official.pdf"
@@ -47,7 +48,7 @@ documents:
       holder: "4A Medical"
       license: "Internal reference use only. The complete catalogue must not be published."
       classification: official_source
-      verifiedAt: "2026-12-17"
+      verifiedAt: "2026-12-21"
       notes: "Raw source document is stored under media/source/4A/ and is not copied to public output."
     publicationApproved: false
 evidence:
@@ -64,11 +65,18 @@ evidence:
   - field: "documents[0]"
     page: 1
 regulatoryVerification:
-  status: not_verified
-  notes: "Catalogue inclusion is not regulatory approval or verification. Historical registration records are not treated as current approval. No current registration, approval or licence evidence has been reviewed."
-status: draft
-publicationApproved: false
+  status: owner_confirmed
+  verifiedAt: "2026-12-21"
+  verifiedBy: "Nikan Atrin Teb owner"
+  notes: "Match of this 4A product against the owner-supplied IRC spreadsheet is recorded as owner-confirmed evidence; this is not independent regulatory verification."
+status: published
+publicationApproved: true
 originalLocale: fa
 isTranslation: true
-translationReviewStatus: not_started
+translationReviewStatus: approved
+translationApproval:
+  sourceLocale: fa
+  targetLocale: en
+  approvedBy: "Nikan Atrin Teb owner"
+  approvedAt: "2026-12-21"
 ---

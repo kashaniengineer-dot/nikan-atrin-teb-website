@@ -44,7 +44,7 @@ const emptySearchIndex = searchableCollections.every((name) => emptyCollections.
 const knowledgeCollections = ["articles", "standards", "glossary", "tools"];
 const emptyKnowledgeCenter = knowledgeCollections.every((name) => emptyCollections.has(name));
 // Placeholder pages with no verified unique content stay out of indexing and sitemaps.
-const placeholderPaths = new Set(["/contact", "/en/contact"]);
+const placeholderPaths = new Set(["/404", "/404.html"]);
 if (emptyKnowledgeCenter) {
   placeholderPaths.add("/knowledge");
   placeholderPaths.add("/en/knowledge");

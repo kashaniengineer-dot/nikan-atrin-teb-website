@@ -1,37 +1,57 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
-import { breadcrumbList, organizationSchema } from "../../lib/structured-data";
+import { breadcrumbList } from "../../lib/structured-data";
+import { company, mailtoUrl, telHref } from "../../lib/company";
 
 const locale = "fa" as const;
 const title = "درباره ما";
-const description = "نیکان آترین طب: تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت.";
+const description = "نیکان آترین طب؛ تأمین‌کننده ملزومات شست‌وشو، بسته‌بندی و پایش استریلیزاسیون از سال ۱۳۹۵.";
 const crumbs = [{ label: "خانه", href: "/" }, { label: title }];
-const jsonLd = [
-  organizationSchema("Nikan Atrin Teb", "/"),
-  breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/about" }))),
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/about/" })));
+const alternates = [
+  { locale: "fa" as const, href: "/about/" },
+  { locale: "en" as const, href: "/en/about/" },
 ];
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd}>
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  canonicalPath="/about/"
+  alternates={alternates}
+  languageSwitchHref="/en/about/"
+>
   <section class="section">
     <div class="container container--narrow">
       <Breadcrumbs items={crumbs} locale={locale} />
       <div class="section-header">
         <span class="section-eyebrow">شرکت</span>
         <h1>{title}</h1>
-        <p class="section-lead">{description}</p>
+        <p class="section-lead">
+          {company.nameFa} از سال {company.establishedFa} (خورشیدی) در تهران فعالیت می‌کند و ملزومات شست‌وشو،
+          بسته‌بندی و پایش فرایند استریلیزاسیون را برای بیمارستان‌ها و مراکز درمانی تأمین می‌کند.
+        </p>
       </div>
       <div class="card card--flat">
-        <ul style="color:var(--color-text-muted);font-size:var(--text-sm);line-height:var(--leading-relaxed);padding-inline-start:var(--space-5);">
-          <li>نام حقوقی: نیکان آترین طب</li>
-          <li>تأسیس: ۱۳۹۵ (خورشیدی)</li>
-          <li>مرکز: تهران، ایران</li>
-          <li>حوزه: تجهیزات پزشکی، استریلیزاسیون و پیشگیری از عفونت</li>
-        </ul>
+        <dl class="fact-list">
+          <div><dt>نام شرکت</dt><dd>{company.nameFa}</dd></div>
+          <div><dt>نام انگلیسی</dt><dd>{company.nameEn}</dd></div>
+          <div><dt>سال تأسیس</dt><dd>{company.establishedFa} (خورشیدی)</dd></div>
+          <div><dt>حوزه فعالیت</dt><dd>ملزومات شست‌وشو، بسته‌بندی و پایش استریلیزاسیون</dd></div>
+          <div><dt>روش فروش</dt><dd>{company.salesModelFa}</dd></div>
+          <div><dt>نشانی</dt><dd>{company.addressFa}</dd></div>
+          <div><dt>تلفن</dt><dd><a href={telHref} dir="ltr">{company.phoneDisplayFa}</a></dd></div>
+          <div><dt>ایمیل</dt><dd><a href={mailtoUrl()} dir="ltr">{company.email}</a></dd></div>
+          <div><dt>وب‌سایت</dt><dd><a href={company.domain} dir="ltr">{company.domain}</a></dd></div>
+        </dl>
       </div>
-      <p class="notice" style="margin-top:var(--space-8);">
-        جزئیات تماس پس از تأیید افزوده می‌شوند. هیچ اطلاعات ساختگی منتشر نشده است.
-      </p>
+      <div class="contact-actions" style="margin-top:var(--space-8);">
+        <a class="btn btn--primary" href="/contact/">{locale === "fa" ? "تماس و درخواست قیمت" : "Contact and quotations"}</a>
+        <a class="btn btn--secondary" href="/products/">{locale === "fa" ? "مشاهده کاتالوگ محصولات" : "View product catalogue"}</a>
+      </div>
     </div>
   </section>
 </BaseLayout>

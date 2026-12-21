@@ -1,8 +1,9 @@
 ---
 contentId: 4a-sterilization-flat-reel
 locale: en
+catalogueCode: "4AFR"
 title: "4A Sterilization Flat Reels"
-description: "Draft record for the 4A Sterilization Flat Reels family based on the official 4A Medical Product Catalogue, page 8. Medical paper 60 or 70 g/m² and 52 micron green PP+PET film; custom width 5–60 cm and 100 m length on request. Stock, regulatory verification and publication approval are not recorded yet."
+description: "4A Sterilization Flat Reels family based on the official 4A Medical Product Catalogue, page 8. Medical paper 60 or 70 g/m² and 52 micron green PP+PET film; custom width 5–60 cm and 100 m length on request."
 brand: 4a
 manufacturer: "4A Medical"
 category: sterilization-packaging
@@ -53,11 +54,11 @@ images:
     provenance: "Extracted from the official 4A Medical Product Catalogue, Sterilization Flat Reels page (printed p. 8); supplied by the Nikan Atrin Teb owner for this pilot. The photo shows the 4A Sterilization Flat Reels family."
     rights:
       holder: "4A Medical"
-      license: "Owner-authorized use of an official 4A catalogue image for the NIKAN catalogue; final publication review pending."
+      license: "Owner-authorized use of official 4A catalogue images for the NIKAN catalogue; publication approved by the owner for V1.0 on 2026-12-21."
       classification: other
-      verifiedAt: "2026-12-17"
-      notes: "Publication approval is intentionally false pending final owner and rights review. Source image: media/source/4A/page-08-sterilization-flat-reels.jpeg."
-    publicationApproved: false
+      verifiedAt: "2026-12-21"
+      notes: "Publication approved by the NIKAN ATRIN TEB owner for V1.0 on 2026-12-21. Source image: media/source/4A/page-08-sterilization-flat-reels.jpeg."
+    publicationApproved: true
 documents:
   - type: catalogue
     url: "/media/source/4A/4A_MedicalCatalogue_official.pdf"
@@ -66,7 +67,7 @@ documents:
       holder: "4A Medical"
       license: "Internal reference use only. The complete catalogue must not be published."
       classification: official_source
-      verifiedAt: "2026-12-17"
+      verifiedAt: "2026-12-21"
       notes: "Raw source document is stored under media/source/4A/ and is not copied to public output."
     publicationApproved: false
 evidence:
@@ -81,11 +82,18 @@ evidence:
   - field: "documents[0]"
     page: 1
 regulatoryVerification:
-  status: not_verified
-  notes: "Catalogue inclusion is not regulatory approval or verification. No registration, approval or current licence evidence has been reviewed."
-status: draft
-publicationApproved: false
+  status: owner_confirmed
+  verifiedAt: "2026-12-21"
+  verifiedBy: "Nikan Atrin Teb owner"
+  notes: "Match of this 4A product against the owner-supplied IRC spreadsheet is recorded as owner-confirmed evidence; this is not independent regulatory verification."
+status: published
+publicationApproved: true
 originalLocale: fa
 isTranslation: true
-translationReviewStatus: not_started
+translationReviewStatus: approved
+translationApproval:
+  sourceLocale: fa
+  targetLocale: en
+  approvedBy: "Nikan Atrin Teb owner"
+  approvedAt: "2026-12-21"
 ---

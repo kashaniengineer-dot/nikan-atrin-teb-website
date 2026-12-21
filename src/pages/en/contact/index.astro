@@ -2,26 +2,84 @@
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import { breadcrumbList } from "../../../lib/structured-data";
+import { company, mailtoUrl, quotationMessage, quotationSubject, telHref, whatsappUrl } from "../../../lib/company";
 
 const locale = "en" as const;
 const title = "Contact and quotation requests";
-const description = "Request product information or cooperation.";
+const description =
+  "Contact NIKAN ATRIN TEB and request a quotation for cleaning, packaging and sterilization monitoring products.";
 const crumbs = [{ label: "Home", href: "/en/" }, { label: title }];
-const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/contact" })));
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/en/contact/" })));
+const whatsappHref = whatsappUrl(quotationMessage(locale));
+const emailHref = mailtoUrl(quotationSubject(locale), quotationMessage(locale));
+const alternates = [
+  { locale: "fa" as const, href: "/contact/" },
+  { locale: "en" as const, href: "/en/contact/" },
+];
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex>
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  canonicalPath="/en/contact/"
+  alternates={alternates}
+  languageSwitchHref="/contact/"
+>
   <section class="section">
-    <div class="container container--narrow">
+    <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
       <div class="section-header">
         <span class="section-eyebrow">Contact</span>
         <h1>{title}</h1>
-        <p class="section-lead">{description}</p>
+        <p class="section-lead">
+          Sales for {company.nameEn} are based on {company.salesModelEn.toLowerCase()}. Contact us through the
+          channels below for a price quotation or technical information.
+        </p>
       </div>
-      <p class="notice">
-        <strong>Note:</strong> contact details (phone, email, address) will be added once verified.
-        No fabricated contact information has been published.
-      </p>
+
+      <div class="contact-grid">
+        <article class="contact-card contact-card--primary">
+          <h2>Quotation by WhatsApp</h2>
+          <p>
+            Send the prepared quotation message to us on WhatsApp. You can add the product name and its code to the
+            message.
+          </p>
+          <div class="contact-actions">
+            <a class="btn btn--primary" href={whatsappHref} target="_blank" rel="noopener noreferrer">
+              Send a WhatsApp message
+            </a>
+          </div>
+        </article>
+
+        <article class="contact-card">
+          <h2>Telephone</h2>
+          <p>Call the company during business hours for quotation follow-up and product information.</p>
+          <p class="contact-value"><a href={telHref} dir="ltr">{company.phoneDisplayEn}</a></p>
+        </article>
+
+        <article class="contact-card">
+          <h2>Email</h2>
+          <p>Email us the list of products, codes and variants you need.</p>
+          <p class="contact-value"><a href={emailHref} dir="ltr">{company.email}</a></p>
+        </article>
+
+        <article class="contact-card">
+          <h2>Address</h2>
+          <p class="contact-address">{company.addressEn}</p>
+        </article>
+      </div>
+
+      <div class="card card--flat contact-note">
+        <h2>Company information</h2>
+        <dl class="fact-list">
+          <div><dt>Company</dt><dd>{company.nameEn}</dd></div>
+          <div><dt>Established</dt><dd>{company.establishedEn}</dd></div>
+          <div><dt>Website</dt><dd><a href={company.domain} dir="ltr">{company.domain}</a></dd></div>
+          <div><dt>Sales model</dt><dd>{company.salesModelEn}</dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 </BaseLayout>

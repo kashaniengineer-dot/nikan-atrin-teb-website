@@ -2,26 +2,83 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import { breadcrumbList } from "../../lib/structured-data";
+import { company, mailtoUrl, quotationMessage, quotationSubject, telHref, whatsappUrl } from "../../lib/company";
 
 const locale = "fa" as const;
 const title = "تماس و درخواست قیمت";
-const description = "درخواست اطلاعات محصولات یا همکاری.";
+const description =
+  "راه‌های تماس با نیکان آترین طب و درخواست قیمت محصولات شست‌وشو، بسته‌بندی و پایش استریلیزاسیون.";
 const crumbs = [{ label: "خانه", href: "/" }, { label: title }];
-const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/contact" })));
+const jsonLd = breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ?? "/contact/" })));
+const whatsappHref = whatsappUrl(quotationMessage(locale));
+const emailHref = mailtoUrl(quotationSubject(locale), quotationMessage(locale));
+const alternates = [
+  { locale: "fa" as const, href: "/contact/" },
+  { locale: "en" as const, href: "/en/contact/" },
+];
 ---
-<BaseLayout locale={locale} title={title} description={description} jsonLd={jsonLd} noindex>
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  canonicalPath="/contact/"
+  alternates={alternates}
+  languageSwitchHref="/en/contact/"
+>
   <section class="section">
-    <div class="container container--narrow">
+    <div class="container">
       <Breadcrumbs items={crumbs} locale={locale} />
       <div class="section-header">
         <span class="section-eyebrow">تماس</span>
         <h1>{title}</h1>
-        <p class="section-lead">{description}</p>
+        <p class="section-lead">
+          فروش محصولات {company.nameFa} بر اساس {company.salesModelFa} است. برای دریافت قیمت یا اطلاعات فنی،
+          از راه‌های زیر با ما تماس بگیرید.
+        </p>
       </div>
-      <p class="notice">
-        <strong>یادداشت:</strong> جزئیات تماس (تلفن، ایمیل، نشانی) پس از تأیید افزوده می‌شوند.
-        هیچ اطلاعات تماس ساختگی منتشر نشده است.
-      </p>
+
+      <div class="contact-grid">
+        <article class="contact-card contact-card--primary">
+          <h2>استعلام قیمت با واتس‌اپ</h2>
+          <p>
+            پیام آماده استعلام را در واتس‌اپ برای ما بفرستید. می‌توانید نام محصول و کد آن را به پیام اضافه کنید.
+          </p>
+          <div class="contact-actions">
+            <a class="btn btn--primary" href={whatsappHref} target="_blank" rel="noopener noreferrer">
+              ارسال پیام در واتس‌اپ
+            </a>
+          </div>
+        </article>
+
+        <article class="contact-card">
+          <h2>تلفن</h2>
+          <p>در ساعات کاری شرکت برای پیگیری استعلام و اطلاعات محصولات تماس بگیرید.</p>
+          <p class="contact-value"><a href={telHref} dir="ltr">{company.phoneDisplayFa}</a></p>
+        </article>
+
+        <article class="contact-card">
+          <h2>ایمیل</h2>
+          <p>فهرست محصولات، کدها و نام گونه‌های موردنیاز را برای ما ایمیل کنید.</p>
+          <p class="contact-value"><a href={emailHref} dir="ltr">{company.email}</a></p>
+        </article>
+
+        <article class="contact-card">
+          <h2>نشانی</h2>
+          <p class="contact-address">{company.addressFa}</p>
+        </article>
+      </div>
+
+      <div class="card card--flat contact-note">
+        <h2>اطلاعات شرکت</h2>
+        <dl class="fact-list">
+          <div><dt>نام شرکت</dt><dd>{company.nameFa}</dd></div>
+          <div><dt>سال تأسیس</dt><dd>{company.establishedFa} (خورشیدی)</dd></div>
+          <div><dt>وب‌سایت</dt><dd><a href={company.domain} dir="ltr">{company.domain}</a></dd></div>
+          <div><dt>روش فروش</dt><dd>{company.salesModelFa}</dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 </BaseLayout>

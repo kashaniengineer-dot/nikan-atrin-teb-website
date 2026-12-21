@@ -101,6 +101,10 @@ Open `http://localhost:3000/knowledge/` (Persian RTL), `http://localhost:3000/en
 - Production OAuth and branch protection are not configured; do not publish real content through a live CMS yet.
 
 ## Deployment
+
+- V1.0 production domain: `https://nikanatrinteb.ir` (static Astro build for NetAfraz shared hosting; no Node.js/database/app server required).
+- Persian deployment guide: `editorial/release-027/netafraz-deployment-guide-fa.md`. Upload only the contents of `dist/` (or `NIKAN-Hosting-027.zip`); never upload private editorial files, source PDFs, regulatory spreadsheets or `admin/`.
+- Confirmed company contact data and product-specific WhatsApp quotation links are defined in `src/lib/company.ts`; no contact form, payment or backend is used.
 Target: ordinary static shared hosting (for example Netafraz). No serverless functions or paid services are required. Production build requires `SITE_URL`; see `docs/DEPLOYMENT.md`.
 
 ## Real content pilot (drafts only)

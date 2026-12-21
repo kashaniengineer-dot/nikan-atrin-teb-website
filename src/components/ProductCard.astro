@@ -1,5 +1,6 @@
 ---
-import type { CatalogueLocale, CatalogueProduct } from "../lib/catalogue";
+import { quotationCodes, type CatalogueLocale, type CatalogueProduct } from "../lib/catalogue";
+import { quotationMessage, whatsappUrl } from "../lib/company";
 
 interface Props {
   product: CatalogueProduct;
@@ -12,6 +13,9 @@ const { product, locale, showCompare = false, showQuote = true, compact = false 
 const isFa = locale === "fa";
 const firstImage = product.images[0];
 const showRegulatory = product.regulatory.state !== "unspecified";
+const whatsappHref = whatsappUrl(
+  quotationMessage(locale, { title: product.title, codes: quotationCodes(product) }),
+);
 ---
 
 <article
@@ -63,6 +67,16 @@ const showRegulatory = product.regulatory.state !== "unspecified";
       <div class="product-row-actions">
         <a class="card-link" href={product.url}>{isFa ? "مشاهده محصول" : "View product"}</a>
         {showQuote && (
+          <a
+            class="btn btn--small btn--primary"
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {isFa ? "استعلام واتس‌اپ" : "WhatsApp quote"}
+          </a>
+        )}
+        {showQuote && (
           <button
             class="btn btn--small btn--secondary"
             type="button"
@@ -71,6 +85,7 @@ const showRegulatory = product.regulatory.state !== "unspecified";
             data-slug={product.slug}
             data-title={product.title}
             data-locale={product.locale}
+            data-catalogue-code={product.catalogueCode ?? ""}
           >
             {isFa ? "افزودن به استعلام" : "Add to request"}
           </button>

@@ -42,6 +42,7 @@ collections:
     description: "محصولات تأییدشده. انتشار تجاری و تأیید انتشار را جداگانه ثبت کنید."
     fields:
       - { name: contentId, label: "شناسه پایدار محتوا", widget: string, required: true, i18n: duplicate, hint: "در هر دو زبان یکسان بماند؛ مثلاً product-example" }
+      - { name: catalogueCode, label: "کد کاتالوگ تأییدشده", widget: string, i18n: duplicate, required: false, hint: "فقط کد تأییدشده سازنده یا مالک؛ در صورت نبود کد خالی بماند." }
       - { name: locale, label: "زبان", widget: hidden, default: "{{locale}}", i18n: true }
       - { name: title, label: "نام محصول", widget: string, i18n: true, required: true }
       - { name: description, label: "توضیح کوتاه", widget: text, i18n: true, required: true }
@@ -77,7 +78,7 @@ collections:
             widget: object
             required: false
             fields:
-              - { name: status, label: "وضعیت تأیید", widget: select, options: ["pending", "verified", "expired", "not_verified"], default: pending }
+              - { name: status, label: "وضعیت تأیید", widget: select, options: ["pending", "verified", "expired", "not_verified", "owner_confirmed"], default: pending }
               - { name: verifiedAt, label: "تاریخ تأیید", widget: string, required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
               - { name: expiresAt, label: "تاریخ انقضا", widget: string, required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
               - { name: sourceUrl, label: "نشانی منبع تأیید", widget: string, required: false }
@@ -133,7 +134,7 @@ collections:
         i18n: true
         required: false
         fields:
-          - { name: status, label: "وضعیت تأیید", widget: select, options: ["pending", "verified", "expired", "not_verified"], default: pending }
+          - { name: status, label: "وضعیت تأیید", widget: select, options: ["pending", "verified", "expired", "not_verified", "owner_confirmed"], default: pending }
           - { name: verifiedAt, label: "تاریخ تأیید", widget: string, required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
           - { name: expiresAt, label: "تاریخ انقضا", widget: string, required: false, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "قالب تاریخ YYYY-MM-DD"] }
           - { name: sourceUrl, label: "نشانی منبع تأیید", widget: string, required: false }

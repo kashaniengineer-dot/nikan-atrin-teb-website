@@ -24,7 +24,7 @@ describe("brand configuration", () => {
   });
 
   it("keeps legal name separate", () => {
-    expect(brand.legal).toBe("Nikan Atrin Teb");
+    expect(brand.legal).toBe("NIKAN ATRIN TEB");
     expect(brand.legalFa).toBe("نیکان آترین طب");
   });
 

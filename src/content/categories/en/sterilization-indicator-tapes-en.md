@@ -2,10 +2,15 @@
 contentId: sterilization-indicator-tapes
 locale: en
 name: "Sterilization indicator tapes"
-description: "Draft category for autoclave tapes, including indicator tapes and tape without indicator. Each tape type is grouped only for the sterilization method stated in the manufacturer catalogue."
-status: draft
-publicationApproved: false
+description: "Autoclave tapes, including indicator tapes for steam, ethylene oxide, formaldehyde and hydrogen peroxide (plasma), and tape without indicator."
+status: published
+publicationApproved: true
 originalLocale: fa
 isTranslation: true
-translationReviewStatus: not_started
+translationReviewStatus: approved
+translationApproval:
+  sourceLocale: fa
+  targetLocale: en
+  approvedBy: "Nikan Atrin Teb owner"
+  approvedAt: "2026-12-21"
 ---

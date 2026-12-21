@@ -1,5 +1,8 @@
 # TASKS
 
+- [x] PROMPT-027: prepare final release candidate V1.0 on local branch `dev/release-v1-027` from `eb269adcd774e4d5f6a2bf9b86945148fdfbc485` (main untouched, no push/deploy): confirmed bilingual company/contact details, product-specific WhatsApp quotation links with telephone/email alternatives, launch catalogue (11 4A CSSD + 2 consolidated MARGAL brush families; 3 MARGAL records remain draft), additive `catalogueCode`/`owner_confirmed`, custom 404, production SEO/sitemap/robots/structured data, Persian NetAfraz deployment guide, approval checklist and three release ZIP deliverables with SHA-256 checksums.
+- [ ] Owner: give final V1.0 release approval after reviewing `NIKAN-Release-027.zip` and the approval checklist; only then deploy `NIKAN-Hosting-027.zip` to NetAfraz.
+
 - [x] PROMPT-026: audit all product/catalogue evidence and create the private bilingual readiness matrix, Persian owner guide, prioritized publication checklist and concise report (`NIKAN-Readiness-026.zip`); add additive `own_manufactured` brand support and regression tests; keep all drafts unapproved, preserve all 18 article drafts, and do not modify `main`.
 - [ ] Owner: review `NIKAN-Readiness-026.zip` and answer the launch-scope, regulatory evidence, image-rights, bilingual approval, article-release and final-domain questions in the checklist.
 - [x] PROMPT-008: centralize fail-closed publication policy across every public surface.

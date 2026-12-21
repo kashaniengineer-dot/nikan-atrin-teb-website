@@ -2,7 +2,7 @@
 contentId: 4a-autoclave-tapes
 locale: fa
 title: "نوارهای اتوکلاو 4A"
-description: "پیش‌نویس خانواده نوارهای اتوکلاو 4A بر پایه کاتالوگ رسمی 4A Medical، صفحه ۲۸. ۹ گونه ثبت‌شده با REF و ابعاد مشخص برای بخار، اکسید اتیلن، فرمالدهید، پراکسید هیدروژن (پلاسما) و نوار بدون شاخص. هر گونه فقط برای روش ذکرشده در کاتالوگ گروه‌بندی شده و نوار بدون شاخص به هیچ روشی نسبت داده نشده است. اندازه‌های سفارشی بنا به درخواست امکان‌پذیر است."
+description: "خانواده نوارهای اتوکلاو 4A بر پایه کاتالوگ رسمی 4A Medical، صفحه ۲۸. ۹ گونه ثبت‌شده با REF و ابعاد مشخص برای بخار، اکسید اتیلن، فرمالدهید، پراکسید هیدروژن (پلاسما) و نوار بدون شاخص. هر گونه فقط برای روش ذکرشده در کاتالوگ گروه‌بندی شده و نوار بدون شاخص به هیچ روشی نسبت داده نشده است. اندازه‌های سفارشی بنا به درخواست امکان‌پذیر است."
 brand: 4a
 manufacturer: "4A Medical"
 category: sterilization-indicator-tapes
@@ -194,11 +194,11 @@ images:
     provenance: "Composite of the four 4A autoclave tape photos on the official 4A Medical Product Catalogue, Autoclave Tapes page (printed p. 28); supplied by the Nikan Atrin Teb owner for this pilot. The catalogue photos are not individually labelled by tape type, so they are used together for the tape family only."
     rights:
       holder: "4A Medical"
-      license: "Owner-authorized use of official 4A catalogue images for the NIKAN catalogue; final publication review pending."
+      license: "Owner-authorized use of official 4A catalogue images for the NIKAN catalogue; publication approved by the owner for V1.0 on 2026-12-21."
       classification: other
-      verifiedAt: "2026-12-17"
-      notes: "Publication approval is intentionally false pending final owner and rights review. Source photos and composite: media/source/4A/page-28-*.jpeg and page-28-autoclave-tapes-composite.png."
-    publicationApproved: false
+      verifiedAt: "2026-12-21"
+      notes: "Publication approved by the NIKAN ATRIN TEB owner for V1.0 on 2026-12-21. Source photos and composite: media/source/4A/page-28-*.jpeg and page-28-autoclave-tapes-composite.png."
+    publicationApproved: true
 documents:
   - type: catalogue
     url: "/media/source/4A/4A_MedicalCatalogue_official.pdf"
@@ -207,7 +207,7 @@ documents:
       holder: "4A Medical"
       license: "Internal reference use only. The complete catalogue must not be published."
       classification: official_source
-      verifiedAt: "2026-12-17"
+      verifiedAt: "2026-12-21"
       notes: "Raw source document is stored under media/source/4A/ and is not copied to public output."
     publicationApproved: false
 evidence:
@@ -226,10 +226,12 @@ evidence:
   - field: "variants[0-8].sterilizationMethods"
     page: 28
 regulatoryVerification:
-  status: not_verified
-  notes: "Catalogue inclusion is not regulatory approval or verification. No registration, approval or current licence evidence has been reviewed."
-status: draft
-publicationApproved: false
+  status: owner_confirmed
+  verifiedAt: "2026-12-21"
+  verifiedBy: "Nikan Atrin Teb owner"
+  notes: "تطابق این محصول 4A با فهرست IRC ارائه‌شده، بر پایه تأیید مالک ثبت شده است؛ این یک تأیید مستقل مقرراتی نیست."
+status: published
+publicationApproved: true
 originalLocale: fa
 isTranslation: false
 translationReviewStatus: not_started

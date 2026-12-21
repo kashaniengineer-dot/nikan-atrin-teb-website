@@ -1,8 +1,8 @@
 ---
 contentId: margal-cannula-cleaning-brush
 locale: fa
-title: "برس شوینده کانولا"
-description: "پیش‌نویس محصول خانواده «برس شوینده کانولا» از برند MARGAL. مشخصات فنی و شناسه‌های محصول هنوز ثبت و تأیید نشده‌اند."
+title: "برس شست‌وشوی کانولا"
+description: "پیش‌نویس محصول خانواده «برس شست‌وشوی کانولا» از برند MARGAL. مشخصات فنی و شناسه‌های محصول هنوز ثبت و تأیید نشده‌اند."
 brand: margal
 category: cleaning-brushes
 status: draft

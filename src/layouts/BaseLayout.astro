@@ -2,6 +2,7 @@
 import { localeDir } from "../lib/i18n";
 import { brand } from "../lib/brand";
 import { isPlaceholderSite, canonicalUrl, isPreviewBuild, serializeJsonLd } from "../lib/seo";
+import { organizationSchema } from "../lib/structured-data";
 import {
   defaultAlternates,
   defaultLanguageSwitch,
@@ -104,7 +105,9 @@ function absolutizeJsonLd(value: any): any {
   }
   return value;
 }
-const jsonLdList = (Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map(absolutizeJsonLd);
+const jsonLdList = [organizationSchema(locale), ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])].map(
+  absolutizeJsonLd,
+);
 ---
 
 <!doctype html>

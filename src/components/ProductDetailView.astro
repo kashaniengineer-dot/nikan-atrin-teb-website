@@ -5,10 +5,12 @@ import ProductGallery from "./ProductGallery.astro";
 import QuotationBasket from "./QuotationBasket.astro";
 import TechnicalSpecTable from "./TechnicalSpecTable.astro";
 import {
+  quotationCodes,
   serializeJsonForScript,
   type CatalogueLocale,
   type CatalogueProduct,
 } from "../lib/catalogue";
+import { company, mailtoUrl, quotationMessage, quotationSubject, telHref, whatsappUrl } from "../lib/company";
 
 interface RelatedResource {
   kind: "article" | "standard" | "glossary";
@@ -31,6 +33,10 @@ const initialVariant = product.variants[0];
 const availability = initialVariant?.availability ?? product.availability;
 const regulatory = initialVariant?.regulatory ?? product.regulatory;
 const hasIrc = product.variants.some((variant) => Boolean(variant.irc));
+const quoteTarget = { title: product.title, codes: quotationCodes(product) };
+const quoteMessage = quotationMessage(locale, quoteTarget);
+const whatsappHref = whatsappUrl(quoteMessage);
+const emailHref = mailtoUrl(quotationSubject(locale, quoteTarget), quoteMessage);
 ---
 
 <div class="product-detail" data-product-detail data-locale={locale}>
@@ -171,14 +177,24 @@ const hasIrc = product.variants.some((variant) => Boolean(variant.irc));
           )}
 
           <div class="product-cta">
-            <button
+            <a
               class="btn btn--primary"
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-product-whatsapp
+            >
+              {isFa ? "استعلام قیمت در واتس‌اپ" : "Request a quotation on WhatsApp"}
+            </a>
+            <button
+              class="btn btn--secondary"
               type="button"
               data-quote-add
               data-product-id={product.contentId}
               data-slug={product.slug}
               data-title={product.title}
               data-locale={product.locale}
+              data-catalogue-code={product.catalogueCode ?? ""}
               data-variant-ref={initialVariant?.ref ?? ""}
               data-variant-label={initialVariant?.label ?? ""}
             >
@@ -189,6 +205,12 @@ const hasIrc = product.variants.some((variant) => Boolean(variant.irc));
               <span class="count-badge" data-basket-count hidden>0</span>
             </button>
           </div>
+          <p class="product-quote-alt">
+            {isFa ? "یا تماس مستقیم:" : "Or contact us directly:"}{" "}
+            <a href={telHref} dir="ltr">{isFa ? company.phoneDisplayFa : company.phoneDisplayEn}</a>
+            <span aria-hidden="true"> · </span>
+            <a href={emailHref} dir="ltr">{company.email}</a>
+          </p>
         </div>
       </div>
     </div>

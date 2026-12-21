@@ -24,46 +24,42 @@ const MARGAL_PRODUCTS = [
     fa: "تست پروتئین باقیمانده سطوح",
     en: "Surface residual protein test",
     confirmedFacts: true,
+    published: false,
+    categoryPublished: false,
   },
   {
     contentId: "margal-single-use-endoscope-cleaning-brush",
     category: "cleaning-brushes",
-    fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف",
-    en: "Single-use endoscope and colonoscope cleaning brush",
+    fa: "برس شست‌وشوی دوطرفه آندوسکوپی و کولونوسکوپی یک‌بارمصرف",
+    en: "Single-use double-ended endoscope and colonoscope cleaning brush",
     confirmedFacts: true,
+    published: true,
+    categoryPublished: true,
   },
   {
     contentId: "margal-reusable-endoscope-cleaning-brush",
     category: "cleaning-brushes",
-    fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی قابل استفاده مجدد",
-    en: "Reusable endoscope and colonoscope cleaning brush",
+    fa: "برس شست‌وشوی دوطرفه آندوسکوپی و کولونوسکوپی قابل استفاده مجدد",
+    en: "Reusable double-ended endoscope and colonoscope cleaning brush",
     confirmedFacts: true,
-  },
-  {
-    contentId: "margal-single-use-colonoscope-cleaning-brush",
-    category: "cleaning-brushes",
-    fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی یک‌بارمصرف",
-    en: "Single-use endoscope and colonoscope cleaning brush",
-    confirmedFacts: true,
-  },
-  {
-    contentId: "margal-reusable-colonoscope-cleaning-brush",
-    category: "cleaning-brushes",
-    fa: "برس شست‌وشوی آندوسکوپی و کولونوسکوپی قابل استفاده مجدد",
-    en: "Reusable endoscope and colonoscope cleaning brush",
-    confirmedFacts: true,
+    published: true,
+    categoryPublished: true,
   },
   {
     contentId: "margal-cannula-cleaning-brush",
     category: "cleaning-brushes",
-    fa: "برس شوینده کانولا",
+    fa: "برس شست‌وشوی کانولا",
     en: "Cannula cleaning brush",
+    published: false,
+    categoryPublished: true,
   },
   {
     contentId: "margal-surgical-instrument-rust-silicate-remover",
     category: "surgical-instrument-maintenance",
     fa: "رسوب‌شور زنگ و سیلیکات ابزار جراحی",
     en: "Surgical instrument rust and silicate remover",
+    published: false,
+    categoryPublished: false,
   },
 ] as const;
 
@@ -174,7 +170,22 @@ const FOUR_A_CATEGORIES = [
   "sterilization-packaging",
   "sterilization-indicator-tapes",
   "chemical-indicators",
+  "cleaning-brushes",
 ] as const;
+
+const FOUR_A_CODES: Record<string, string | undefined> = {
+  "4a-sterilization-flat-reel": "4AFR",
+  "4a-sterilization-gusset-reel": "4AGR",
+  "4a-tyvek-reel": "4ATR",
+  "4a-autoclave-tapes": undefined,
+  "4a-steam-type4-indicator": "4AC4",
+  "4a-steam-type5-indicator": "4AC5",
+  "4a-steam-type5-integrator": "4AC5INT",
+  "4a-steam-type6-indicator": undefined,
+  "4a-ethylene-oxide-indicator": "4AEOI",
+  "4a-formaldehyde-indicator": "4AFOI",
+  "4a-hydrogen-peroxide-indicator": "4API",
+};
 
 const EDITORIAL_ARTICLES = [
   {
@@ -367,7 +378,7 @@ function allTextFiles(dir: string): string {
 }
 
 describe("real content pilot drafts", () => {
-  it("creates bilingual draft MARGAL product records with owner-provided facts and no invented specifications", () => {
+  it("publishes consolidated MARGAL brush families and keeps the remaining MARGAL records as drafts", () => {
     const faProducts = parsedByContentId("products", "fa", productSchema);
     const enProducts = parsedByContentId("products", "en", productSchema);
     const brandFa = parsedByContentId("brands", "fa", brandSchema).get("margal");
@@ -375,18 +386,27 @@ describe("real content pilot drafts", () => {
     expect(brandFa?.parsed.relationshipType).toBe("current_exclusive");
     expect(brandEn?.parsed.relationshipType).toBe("current_exclusive");
     for (const brand of [brandFa, brandEn]) {
-      expect(brand?.parsed.status).toBe("draft");
-      expect(brand?.parsed.publicationApproved).toBe(false);
+      expect(brand?.parsed.status).toBe("published");
+      expect(brand?.parsed.publicationApproved).toBe(true);
     }
+    expect(isPubliclyVisible("brands", { id: "fa/margal", data: brandFa!.parsed })).toBe(true);
+    expect(isPubliclyVisible("brands", { id: "en/margal", data: brandEn!.parsed })).toBe(true);
 
     const categoriesFa = parsedByContentId("categories", "fa", categorySchema);
     const categoriesEn = parsedByContentId("categories", "en", categorySchema);
+    for (const removed of [
+      "margal-single-use-colonoscope-cleaning-brush",
+      "margal-reusable-colonoscope-cleaning-brush",
+    ]) {
+      expect(faProducts.has(removed)).toBe(false);
+      expect(enProducts.has(removed)).toBe(false);
+    }
 
     for (const expected of MARGAL_PRODUCTS) {
       const fa = faProducts.get(expected.contentId);
       const en = enProducts.get(expected.contentId);
-      expect(fa, `missing Persian draft for ${expected.contentId}`).toBeTruthy();
-      expect(en, `missing English draft for ${expected.contentId}`).toBeTruthy();
+      expect(fa, `missing Persian record for ${expected.contentId}`).toBeTruthy();
+      expect(en, `missing English record for ${expected.contentId}`).toBeTruthy();
       for (const [locale, entry] of [
         ["fa", fa!],
         ["en", en!],
@@ -395,21 +415,36 @@ describe("real content pilot drafts", () => {
         expect(parsed.title).toBe(expected[locale]);
         expect(parsed.brand).toBe("margal");
         expect(parsed.category).toBe(expected.category);
-        expect(parsed.status).toBe("draft");
-        expect(parsed.publicationApproved).toBe(false);
         expect(parsed.originalLocale).toBe("fa");
         expect(parsed.isTranslation).toBe(locale === "en");
-        expect(parsed.translationReviewStatus).toBe("not_started");
+        if (expected.published) {
+          expect(parsed.status).toBe("published");
+          expect(parsed.publicationApproved).toBe(true);
+          if (locale === "en") {
+            expect(parsed.translationReviewStatus).toBe("approved");
+            expect(entry.data.translationApproval?.sourceLocale).toBe("fa");
+            expect(entry.data.translationApproval?.targetLocale).toBe("en");
+            expect(entry.data.translationApproval?.approvedBy).toBe("Nikan Atrin Teb owner");
+            expect(entry.data.translationApproval?.approvedAt).toBe("2026-12-21");
+          } else {
+            expect(parsed.translationReviewStatus).toBe("not_started");
+            expect(entry.data.translationApproval).toBeUndefined();
+          }
+        } else {
+          expect(parsed.status).toBe("draft");
+          expect(parsed.publicationApproved).toBe(false);
+          expect(parsed.translationReviewStatus).toBe("not_started");
+          expect(entry.data.translationApproval).toBeUndefined();
+        }
         // No invented identifiers, media, approvals or regulatory records.
         expect(parsed.images).toEqual([]);
         expect(parsed.documents).toEqual([]);
         expect(parsed.manufacturer).toBeUndefined();
         expect(parsed.commercialAvailability).toBeUndefined();
         expect(parsed.regulatoryVerification).toBeUndefined();
-        expect(entry.data.translationApproval).toBeUndefined();
+        expect(parsed.catalogueCode).toBeUndefined();
         expect(entry.relative.toLowerCase()).not.toMatch(/ref|gtin|irc|imd/);
         if ("confirmedFacts" in expected && expected.confirmedFacts) {
-          // One family-level container holds only owner-provided facts (20 December 2026).
           expect(parsed.variants).toHaveLength(1);
           const variant = parsed.variants[0];
           expect(variant.ref).toBeUndefined();
@@ -417,22 +452,23 @@ describe("real content pilot drafts", () => {
           expect(variant.technicalAttributes.length).toBeGreaterThanOrEqual(3);
           const facts = JSON.stringify(variant.technicalAttributes);
           const isFa = locale === "fa";
-          if (expected.contentId.endsWith("cleaning-brush")) {
+          if (expected.contentId.includes("endoscope-cleaning-brush")) {
             expect(parsed.title).toContain(isFa ? "آندوسکوپی و کولونوسکوپی" : "endoscope and colonoscope");
+            expect(parsed.title.toLowerCase()).toContain(isFa ? "دوطرفه" : "double-ended");
             expect(facts).toContain(isFa ? "۱٫۹ تا ۲ میلی‌متر" : "1.9–2 mm");
             expect(facts).toContain(isFa ? "۵ میلی‌متر" : "5 mm");
-            expect(facts).toContain(
-              isFa ? "۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر" : "2300, 2500 and 2800 mm",
-            );
+            expect(facts).toContain(isFa ? "۲۳۰۰، ۲۵۰۰ و ۲۸۰۰ میلی‌متر" : "2300, 2500 and 2800 mm");
             expect(facts).toContain(isFa ? "دوطرفه" : "Double-ended");
             expect(facts).toContain(isFa ? "نایلون" : "Nylon");
-            expect(facts).toContain(isFa ? "یک برس در هر جعبه" : "One brush per box");
+            expect(facts).not.toContain(isFa ? "یک برس در هر جعبه" : "One brush per box");
+            expect(facts).not.toContain(isFa ? "بسته‌بندی" : "Packaging");
             if (expected.contentId.includes("single-use")) {
               expect(facts).toContain(isFa ? "پلی‌پروپیلن و پلی‌آمید" : "Polypropylene and polyamide");
             } else {
-              expect(facts).toContain(isFa ? "فولاد ضد زنگ" : "Stainless steel");
+              expect(facts).toContain(isFa ? "فولاد" : "Steel");
+              expect(facts).toContain(isFa ? "تأیید نشده" : "not confirmed");
+              expect(facts).not.toContain("Stainless steel");
             }
-            // Unitless old size forms, cycle times, thresholds and competitor URLs stay out of records.
             expect(facts).not.toMatch(/2\.3|2\.5|2\.8|۲٫۳|۲٫۵|۲٫۸|30 s|>20|>150|20 µg|150 µg|sterilgut/i);
           } else {
             expect(facts).toContain("ProCheck-C");
@@ -444,14 +480,14 @@ describe("real content pilot drafts", () => {
           expect(parsed.variants).toEqual([]);
         }
       }
-      expect(categoriesFa.get(expected.category)?.parsed.status).toBe("draft");
-      expect(categoriesEn.get(expected.category)?.parsed.status).toBe("draft");
+      expect(categoriesFa.get(expected.category)?.parsed.status).toBe(expected.categoryPublished ? "published" : "draft");
+      expect(categoriesEn.get(expected.category)?.parsed.status).toBe(expected.categoryPublished ? "published" : "draft");
       expect(
         isPubliclyVisible("products", { id: `fa/${expected.contentId}`, data: fa!.parsed }),
-      ).toBe(false);
+      ).toBe(expected.published);
       expect(
         isPubliclyVisible("products", { id: `en/${expected.contentId}`, data: en!.parsed }),
-      ).toBe(false);
+      ).toBe(expected.published);
     }
   });
 
@@ -462,11 +498,11 @@ describe("real content pilot drafts", () => {
     const brandEn = parsedByContentId("brands", "en", brandSchema).get("4a");
     for (const brand of [brandFa, brandEn]) {
       expect(brand?.parsed.relationshipType).toBe("current_nonexclusive");
-      expect(brand?.parsed.status).toBe("draft");
-      expect(brand?.parsed.publicationApproved).toBe(false);
+      expect(brand?.parsed.status).toBe("published");
+      expect(brand?.parsed.publicationApproved).toBe(true);
       expect(
         isPubliclyVisible("brands", { id: "fa/4a", data: brand!.parsed }),
-      ).toBe(false);
+      ).toBe(true);
     }
     expect(brandEn?.parsed.notes).toContain("not the exclusive distributor");
 
@@ -479,11 +515,11 @@ describe("real content pilot drafts", () => {
       ] as const) {
         const category = categories.get(categoryId);
         expect(category, `missing ${locale} draft category ${categoryId}`).toBeTruthy();
-        expect(category?.parsed.status).toBe("draft");
-        expect(category?.parsed.publicationApproved).toBe(false);
+        expect(category?.parsed.status).toBe("published");
+        expect(category?.parsed.publicationApproved).toBe(true);
         expect(
           isPubliclyVisible("categories", { id: `${locale}/${categoryId}`, data: category!.parsed }),
-        ).toBe(false);
+        ).toBe(true);
       }
     }
 
@@ -500,19 +536,31 @@ describe("real content pilot drafts", () => {
         expect(parsed.title).toBe(expected[locale]);
         expect(parsed.brand).toBe("4a");
         expect(parsed.category).toBe(expected.category);
-        expect(parsed.status).toBe("draft");
-        expect(parsed.publicationApproved).toBe(false);
+        expect(parsed.status).toBe("published");
+        expect(parsed.publicationApproved).toBe(true);
         expect(parsed.originalLocale).toBe("fa");
         expect(parsed.isTranslation).toBe(locale === "en");
+        expect(parsed.catalogueCode).toBe(FOUR_A_CODES[expected.contentId]);
+        if (locale === "en") {
+          expect(parsed.translationReviewStatus).toBe("approved");
+          expect(entry.data.translationApproval?.approvedBy).toBe("Nikan Atrin Teb owner");
+          expect(entry.data.translationApproval?.approvedAt).toBe("2026-12-21");
+        } else {
+          expect(parsed.translationReviewStatus).toBe("not_started");
+          expect(entry.data.translationApproval).toBeUndefined();
+        }
         expect(parsed.sourceDocument).toContain("4A Medical Product Catalogue");
         expect(parsed.variants).toHaveLength(expected.variantCount);
         expect(parsed.images).toHaveLength(1);
-        expect(parsed.images[0].publicationApproved).toBe(false);
+        expect(parsed.images[0].publicationApproved).toBe(true);
         expect(parsed.images[0].url).toBe(`/media/products/4a/${expected.contentId}.webp`);
         expect(parsed.documents).toHaveLength(1);
         expect(parsed.documents[0].publicationApproved).toBe(false);
         expect(parsed.documents[0].url).toBe("/media/source/4A/4A_MedicalCatalogue_official.pdf");
-        expect(parsed.regulatoryVerification?.status).toBe("not_verified");
+        expect(parsed.regulatoryVerification?.status).toBe("owner_confirmed");
+        expect(parsed.regulatoryVerification?.verifiedBy).toBe("Nikan Atrin Teb owner");
+        expect(parsed.regulatoryVerification?.verifiedAt).toBe("2026-12-21");
+        expect(parsed.regulatoryVerification?.notes).toMatch(locale === "fa" ? /تأیید مستقل/ : /not independent regulatory verification/);
         expect(parsed.commercialAvailability).toBeUndefined();
         expect(parsed.evidence.some((item: { page: number }) => item.page === expected.page)).toBe(true);
         expect(
@@ -530,7 +578,7 @@ describe("real content pilot drafts", () => {
         }
         expect(
           isPubliclyVisible("products", { id: `${locale}/${expected.contentId}`, data: parsed }),
-        ).toBe(false);
+        ).toBe(true);
       }
 
       const imagePath = path.join(root, "media/products/4a", `${expected.contentId}.webp`);
@@ -951,42 +999,77 @@ describe("real content pilot drafts", () => {
     }
   });
 
-  it("excludes the admin shell and empty or placeholder pages from production indexing", () => {
+  it("excludes the admin shell, draft knowledge routes and 404 from production indexing", () => {
     expect(existsInDist("admin")).toBe(false);
     expect(existsInDist("admin/index.html")).toBe(false);
     expect(existsInDist("admin/config.yml")).toBe(false);
+    const sitemapText = fs
+      .readdirSync(outDir)
+      .filter((name) => /^sitemap.*\.xml$/.test(name))
+      .map((name) => fs.readFileSync(path.join(outDir, name), "utf8"))
+      .join("\n");
+    for (const [page, token, canonical] of [
+      ["contact/index.html", "/contact/", "https://ci-test.invalid/contact/"],
+      ["en/contact/index.html", "/en/contact/", "https://ci-test.invalid/en/contact/"],
+    ] as const) {
+      const html = readDist(page);
+      expect(html).toContain('content="index, follow"');
+      expect(html).toContain(`rel="canonical" href="${canonical}"`);
+      expect(html).toContain('rel="alternate"');
+      expect(sitemapText).toContain(`ci-test.invalid${token}`);
+    }
     for (const [page, token] of [
-      ["contact/index.html", "/contact/"],
-      ["en/contact/index.html", "/en/contact/"],
       ["knowledge/index.html", "/knowledge/"],
       ["en/knowledge/index.html", "/en/knowledge/"],
     ] as const) {
       const html = readDist(page);
       expect(html).toContain('content="noindex, nofollow"');
       expect(html).not.toContain('rel="alternate"');
-      const sitemapText = fs
-        .readdirSync(outDir)
-        .filter((name) => /^sitemap.*\.xml$/.test(name))
-        .map((name) => fs.readFileSync(path.join(outDir, name), "utf8"))
-        .join("\n");
       expect(sitemapText).not.toContain(`ci-test.invalid${token}`);
     }
+    const notFound = readDist("404.html");
+    expect(notFound).toContain('content="noindex, nofollow"');
+    expect(notFound).toContain('rel="canonical" href="https://ci-test.invalid/404.html"');
+    expect(sitemapText).not.toContain("ci-test.invalid/404");
     expect(existsInDist("fonts/inter-latin-400-normal.woff2")).toBe(true);
     expect(existsInDist("fonts/vazirmatn-arabic-400-normal.woff2")).toBe(true);
   });
 
-  it("keeps all real draft records out of the public production build", () => {
+  it("publishes only the approved launch catalogue and keeps drafts and private materials out of production", () => {
+    const launchProductIds = [
+      ...FOUR_A_PRODUCTS.map((product) => product.contentId),
+      "margal-single-use-endoscope-cleaning-brush",
+      "margal-reusable-endoscope-cleaning-brush",
+    ];
+    const draftProductIds = [
+      "margal-surface-residual-protein-test",
+      "margal-cannula-cleaning-brush",
+      "margal-surgical-instrument-rust-silicate-remover",
+      "margal-single-use-colonoscope-cleaning-brush",
+      "margal-reusable-colonoscope-cleaning-brush",
+    ];
+
     expect(existsInDist("products")).toBe(true);
-    for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS]) {
-      expect(existsInDist(`products/${expected.contentId}/index.html`)).toBe(false);
-      expect(existsInDist(`en/products/${expected.contentId}/index.html`)).toBe(false);
+    for (const id of launchProductIds) {
+      expect(existsInDist(`products/${id}-fa/index.html`), `FA product ${id}`).toBe(true);
+      expect(existsInDist(`en/products/${id}-en/index.html`), `EN product ${id}`).toBe(true);
+    }
+    for (const id of draftProductIds) {
+      expect(existsInDist(`products/${id}-fa/index.html`), `draft FA product ${id}`).toBe(false);
+      expect(existsInDist(`en/products/${id}-en/index.html`), `draft EN product ${id}`).toBe(false);
     }
     for (const categoryId of FOUR_A_CATEGORIES) {
-      expect(existsInDist(`categories/${categoryId}/index.html`)).toBe(false);
-      expect(existsInDist(`en/categories/${categoryId}/index.html`)).toBe(false);
+      expect(existsInDist(`categories/${categoryId}-fa/index.html`)).toBe(true);
+      expect(existsInDist(`en/categories/${categoryId}-en/index.html`)).toBe(true);
     }
-    expect(existsInDist("brands/4a/index.html")).toBe(false);
-    expect(existsInDist("en/brands/4a/index.html")).toBe(false);
+    for (const categoryId of ["cleaning-verification", "surgical-instrument-maintenance"]) {
+      expect(existsInDist(`categories/${categoryId}-fa/index.html`)).toBe(false);
+      expect(existsInDist(`en/categories/${categoryId}-en/index.html`)).toBe(false);
+    }
+    for (const brandId of ["4a", "margal"]) {
+      expect(existsInDist(`brands/${brandId}-fa/index.html`)).toBe(true);
+      expect(existsInDist(`en/brands/${brandId}-en/index.html`)).toBe(true);
+    }
     for (const asset of [
       "media/products/4a/4a-sterilization-flat-reel.webp",
       "media/products/4a/4a-sterilization-gusset-reel.webp",
@@ -999,7 +1082,15 @@ describe("real content pilot drafts", () => {
       "media/products/4a/4a-ethylene-oxide-indicator.webp",
       "media/products/4a/4a-formaldehyde-indicator.webp",
       "media/products/4a/4a-hydrogen-peroxide-indicator.webp",
+    ]) {
+      expect(existsInDist(asset), `${asset} must be published`).toBe(true);
+    }
+    for (const asset of [
       "media/source/4A/4A_MedicalCatalogue_official.pdf",
+      "media/products/margal/margal-single-use-endoscope-cleaning-brush.webp",
+      "media/products/margal/margal-reusable-endoscope-cleaning-brush.webp",
+      "media/products/margal/margal-surface-residual-protein-test.webp",
+      "media/products/margal/MARGAL-Concept.png",
     ]) {
       expect(existsInDist(asset), `${asset} must not enter public output`).toBe(false);
     }
@@ -1016,10 +1107,23 @@ describe("real content pilot drafts", () => {
     expect(existsInDist("editorial/knowledge/MANUS-009/evidence/MANUS-009-editorial-notes.md")).toBe(false);
 
     const text = allTextFiles(outDir);
-    for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS, ...EDITORIAL_ARTICLES]) {
-      expect(text).not.toContain(expected.contentId);
+    for (const id of launchProductIds) expect(text).toContain(id);
+    for (const product of FOUR_A_PRODUCTS) {
+      expect(text).toContain(product.fa);
+      expect(text).toContain(product.en);
     }
-    for (const article of EDITORIAL_ARTICLES.filter((item) => item.imported)) {
+    expect(text).toContain("برس شست‌وشوی دوطرفه آندوسکوپی و کولونوسکوپی یک‌بارمصرف");
+    expect(text).toContain("Reusable double-ended endoscope and colonoscope cleaning brush");
+    for (const id of draftProductIds) expect(text).not.toContain(id);
+    for (const draftTitle of [
+      "برس شست‌وشوی کانولا",
+      "تست پروتئین باقیمانده سطوح",
+      "رسوب‌شور زنگ و سیلیکات ابزار جراحی",
+    ]) {
+      expect(text).not.toContain(draftTitle);
+    }
+    for (const article of EDITORIAL_ARTICLES) {
+      expect(text).not.toContain(article.contentId);
       for (const marker of [article.fa, article.en, article.faMarker, article.enMarker]) {
         expect(text).not.toContain(marker);
       }
@@ -1030,59 +1134,34 @@ describe("real content pilot drafts", () => {
       "پیشنهاد شکل‌های علمی اصیل",
       "Suggested original scientific figures",
       "MANUS-005",
-      "MANUS-006",
-      "MANUS-007",
-      "README-HANDOFF",
       "MANUS-007-source-verification.csv",
       "MANUS-007-change-log.md",
       "MANUS-008",
       "MANUS-009",
       "Suggested original educational illustrations",
       "پیشنهاد تصویرهای آموزشی اصیل",
+      "پیش‌نویس محصول خانواده",
+      "پیش‌نویس خانواده رول",
+      "Draft product record for the MARGAL",
+      "Draft record for the 4A",
+      "طرح تحریریه برای مقاله علمی",
+      "Editorial plan for a scientific article",
+      "MARGAL packaging concept",
+      "طرح پیشنهادی بسته‌بندی مارگال",
+      "preview-hero-photo",
+      "preview-concept-study",
     ]) {
       expect(text).not.toContain(marker);
     }
-    for (const title of [
-      "4A Sterilization Flat Reels",
-      "4A Sterilization Gusset Reels",
-      "4A Tyvek Reels",
-      "4A Autoclave Tapes",
-      "4A Type 4 Steam Chemical Indicators",
-      "4A Type 5 Steam Chemical Indicators",
-      "4A Type 5 Steam Chemical Integrator",
-      "4A Type 6 Steam Chemical Indicators",
-      "4A Ethylene Oxide Chemical Indicators",
-      "4A Formaldehyde Chemical Indicators",
-      "4A Hydrogen Peroxide (Plasma) Chemical Indicators",
-      "شاخص‌های شیمیایی بخار نوع ۴ برند 4A",
-      "شاخص‌های شیمیایی بخار نوع ۵ برند 4A",
-      "انتگراتور شیمیایی بخار نوع ۵ برند 4A",
-      "شاخص‌های شیمیایی بخار نوع ۶ برند 4A",
-      "شاخص‌های شیمیایی اکسید اتیلن برند 4A",
-      "شاخص‌های شیمیایی فرمالدهید برند 4A",
-      "شاخص‌های شیمیایی هیدروژن پراکسید (پلاسما) برند 4A",
-      ...FOUR_A_TAPE_REFS,
-    ]) {
-      expect(text).not.toContain(title);
-    }
-    expect(text).not.toContain("پیش‌نویس محصول خانواده");
-    expect(text).not.toContain("پیش‌نویس خانواده رول");
-    expect(text).not.toContain("Draft product record for the MARGAL");
-    expect(text).not.toContain("Draft record for the 4A");
-    expect(text).not.toContain("طرح تحریریه برای مقاله علمی");
-    expect(text).not.toContain("Editorial plan for a scientific article");
-    expect(text).not.toContain("MARGAL packaging concept");
-    expect(text).not.toContain("طرح پیشنهادی بسته‌بندی مارگال");
-    expect(text).not.toContain("preview-hero-photo");
-    expect(text).not.toContain("preview-concept-study");
 
     const catalogue = readDist("products/index.html");
-    expect(catalogue).not.toContain("data-product-row");
+    expect(catalogue).toContain("data-product-row");
     const match = catalogue.match(/<script[^>]*id="catalogue-data"[^>]*>([\s\S]*?)<\/script>/);
-    if (match) {
-      const data = JSON.parse(match[1]) as { products: unknown[] };
-      expect(data.products).toEqual([]);
-    }
+    expect(match).not.toBeNull();
+    const data = JSON.parse(match![1]) as { products: { contentId: string }[] };
+    expect(data.products).toHaveLength(13);
+    expect(new Set(data.products.map((product) => product.contentId))).toEqual(new Set(launchProductIds));
+    for (const id of draftProductIds) expect(catalogue).not.toContain(id);
 
     const articlesFa = readDist("articles/index.html");
     const articlesEn = readDist("en/articles/index.html");
@@ -1101,6 +1180,9 @@ describe("real content pilot drafts", () => {
       areas: ["شست‌وشوی ابزار", "بسته‌بندی", "پایش استریلیزاسیون"],
       examples: "برس‌های شست‌وشوی ابزار، رول‌های بسته‌بندی و نشانگرهای شیمیایی",
       about: "/about/",
+      products: "/products/",
+      contact: "/contact/",
+      search: "/search/",
     };
     const enCopy = {
       h1: "Sterile processing supplies for hospitals",
@@ -1108,6 +1190,9 @@ describe("real content pilot drafts", () => {
       areas: ["Instrument cleaning", "Packaging", "Sterilization monitoring"],
       examples: "cleaning brushes, packaging rolls and chemical indicators",
       about: "/en/about/",
+      products: "/en/products/",
+      contact: "/en/contact/",
+      search: "/en/search/",
     };
     for (const [html, copy] of [
       [fa, faCopy],
@@ -1128,28 +1213,27 @@ describe("real content pilot drafts", () => {
       for (const id of ["expertise", "expertise-cleaning", "expertise-packaging", "expertise-monitoring"]) {
         expect(html).toContain(`id="${id}"`);
       }
-      expect(html).toContain('href="#expertise"');
       expect(html).toContain('class="home-roll home-roll--film"');
       expect(html).toContain('class="home-roll home-roll--paper"');
       expect(html).toContain('class="home-roll home-roll--film home-roll--film-blue"');
       expect(html).not.toMatch(/<svg class="home-artwork"[\s\S]*?<text/);
       expect(html).toContain('<a class="skip-link" href="#main">');
       expect(html).toContain('<main id="main" tabindex="-1">');
-      expect(html).toContain('data-columns="2"');
+      expect(html).toContain('data-columns="4"');
       expect(html).toContain("matchMedia(`(min-width: 1024px)`)");
       expect(html).toContain("keydown");
       expect(html).toContain("Escape");
       expect(html).toContain(".focus()");
       expect(html).toContain('closest(`a`)');
       expect(html).toContain(`href="${copy.about}"`);
-      expect(html).not.toContain('href="/search/"');
+      expect(html).toContain(`href="${copy.search}"`);
+      expect(html).toContain(`href="${copy.products}"`);
+      expect(html).toContain(`href="${copy.contact}"`);
       expect(html).not.toContain('href="/standards/"');
       expect(html).not.toContain('href="/tools/"');
-      expect(html).not.toContain('href="/products/"');
-      expect(html).not.toContain('href="/contact/"');
       expect(html).not.toContain('id="knowledge"');
-      expect(html).not.toContain('id="products"');
-      expect(html).not.toContain('id="brands"');
+      expect(html).toContain('id="products"');
+      expect(html).toContain('id="brands"');
       expect(html).not.toContain("ISO 17665");
       expect(html).not.toContain("EN 556-1");
       expect(html).not.toContain("ISO 11135");
@@ -1251,7 +1335,6 @@ describe("real content pilot drafts", () => {
           expect(text).not.toContain("دانشنامه علمی بازفرآوری و استریلیزاسیون");
           expect(text).not.toContain("NIKAN Knowledge Center · private offline preview");
           expect(text).not.toContain("برس شست‌وشوی کانولا");
-          expect(text).not.toContain("برس شست‌وشوی آندوسکوپی");
         }
       }
     };
@@ -1282,8 +1365,6 @@ describe("real content pilot drafts", () => {
       "e413d3b1f3c6747ebd3750ab0ed9a64ed762300a0fec1c3697094ff18f1faad2",
       "d54608197ea4bd408a8a7fa28282769426bff7a43566837b6269cf1e9b9731b4",
       "4ba907b22f9837f1fb8df67a6ebe953bb771806733d0d42c72c69371146c2ee4",
-      "792174928d2bcba870323520467a36b183c3784e9d0cb0ab5124c74c44202d34",
-      "c0102ab245c1e94bdceb6c40b2d6667021fcb7407ff21689750a80eafe882528",
       "956a592dc51883a76dbc2dd1b522304aa4c4b3cdd459accba81b464b56497850",
       "b903fdc6a86bd391f2f179a5c727f1c0be0dd45b17ffd0a888b43bc63e5bbf2f",
     ]);
@@ -1320,19 +1401,38 @@ describe("real content pilot drafts", () => {
     expect(ignore).toContain(".editorial-preview/");
   });
 
-  it("keeps real draft records out of the production search index and search pages", () => {
+  it("builds the production search index from approved public catalogue records only", () => {
+    const launchProductIds = [
+      ...FOUR_A_PRODUCTS.map((product) => product.contentId),
+      "margal-single-use-endoscope-cleaning-brush",
+      "margal-reusable-endoscope-cleaning-brush",
+    ];
+    const draftProductIds = [
+      "margal-surface-residual-protein-test",
+      "margal-cannula-cleaning-brush",
+      "margal-surgical-instrument-rust-silicate-remover",
+      "margal-single-use-colonoscope-cleaning-brush",
+      "margal-reusable-colonoscope-cleaning-brush",
+    ];
     for (const locale of ["fa", "en"] as const) {
       const raw = readDist(`search-index/${locale}.json`);
       const index = JSON.parse(raw) as { total: number; records: unknown[]; locale: string };
       expect(index.locale).toBe(locale);
-      expect(index.total).toBe(0);
-      expect(index.records).toEqual([]);
-      for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS, ...EDITORIAL_ARTICLES]) {
-        expect(raw).not.toContain(expected.contentId);
-        expect(raw).not.toContain(expected.fa);
-        expect(raw).not.toContain(expected.en);
+      expect(index.total).toBe(19);
+      expect(index.records).toHaveLength(19);
+      for (const id of launchProductIds) expect(raw).toContain(id);
+      for (const id of draftProductIds) expect(raw).not.toContain(id);
+      for (const expected of ["brand:4a", "brand:margal", "category:cleaning-brushes"]) {
+        expect(raw).toContain(expected);
       }
-      for (const article of EDITORIAL_ARTICLES.filter((item) => item.imported)) {
+      for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS, ...EDITORIAL_ARTICLES]) {
+        if (launchProductIds.includes(expected.contentId as string)) continue;
+        expect(raw).not.toContain(expected.contentId);
+      }
+      for (const article of EDITORIAL_ARTICLES) {
+        expect(raw).not.toContain(article.contentId);
+        expect(raw).not.toContain(article.fa);
+        expect(raw).not.toContain(article.en);
         expect(raw).not.toContain(article.faMarker);
         expect(raw).not.toContain(article.enMarker);
       }
@@ -1344,26 +1444,25 @@ describe("real content pilot drafts", () => {
         "DRAFT — NOT APPROVED FOR PUBLICATION.",
         "Suggested original scientific illustrations",
         "Suggested original scientific figures",
+        "پیش‌نویس محصول خانواده",
+        "پیش‌نویس خانواده رول",
+        "Draft product record for the MARGAL",
+        "Draft record for the 4A",
       ]) {
         expect(raw).not.toContain(marker);
       }
-      for (const ref of FOUR_A_TAPE_REFS) expect(raw).not.toContain(ref);
-      expect(raw).not.toContain("پیش‌نویس محصول خانواده");
-      expect(raw).not.toContain("پیش‌نویس خانواده رول");
-      expect(raw).not.toContain("Draft product record for the MARGAL");
-      expect(raw).not.toContain("Draft record for the 4A");
-      expect(raw).not.toContain("طرح تحریریه برای مقاله علمی");
-      expect(raw).not.toContain("Editorial plan for a scientific article");
+      expect(raw).toContain("4ASAT1950");
+      expect(raw).toContain("4AC5INT");
     }
 
     for (const pathName of ["search/index.html", "en/search/index.html"]) {
       const page = readDist(pathName);
       expect(page).toContain("data-search-experience");
       expect(page).toContain('role="search"');
-      expect(page).toMatch(/<meta name="robots" content="noindex, nofollow"/);
-      for (const expected of [...MARGAL_PRODUCTS, ...FOUR_A_PRODUCTS, ...EDITORIAL_ARTICLES]) {
-        expect(page).not.toContain(expected.contentId);
-      }
+      expect(page).toContain('content="index, follow"');
+      expect(page).toContain('rel="canonical"');
+      for (const id of draftProductIds) expect(page).not.toContain(id);
+      for (const expected of EDITORIAL_ARTICLES) expect(page).not.toContain(expected.contentId);
     }
   });
 
